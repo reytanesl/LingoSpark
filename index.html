@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="live-entry.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js" defer></script>
     <script src="demo-sets.js"></script>
+    <script src="home-redesign.js"></script>
     <script src="matura-mistakes.js"></script>
     <link rel="stylesheet" href="tests-exams.css">
     <script src="tests-exams.js"></script>
@@ -4279,6 +4280,7 @@
         /* Lucky Lanterns styles live in lucky-lanterns.css */
     </style>
     <link rel="stylesheet" href="site-design.css">
+    <link rel="stylesheet" href="site-design-home-flat.css">
     <link rel="stylesheet" href="live-room.css">
 </head>
 <body>
@@ -4396,36 +4398,73 @@
         <!-- HOME SCREEN -->
         <div id="screen-home" class="screen active">
 
-            <div class="home-hub-wrap">
-            <section class="sd-hero" aria-labelledby="sd-hero-title">
-                <h1 class="sr-only" id="sd-hero-title">LingoSpark — Gamify your words: ESL vocab games and confidence building</h1>
-                <div class="sd-hero-actions">
-                    <a href="#/live/host" class="sd-btn sd-btn--primary" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true"><i class="fa-solid fa-bolt"></i> Host Live Spark</a>
-                    <a href="#/live/join" class="sd-btn sd-btn--secondary">Join with Code</a>
-                </div>
+            <div class="home-hub-wrap ls-home">
+            <section class="ls-home-hero" aria-labelledby="ls-home-h1">
+                <p class="ls-home-badge">Egzamin · słownictwo</p>
+                <h1 class="ls-home-h1" id="ls-home-h1">Słownictwo pod E8 i Maturę</h1>
+                <p class="ls-home-sub">Gry z listą z lekcji albo gotowym pakietem — na telefonie, tablicy i na żywo w klasie.</p>
+                <p class="sr-only" id="sd-hero-title">LingoSpark — słownictwo angielskie pod egzamin ósmoklasisty i maturę</p>
+                <p class="ls-home-howto">
+                    <button type="button" class="ls-home-link" onclick="toggleAboutPanel(); showMenuView('howto');">Jak grać?</button>
+                </p>
             </section>
-            <div id="home-hub" class="home-hub active">
-                <a href="#/vocab" class="hub-square">
-                    <span class="hub-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
-                    <span class="hub-title">Vocab practice</span>
-                    <span class="hub-sub">Flashcards, word games &amp; Live Spark — free forever</span>
+
+            <div class="ls-exam-chips" role="list">
+                <a href="#/vocab/games" role="listitem" class="ls-exam-chip ls-exam-chip--e8" onclick="return LsHome.openExam('e8', event)">
+                    <span class="ls-exam-chip__title">E8 · ósmoklasista</span>
+                    <span class="ls-exam-chip__meta">Klasy 7–8 · poziom A2</span>
+                    <span class="ls-exam-chip__go">Fiszki, bomba, aukcja →</span>
                 </a>
-                <a href="#/team" class="hub-square team">
-                    <span class="hub-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
-                    <span class="hub-title">Team Challenge</span>
-                    <span class="hub-sub">Classroom board games for the big screen</span>
+                <a href="#/writing/podst" role="listitem" class="ls-exam-chip ls-exam-chip--mat" onclick="return LsHome.openExam('podst', event)">
+                    <span class="ls-exam-chip__title">Matura podstawowa</span>
+                    <span class="ls-exam-chip__meta">B1 · listy tematyczne</span>
+                    <span class="ls-exam-chip__go">Ćwicz teraz →</span>
                 </a>
-                <a href="#/writing" class="hub-square writing">
-                    <span class="hub-icon" aria-hidden="true"><i class="fa-solid fa-pen-nib"></i></span>
-                    <span class="hub-title">Tests &amp; Exams</span>
-                    <span class="hub-sub">E8, Matura, school tests, writing &amp; word games</span>
-                </a>
-                <a href="#/worksheets" class="hub-square worksheets">
-                    <span class="hub-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></span>
-                    <span class="hub-title">Worksheet Maker</span>
-                    <span class="hub-sub">Build lesson worksheets and answer keys from any source</span>
+                <a href="#/writing/rozsz" role="listitem" class="ls-exam-chip ls-exam-chip--mat" onclick="return LsHome.openExam('rozsz', event)">
+                    <span class="ls-exam-chip__title">Matura rozszerzona</span>
+                    <span class="ls-exam-chip__meta">B2+ · kolokacje</span>
+                    <span class="ls-exam-chip__go">Ćwicz teraz →</span>
                 </a>
             </div>
+
+            <section class="ls-live-band" aria-labelledby="ls-live-title">
+                <div class="ls-live-band__copy">
+                    <h2 class="ls-live-band__title" id="ls-live-title">Live Spark — klasa na jednym ekranie</h2>
+                    <p class="ls-live-band__sub">Nauczyciel zakłada pokój, uczniowie dołączają kodem. Wyścig, Stamp Rush, Word Cannon i inne tryby na żywo.</p>
+                </div>
+                <div class="ls-live-band__actions">
+                    <a href="#/live/host" class="sd-btn sd-btn--primary ls-btn-flat" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Zacznij Live Spark</a>
+                    <a href="#/live/join" class="sd-btn sd-btn--secondary ls-btn-flat" onclick="return window.LiveGame ? (LiveGame.openJoin(), false) : true">Dołącz kodem</a>
+                </div>
+            </section>
+
+            <div class="ls-practice-row">
+                <a href="#/vocab/learn" class="ls-mini-card" onclick="return LsHome.goHash('#/vocab/learn', event)">
+                    <span class="ls-mini-card__title">Ćwicz sam</span>
+                    <span class="ls-mini-card__sub">Wklej listę EN = PL</span>
+                </a>
+                <a href="#/mysets" class="ls-mini-card" onclick="event.preventDefault(); openWordSets(); return false;">
+                    <span class="ls-mini-card__title">Twoje zestawy</span>
+                    <span class="ls-mini-card__sub">Import · udostępnij link</span>
+                </a>
+            </div>
+
+            <details class="ls-more-tools">
+                <summary>Więcej narzędzi</summary>
+                <div class="ls-more-tools__links">
+                    <a href="#/team" class="ls-more-link">Team Challenge</a>
+                    <a href="#/writing" class="ls-more-link">Testy i egzaminy</a>
+                    <a href="#/vocab/primary" class="ls-more-link">Szkoła podstawowa</a>
+                    <a href="#/worksheets" class="ls-more-link">Worksheet Maker</a>
+                </div>
+            </details>
+
+            <div id="home-hub" class="home-hub" hidden aria-hidden="true"></div>
+            </div>
+
+            <div class="ls-home-sticky" aria-hidden="false">
+                <a href="#/live/host" class="sd-btn sd-btn--primary ls-btn-flat ls-sticky-live" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true">Live Spark</a>
+                <a href="#/vocab/games" class="sd-btn sd-btn--secondary ls-btn-flat ls-sticky-e8" onclick="return LsHome.openExam('e8', event)">E8 · ćwicz</a>
             </div>
 
         <div id="section-mysets" class="home-section">
