@@ -28,6 +28,7 @@ import {
   deleteSavedLesson,
 } from './lib/saved-lessons.js';
 import { startJob, getJobStatus, getJobResult } from './lib/jobs.js';
+import { applyGermanQuality } from './lib/de-quality.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const __filename = fileURLToPath(import.meta.url);
@@ -119,11 +120,12 @@ async function buildLessonPayload(body, key, update = () => {}) {
     } : null,
     mediaPlan,
   };
-  const lesson = prepareLessonAnswers(
+  let lesson = prepareLessonAnswers(
     await generateJson(buildLessonPrompt(shared), { apiKey: key, cwd: __dirname }),
     source.text
   );
   lesson.language = language;
+  if (language === 'de') lesson = applyGermanQuality(lesson);
   const extras = String(body?.extraInstructions || '').trim();
   if (extras) {
     syncLessonIncludedTasks(lesson);
