@@ -28,7 +28,7 @@ import {
   deleteSavedLesson,
 } from './lib/saved-lessons.js';
 import { startJob, getJobStatus, getJobResult } from './lib/jobs.js';
-import { applyGermanQuality } from './lib/de-quality.js';
+import { applyGermanQuality, repairGermanLesson } from './lib/de-quality.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const __filename = fileURLToPath(import.meta.url);
@@ -125,7 +125,12 @@ async function buildLessonPayload(body, key, update = () => {}) {
     source.text
   );
   lesson.language = language;
-  if (language === 'de') lesson = applyGermanQuality(lesson);
+  if (language === 'de') {
+    // Remove broken German items; ONE targeted regeneration for tasks that lost too much.
+    const fixed = await repairGermanLesson(lesson, (prompt) => generateJson(prompt, { apiKey: key, cwd: __dirname, retries: 1 }));
+    lesson = fixed.lesson;
+    if (fixed.dropped.length) console.warn('German quality check:', JSON.stringify({ dropped: fixed.dropped, repaired: fixed.repaired, stillMissing: fixed.stillMissing }));
+  }
   const extras = String(body?.extraInstructions || '').trim();
   if (extras) {
     syncLessonIncludedTasks(lesson);
@@ -642,6 +647,8 @@ app.post('/api/create-slides', async (req, res) => {
       );
     }
     if (lesson) lesson.language = language;
+    // Slides take their headers/instructions from the lesson: same German fixes (idempotent; also covers older saved lessons).
+    if (lesson && language === 'de') lesson = applyGermanQuality(lesson);
     const deck = lessonToDeck(lesson, source || {}, {
       includeSourceOnSlides,
       language,
