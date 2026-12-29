@@ -2041,7 +2041,12 @@ if (new URLSearchParams(location.search).get("embed") === "1") {
             || sessionStorage.getItem("ls_shared_glossary")
             || ""
         ).trim();
-        if (!prefill) return;
+        if (!prefill) {
+            const level = sessionStorage.getItem("ls_auction_prefill_level");
+            const radio = level && document.querySelector('input[name="level"][value="' + level + '"]');
+            if (radio) radio.checked = true;
+            return;
+        }
         const customRadio = document.querySelector('input[name="level"][value="custom"]');
         const ta = document.getElementById("custom-words");
         const wrap = document.getElementById("custom-words-wrap");

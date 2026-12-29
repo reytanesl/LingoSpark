@@ -58,6 +58,7 @@ export const PUBLIC_SCRIPTS = new Set([
     'word-cannon-client.js',
     'word-cannon-fx.js',
     'word-board-engine.js',
+    'site-chrome.js',
 ]);
 
 /**

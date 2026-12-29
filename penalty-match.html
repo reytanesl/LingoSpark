@@ -264,7 +264,10 @@
             let saved = '';
             try { saved = localStorage.getItem('ls_pm_source') || ''; } catch (_) { /* ignore */ }
             const ok = saved && saved !== 'shared' && !saved.startsWith('mine:') && [...els.source.options].some((o) => o.value === saved);
-            els.source.value = ok ? saved : (document.querySelector('#pm-opt-demo option') ? document.querySelector('#pm-opt-demo option').value : 'level:beginner');
+            let homeLevel = '';
+            try { homeLevel = sessionStorage.getItem('ls_penalty_prefill_level') || ''; } catch (_) { /* ignore */ }
+            const homeOk = homeLevel && [...els.source.options].some((o) => o.value === homeLevel);
+            els.source.value = homeOk ? homeLevel : (ok ? saved : (document.querySelector('#pm-opt-demo option') ? document.querySelector('#pm-opt-demo option').value : 'level:beginner'));
         }
         try { const sp = localStorage.getItem('ls_pm_speed'); if (sp) { const r = document.querySelector(`input[name="pm-speed"][value="${sp}"]`); if (r) r.checked = true; } } catch (_) { /* ignore */ }
         if (shared && sharedItems.length < P.MIN_PAIRS) els.custom.value = shared;
