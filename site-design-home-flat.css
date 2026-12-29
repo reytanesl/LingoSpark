@@ -1,0 +1,357 @@
+/* LingoSpark — flat homepage (production). Load after site-design.css. */
+
+:root {
+  --sd-elev-1: 0 1px 0 rgba(78, 10, 30, 0.05), 0 8px 24px rgba(78, 10, 30, 0.06);
+  --sd-radius-lg: 20px;
+}
+
+/* ---------- Flat chrome (header + primary buttons on home only) ---------- */
+header {
+  border-bottom-width: 2px;
+  box-shadow: var(--sd-elev-1);
+}
+
+header .hub-live-quiz-circle {
+  background: var(--sd-red);
+  box-shadow: var(--sd-elev-1);
+  border: 0;
+}
+header .hub-live-quiz-circle:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+  box-shadow: var(--sd-elev-1);
+}
+header .hub-live-quiz-circle:active {
+  transform: translateY(0);
+  box-shadow: var(--sd-elev-1);
+}
+
+.home-hub-wrap.ls-home .sd-btn--primary.ls-btn-flat,
+.ls-home-sticky .sd-btn--primary.ls-btn-flat {
+  background: var(--sd-red);
+  box-shadow: var(--sd-elev-1);
+}
+.home-hub-wrap.ls-home .sd-btn--primary.ls-btn-flat:hover,
+.ls-home-sticky .sd-btn--primary.ls-btn-flat:hover {
+  background: var(--sd-red-hi, #e23a52);
+  transform: translateY(-1px);
+}
+.home-hub-wrap.ls-home .sd-btn--primary.ls-btn-flat:active,
+.ls-home-sticky .sd-btn--primary.ls-btn-flat:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(78, 10, 30, 0.08);
+}
+
+.home-hub-wrap.ls-home .sd-btn--secondary.ls-btn-flat,
+.ls-home-sticky .sd-btn--secondary.ls-btn-flat {
+  background: #fff;
+  border: 2px solid var(--sd-navy);
+  box-shadow: none;
+}
+.home-hub-wrap.ls-home .sd-btn--secondary.ls-btn-flat:hover,
+.ls-home-sticky .sd-btn--secondary.ls-btn-flat:hover {
+  background: var(--sd-navy);
+  color: #fff;
+}
+
+/* ---------- Homepage layout ---------- */
+.home-hub-wrap.ls-home {
+  max-width: 1120px;
+  margin: 1.75rem auto 2.5rem;
+  padding: 0 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  align-items: stretch;
+}
+
+.ls-home-hero {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.ls-home-badge {
+  display: inline-block;
+  margin: 0 0 0.85rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--sd-line);
+  background: #fff;
+  font-family: var(--font-primary);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sd-navy);
+}
+
+.ls-home-h1 {
+  font-family: var(--font-primary);
+  font-size: clamp(1.65rem, 4.5vw, 2.35rem);
+  font-weight: 800;
+  color: var(--sd-navy);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.ls-home-sub {
+  margin: 0.65rem 0 0;
+  font-family: var(--font-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--sd-muted);
+  line-height: 1.5;
+}
+
+.ls-home-howto {
+  margin: 0.75rem 0 0;
+}
+
+.ls-home-link {
+  border: 0;
+  background: transparent;
+  font-family: var(--font-primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--sd-navy);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ls-home-link:hover {
+  color: var(--sd-red);
+}
+
+.ls-exam-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.ls-exam-chip {
+  display: block;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--sd-line);
+  border-radius: var(--sd-radius-lg);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--sd-elev-1);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.ls-exam-chip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--sd-red);
+}
+.ls-exam-chip--mat::before {
+  background: var(--sd-navy);
+}
+.ls-exam-chip:hover {
+  border-color: var(--sd-red);
+  transform: translateY(-1px);
+}
+.ls-exam-chip--mat:hover {
+  border-color: var(--sd-navy);
+}
+
+.ls-exam-chip__title {
+  display: block;
+  font-family: var(--font-primary);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--sd-navy);
+}
+.ls-exam-chip__meta {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--sd-muted);
+}
+.ls-exam-chip__go {
+  display: block;
+  margin-top: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--sd-red);
+}
+.ls-exam-chip--mat .ls-exam-chip__go {
+  color: var(--sd-navy);
+}
+
+.ls-live-band {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.35rem 1.5rem;
+  background: linear-gradient(180deg, #fff 0%, #fff7f5 100%);
+  border: 1px solid var(--sd-line);
+  border-top: 4px solid var(--sd-red);
+  border-radius: var(--sd-radius-lg);
+  box-shadow: var(--sd-elev-1);
+}
+
+.ls-live-band__title {
+  margin: 0;
+  font-family: var(--font-primary);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--sd-navy);
+}
+
+.ls-live-band__sub {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--sd-muted);
+  max-width: 36rem;
+}
+
+.ls-live-band__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 11.5rem;
+}
+
+.ls-practice-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.ls-mini-card {
+  display: block;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--sd-line);
+  border-radius: var(--sd-radius-lg);
+  padding: 0.95rem 1.1rem;
+  box-shadow: var(--sd-elev-1);
+  transition: border-color 0.15s ease;
+}
+.ls-mini-card:hover {
+  border-color: var(--sd-navy);
+}
+.ls-mini-card__title {
+  display: block;
+  font-family: var(--font-primary);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--sd-navy);
+}
+.ls-mini-card__sub {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sd-muted);
+}
+
+.ls-more-tools {
+  border: 1px solid var(--sd-line);
+  border-radius: var(--sd-radius-lg);
+  background: #fff;
+  padding: 0.65rem 1rem;
+  box-shadow: var(--sd-elev-1);
+}
+.ls-more-tools summary {
+  cursor: pointer;
+  font-family: var(--font-primary);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--sd-muted);
+  list-style-position: outside;
+}
+.ls-more-tools__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--sd-line);
+}
+.ls-more-link {
+  font-family: var(--font-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--sd-navy);
+  text-decoration: none;
+}
+.ls-more-link:hover {
+  color: var(--sd-red);
+}
+
+/* Legacy hub hidden */
+#home-hub.home-hub[hidden] {
+  display: none !important;
+}
+
+/* Sticky mobile bar */
+.ls-home-sticky {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid var(--sd-line);
+  box-shadow: 0 -6px 20px rgba(78, 10, 30, 0.08);
+  gap: 0.5rem;
+  align-items: center;
+}
+.ls-home-sticky.is-visible {
+  display: flex;
+}
+.ls-home-sticky .ls-sticky-live {
+  flex: 1.25;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.88rem;
+  justify-content: center;
+}
+.ls-home-sticky .ls-sticky-e8 {
+  flex: 1;
+  min-height: 44px;
+  padding: 0.55rem 0.5rem;
+  font-size: 0.82rem;
+  justify-content: center;
+}
+
+@media (max-width: 860px) {
+  .ls-exam-chips {
+    grid-template-columns: 1fr;
+  }
+  .ls-live-band {
+    grid-template-columns: 1fr;
+  }
+  .ls-live-band__actions {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 861px) {
+  .ls-home-sticky {
+    display: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .ls-practice-row {
+    grid-template-columns: 1fr;
+  }
+}

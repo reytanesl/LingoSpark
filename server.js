@@ -84,6 +84,16 @@ import {
     releaseOwnTimeExtra,
 } from './db.js';
 import { configurePassport, registerLocalAccount, requireAdmin, requireWritingAccess, requireLogin, hashPassword, MIN_PASSWORD_LENGTH } from './auth.js';
+import { mountAppBridge } from './services/study-bridge/auth-app-bridge.js';
+import { createStudyCors, createBearerSession, skipOnAppRoutes, tokenForAppOrigin } from './study-direct.js';
+import { createTrackStageHandler, createStageGenerator, STAGE_PATH, STAGE_LIMITS } from './track-stage.js';
+import { createTrackGenerator, createTrackGenerateHandler, createBank, createPgBankStore, LIMITS as TRACK_LIMITS, TRACK_PATH } from './track-ai.js';
+import { createClarityJudge } from './track-clarity.js';
+import { TRACK_VERIFY_PATH, VERIFY_LIMITS, createTrackVerifyHandler, createPgVerifyCache, createMemoryVerifyCache } from './track-verify.js';
+import {
+    PREWARM_PATH, PREWARM_BODY_LIMIT, readPrewarmConfig, createPgPrewarmStore, createMemoryPrewarmStore,
+    createPrewarmWorker, createTrackPrewarmHandler,
+} from './track-prewarm.js';
 import { createMailer } from './mailer.js';
 import { registerPasswordResetRoutes, createPgResetStore } from './password-reset.js';
 import { verifyBmcSignature, handleBmcWebhook, publicAccessPlans, publicMaturaAssessPack, publicWorksheetMakerPack, checkoutUrls } from './billing.js';
@@ -128,10 +138,10 @@ try {
 
 const AI_MODEL = { id: 'composer-2.5' };
 
-function aiAgentOptions(apiKey) {
+function aiAgentOptions(apiKey, model = AI_MODEL) {
     return {
         apiKey,
-        model: AI_MODEL,
+        model,
         local: {
             cwd: AI_CWD,
             // Inline config only — do not load project/user rules from the host.
@@ -140,12 +150,12 @@ function aiAgentOptions(apiKey) {
     };
 }
 
-function logAiUsage(label, result) {
+function logAiUsage(label, result, ms) {
     const u = result?.usage;
     if (!u) return;
     console.log(
         `[ai] ${label}: in=${u.inputTokens ?? 0} out=${u.outputTokens ?? 0} total=${u.totalTokens ?? 0}` +
-            (u.cacheReadTokens ? ` cacheRead=${u.cacheReadTokens}` : ''),
+            (u.cacheReadTokens ? ` cacheRead=${u.cacheReadTokens}` : '') + (ms != null ? ` ms=${ms}` : ''),
     );
 }
 
@@ -154,7 +164,14 @@ const PORT = process.env.PORT || 3000;
 const APP_BASE_URL = (process.env.APP_BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
 
 app.set('trust proxy', 1);
-app.use(cors({ origin: true, credentials: true }));
+// Strict CORS for the routes the mobile web app calls directly (exact origin allow list, Bearer auth, no credentials).
+// The legacy permissive cors() below is skipped on those routes. Env override: STUDY_CORS_ORIGINS (comma list of exact origins).
+app.use(createStudyCors());
+app.use(skipOnAppRoutes(cors({ origin: true, credentials: true })));
+const SESSION_SECRET = process.env.SESSION_SECRET || 'lingospark-dev-secret-change-me';
+if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) console.warn('[security] SESSION_SECRET is not set: sessions and app bearer tokens use the dev secret!');
+// App-origin-only: the session token for `Authorization: Bearer` (never exposed to the site's own pages).
+const appToken = (req) => { const token = tokenForAppOrigin(req, { secret: SESSION_SECRET }); return token ? { token } : {}; };
 
 // BMC webhook needs raw body for signature verification
 app.post(
@@ -182,6 +199,11 @@ app.post(
     }
 );
 
+// Track AI generation: small body cap + raw bytes kept for the HMAC check (must run before the global parser).
+app.use(TRACK_PATH, express.json({ limit: TRACK_LIMITS.maxBodyBytes, verify: (req, _res, buf) => { req.rawBody = buf; } }));
+app.use(STAGE_PATH, express.json({ limit: STAGE_LIMITS.maxBodyBytes, verify: (req, _res, buf) => { req.rawBody = buf; } }));
+app.use(PREWARM_PATH, express.json({ limit: PREWARM_BODY_LIMIT, verify: (req, _res, buf) => { req.rawBody = buf; } }));
+app.use(TRACK_VERIFY_PATH, express.json({ limit: VERIFY_LIMITS.maxBodyBytes, verify: (req, _res, buf) => { req.rawBody = buf; } }));
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -198,7 +220,7 @@ async function start() {
 
     const PgSession = connectPgSimple(session);
     const sessionConfig = {
-        secret: process.env.SESSION_SECRET || 'lingospark-dev-secret-change-me',
+        secret: SESSION_SECRET,
         resave: false,
         saveUninitialized: false,
         cookie: {
@@ -217,6 +239,7 @@ async function start() {
         });
     }
 
+    app.use(createBearerSession()); // `Authorization: Bearer <token>` -> session cookie (app routes only), before express-session
     app.use(session(sessionConfig));
 
     const { googleReady } = configurePassport();
@@ -225,7 +248,9 @@ async function start() {
 
     if (googleReady) {
         app.get('/auth/google', (req, res, next) => {
-            const returnTo = req.query.returnTo || '/';
+            const raw = String(req.query.returnTo || '/');
+            // Only same-site relative paths (no //host or backslash tricks).
+            const returnTo = /^\/(?![\/\\])/.test(raw) ? raw : '/';
             req.session.returnTo = returnTo;
             passport.authenticate('google', {
                 scope: ['profile', 'email'],
@@ -235,7 +260,9 @@ async function start() {
 
         app.get(
             '/auth/google/callback',
-            passport.authenticate('google', { failureRedirect: '/?auth=failed' }),
+            // keepSessionInfo: passport 0.6+ regenerates the session on login, which
+            // otherwise drops returnTo (the app bridge then lands on the homepage).
+            passport.authenticate('google', { failureRedirect: '/?auth=failed', keepSessionInfo: true }),
             (req, res) => {
                 const returnTo = req.session.returnTo || '/';
                 delete req.session.returnTo;
@@ -243,6 +270,123 @@ async function start() {
             }
         );
     }
+
+    // Mobile-app Google handoff. Safe if STUDY_BRIDGE_SECRET is unset (route returns 503).
+    mountAppBridge(app, { sessionSecret: () => SESSION_SECRET });
+
+    /**
+     * Mobile-app Track exercises written by Cursor AI (no templates). Callable by the app server
+     * (HMAC with STUDY_BRIDGE_SECRET) or with a study session cookie. See track-ai.js.
+     */
+    let prewarmWorker = null; // created below; the generator hands it the terms of a warm-up request and terms whose bank is incomplete
+    const trackBank = createBank({ store: dbReady ? createPgBankStore({ getPool }) : null });
+    // Task-clarity judge: batched AI check of banked rows (is it clear what the player must do?), one cached verdict per row,
+    // counted toward the prewarm daily cap. Widens acceptedAnswers; marks confusing rows unclear (kept, never served).
+    const trackClarity = createClarityJudge({
+        runPrompt: (prompt, label) => runVisionJsonPrompt({
+            apiKey: process.env.CURSOR_API_KEY, prompt, label,
+            model: (process.env.TRACK_AI_MODEL || '').trim() ? { id: process.env.TRACK_AI_MODEL.trim() } : undefined,
+        }),
+        bank: trackBank,
+        budget: {
+            callsToday: () => prewarmStore.callsToday(),
+            addCalls: (n) => prewarmStore.addCalls(n),
+            get dailyCalls() { return readPrewarmConfig(process.env).dailyCalls; },
+        },
+        isConfigured: () => Boolean(process.env.CURSOR_API_KEY) && (process.env.TRACK_CLARITY || '').trim().toLowerCase() !== 'off',
+        log: (m) => console.warn('[track-clarity]', m),
+    });
+    const trackGenerate = createTrackGenerator({
+        clarity: trackClarity,
+        onTopUp: ({ level, terms }) => { prewarmWorker?.enqueueTerms({ level, terms }).catch((e) => console.warn('[track-prewarm] top-up enqueue failed:', e?.message || e)); },
+        // TRACK_AI_MODEL (optional): model id for Track generation only, e.g. a smaller/faster one; default = AI_MODEL (composer-2.5, "fast" variant).
+        runPrompt: (prompt, label) => runVisionJsonPrompt({
+            apiKey: process.env.CURSOR_API_KEY, prompt, label,
+            model: (process.env.TRACK_AI_MODEL || '').trim() ? { id: process.env.TRACK_AI_MODEL.trim() } : undefined,
+        }),
+        bank: trackBank,
+        // Tunables (env, optional): TRACK_AI_BUDGET_MS (default 9000), TRACK_AI_CALL_CONCURRENCY (12 per request), TRACK_AI_GLOBAL_CONCURRENCY (16 per process).
+        limits: {
+            ...TRACK_LIMITS,
+            ...(Number(process.env.TRACK_AI_BUDGET_MS) >= 1500 ? { budgetMs: Math.min(Number(process.env.TRACK_AI_BUDGET_MS), TRACK_LIMITS.deadlineMs) } : {}),
+            ...(Number(process.env.TRACK_AI_CALL_CONCURRENCY) >= 1 ? { callConcurrency: Math.floor(Number(process.env.TRACK_AI_CALL_CONCURRENCY)) } : {}),
+            ...(Number(process.env.TRACK_AI_GLOBAL_CONCURRENCY) >= 1 ? { globalCallConcurrency: Math.floor(Number(process.env.TRACK_AI_GLOBAL_CONCURRENCY)) } : {}),
+        },
+        log: (m) => console.warn('[track-ai]', m),
+    });
+    app.post(TRACK_PATH, createTrackGenerateHandler({
+        generate: trackGenerate,
+        isConfigured: () => Boolean(process.env.CURSOR_API_KEY),
+    }));
+
+    // Fresh per-stage generation (tg7): no bank reads or writes. Words / task types are planned from the learner's SRS state sent by the app,
+    // items are written by the AI, validated, judged (a second clarity judge on a throw-away bank: verdicts only live on the item), and answered;
+    // a deterministic stage from the set's own words is the fallback. AI calls count toward the same daily cap as prewarm / verify / clarity.
+    const stageBudget = {
+        callsToday: () => prewarmStore.callsToday(),
+        addCalls: (n) => prewarmStore.addCalls(n),
+        get dailyCalls() { return readPrewarmConfig(process.env).dailyCalls; },
+    };
+    const stageRunPrompt = (prompt, label) => runVisionJsonPrompt({
+        apiKey: process.env.CURSOR_API_KEY, prompt, label,
+        model: (process.env.TRACK_AI_MODEL || '').trim() ? { id: process.env.TRACK_AI_MODEL.trim() } : undefined,
+    });
+    const stageJudge = createClarityJudge({
+        runPrompt: stageRunPrompt,
+        bank: { annotateItem: async (entry, patch) => { Object.assign(entry.item, patch); } },
+        budget: stageBudget,
+        isConfigured: () => Boolean(process.env.CURSOR_API_KEY) && (process.env.TRACK_CLARITY || '').trim().toLowerCase() !== 'off',
+        log: (m) => console.warn('[track-stage]', m),
+    });
+    const stageGenerate = createStageGenerator({
+        runPrompt: stageRunPrompt,
+        judge: stageJudge,
+        budget: stageBudget,
+        isConfigured: () => Boolean(process.env.CURSOR_API_KEY),
+        limits: {
+            ...STAGE_LIMITS,
+            ...(Number(process.env.TRACK_STAGE_BUDGET_MS) >= STAGE_LIMITS.minBudgetMs ? { defaultBudgetMs: Math.min(Number(process.env.TRACK_STAGE_BUDGET_MS), STAGE_LIMITS.maxBudgetMs) } : {}),
+        },
+        log: (m) => console.warn('[track-stage]', m),
+    });
+    app.post(STAGE_PATH, createTrackStageHandler({ generate: stageGenerate }));
+
+    // On-demand background generation (no global walk over word sets): the terms of a set the learner just opened
+    // (track-generate mode "warmup", or POST /api/study/track-prewarm) are queued and filled into the bank by a worker.
+    // Safety cap TRACK_PREWARM_DAILY_CALLS (default 1500 AI calls/day), kill switch TRACK_PREWARM=off.
+    const prewarmStore = dbReady ? createPgPrewarmStore({ getPool }) : createMemoryPrewarmStore();
+    prewarmWorker = createPrewarmWorker({
+        store: prewarmStore,
+        generate: trackGenerate,
+        config: () => readPrewarmConfig(process.env),
+        log: (m) => console.warn('[track-prewarm]', m),
+    });
+    app.post(PREWARM_PATH, createTrackPrewarmHandler({
+        generate: trackGenerate,
+        worker: prewarmWorker,
+        store: prewarmStore,
+        isConfigured: () => Boolean(process.env.CURSOR_API_KEY),
+        getConfig: () => readPrewarmConfig(process.env),
+    }));
+    prewarmWorker.start();
+
+    // "Mam rację!" typed-answer appeal: same auth as track-generate, short Cursor AI judgement, cached in Postgres.
+    const verifyCache = dbReady ? createPgVerifyCache({ getPool }) : createMemoryVerifyCache();
+    const verifyBudget = {
+        callsToday: () => prewarmStore.callsToday(),
+        addCalls: (n) => prewarmStore.addCalls(n),
+        get dailyCalls() { return readPrewarmConfig(process.env).dailyCalls; },
+    };
+    app.post(TRACK_VERIFY_PATH, createTrackVerifyHandler({
+        runPrompt: (prompt, label) => runVisionJsonPrompt({
+            apiKey: process.env.CURSOR_API_KEY, prompt, label,
+            model: (process.env.TRACK_AI_MODEL || '').trim() ? { id: process.env.TRACK_AI_MODEL.trim() } : undefined,
+        }),
+        bank: trackBank,
+        cache: verifyCache,
+        budget: verifyBudget,
+        isConfigured: () => Boolean(process.env.CURSOR_API_KEY),
+    }));
 
     app.post('/auth/register', async (req, res, next) => {
         try {
@@ -261,6 +405,7 @@ async function start() {
                     user: publicUser(user),
                     hasAccess: hasWritingAccess(user),
                     status: getAccessStatus(user),
+                    ...appToken(req),
                 });
             });
         } catch (err) {
@@ -286,6 +431,7 @@ async function start() {
                     user: publicUser(user),
                     hasAccess: hasWritingAccess(user),
                     status: getAccessStatus(user),
+                    ...appToken(req),
                 });
             });
         })(req, res, next);
@@ -980,15 +1126,16 @@ function cleanVisionImages(images) {
     });
 }
 
-async function runVisionJsonPrompt({ apiKey, prompt, images = [], label = 'generate' }) {
+async function runVisionJsonPrompt({ apiKey, prompt, images = [], label = 'generate', model }) {
     const cleanImages = cleanVisionImages(images);
     const alreadyJsonOnly = /return only valid json/i.test(prompt);
     const fullPrompt = alreadyJsonOnly
         ? `${prompt}\n\nNo markdown fences. No tool use. Reply with JSON only.`
         : `${prompt}\n\nReturn ONLY valid JSON. No markdown fences, no explanation, no tool use.`;
     if (!cleanImages.length) {
-        const result = await Agent.prompt(fullPrompt, aiAgentOptions(apiKey));
-        logAiUsage(label, result);
+        const started = Date.now();
+        const result = await Agent.prompt(fullPrompt, aiAgentOptions(apiKey, model || AI_MODEL));
+        logAiUsage(label, result, Date.now() - started);
         if (result.status !== 'finished' || !result.result) {
             throw new Error(result.error?.message || 'Cursor AI generation failed');
         }
