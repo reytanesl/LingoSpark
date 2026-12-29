@@ -29,6 +29,7 @@ export const PUBLIC_SCRIPTS = new Set([
     'demo-sets.js',
     'frank-paragraphs.js',
     'frank-options.js',
+    'home-redesign.js',
     'wordset-import-core.js',
     'wordset-import-ui.js',
     'live-entry.js',
@@ -80,6 +81,8 @@ const PUBLIC_DIRS = [
     { dir: 'audio/', ext: AUDIO_EXT },
     // shop/ also holds build scripts (*.mjs, *.py); only images + the catalog are public.
     { dir: 'shop/', ext: IMAGE_EXT, files: new Set(['shop/catalog.js']) },
+    // Built Wordpost Ollie (Vite). Source under games/wordpost/ stays private.
+    { dir: 'wordpost/', ext: new Set(['.html', '.js', '.css']) },
 ];
 
 /**

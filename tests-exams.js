@@ -85,13 +85,14 @@
             [null, [
                 ['bolt', '#C8102E', ['Speed Match', 'Speed Match'], ['Łącz pary na czas', 'Match pairs against the clock'], { kind: 'hash', hash: '#/setup/speed-match' }],
                 ['futbol', '#1d7a43', ['Penalty Match', 'Penalty Match'], ['Łap prawdziwe pary słowo–znaczenie', 'Catch real word–meaning pairs'], { kind: 'hash', hash: '#/penalty-match' }],
+                ['envelope', '#8f0b20', ['Wordpost Ollie', 'Wordpost Ollie'], ['Dostarczaj listy i łap słówka w Londynie', 'Deliver letters and catch words across London'], { kind: 'hash', hash: '#/wordpost' }],
                 ['bomb', '#1B2A4A', ['Bomb Defusal', 'Bomb Defusal'], ['Rozbrój bombę słówkami', 'Defuse the bomb with words'], { kind: 'hash', hash: '#/setup/bomb' }],
                 ['table-cells', '#2f6fde', ['Grid Territory', 'Grid Territory'], ['Zdobywaj pola planszy', 'Win squares on the grid'], { kind: 'hash', hash: '#/setup/grid' }],
                 ['gavel', '#e07a1f', ['Vocab Auction', 'Vocab Auction'], ['Licytuj poprawne zdania', 'Bid on correct sentences'], { kind: 'hash', hash: '#/auction' }]]]] },
     };
     const VP_HOME = [
         ['learn', 'clone', '#2f6fde', ['Ucz się słówek', 'Learn words'], ['Fiszki, Memory Flip, Word Repair, sceny', 'Flashcards, Memory Flip, Word Repair, scenes'], ''],
-        ['games', 'gamepad', '#0e8a8a', ['Szybkie gry', 'Quick games'], ['Speed Match, Penalty Match, Bomb, Grid, Auction', 'Speed Match, Penalty Match, Bomb, Grid, Auction'], ''],
+        ['games', 'gamepad', '#0e8a8a', ['Szybkie gry', 'Quick games'], ['Speed Match, Penalty Match, Wordpost Ollie, Bomb, Grid, Auction', 'Speed Match, Penalty Match, Wordpost Ollie, Bomb, Grid, Auction'], ''],
         ['primary', 'children', '#f2a900', ['Szkoła podstawowa', 'Primary school'], ['Dyktando, klocki, sceny i więcej', 'Dictation, blocks, scenes and more'], 'A1–A2'],
         ['sets', 'folder-open', '#1B2A4A', ['Moje zestawy słówek', 'My word sets'], ['Utwórz, wczytaj, udostępnij', 'Create, load, share'], ''],
     ];

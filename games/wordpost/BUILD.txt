@@ -1,0 +1,9 @@
+Rebuild the playable copy served at /wordpost/:
+
+  npm install
+  npm run build
+  rm -rf ../../wordpost
+  mkdir -p ../../wordpost
+  cp -a dist/. ../../wordpost/
+
+The site loads wordpost/index.html. Keep Vite base as "./" so the hashed files under wordpost/assets/ resolve inside the iframe.

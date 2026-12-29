@@ -18,7 +18,7 @@ export const BLOCKED = [
     '/.env', '/.env.example', '/.gitignore', '/.nvmrc', '/.git/config', '/.git/HEAD',
     '/%2eenv', '/%2Egit/config', '/assets/../server.js', '/assets/%2e%2e/server.js', '/..%2fserver.js',
     '/node_modules/express/package.json', '/node_modules/socket.io/package.json',
-    '/scripts/', '/tools/', '/data/', '/shorts/',
+    '/scripts/', '/tools/', '/data/', '/shorts/', '/games/', '/games/wordpost/src/main.ts', '/wordpost/',
     '/packs/README.md', '/packs/data/', '/shop/build-previews.mjs', '/shop/make_bmc_shop_cover.py',
     '/shop/', '/assets/', '/audio/',
 ];
@@ -29,10 +29,12 @@ export const ALLOWED = [
     '/site-design.css', '/live-room.css', '/penalty-match.css', '/vocab-auction.css',
     '/live-game-client.js', '/live-entry.js', '/word-cannon-client.js', '/lucky-lanterns-fx.js',
     '/penalty-match-core.js', '/vocab-auction-bank.js', '/vocab-auction-chips.js', '/demo-sets.js',
+    '/home-redesign.js',
     '/favicon.ico', '/favicon.png', '/apple-touch-icon.png',
     '/assets/brand/lingospark-logo-red.svg', '/assets/vocab-scenes/animals-farm.jpg',
     '/audio/live-lobby.mp3', '/shop/catalog.js', '/shop/bmc-shop-cover.png',
     '/socket.io/socket.io.js',
+    '/wordpost/index.html',
 ];
 
 const listDir = (dir, re) => fs.readdirSync(new URL(dir, import.meta.url)).filter((f) => re.test(f));

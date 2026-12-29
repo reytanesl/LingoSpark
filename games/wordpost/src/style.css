@@ -1,0 +1,102 @@
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #1d1820;
+  overflow: hidden;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+#stage {
+  position: relative;
+  outline: 2px solid #2d212b;
+}
+
+#game {
+  width: 100%;
+  height: 100%;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  display: block;
+  touch-action: none;
+}
+
+#fields {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pix-field {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  pointer-events: auto;
+  cursor: text;
+  overflow: hidden;
+}
+
+.pix-field::selection {
+  background: transparent;
+}
+
+.pix-field[hidden] {
+  display: none;
+}
+
+#touch {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 14px;
+  pointer-events: none;
+}
+
+#touch[hidden] {
+  display: none;
+}
+
+.touch-group {
+  display: flex;
+  gap: 10px;
+}
+
+.touch-btn {
+  pointer-events: auto;
+  width: 54px;
+  height: 54px;
+  background: #354259;
+  color: #fffbf3;
+  border: 3px solid #2d212b;
+  box-shadow: inset 0 3px 0 #515b73, inset 0 -4px 0 #262e40;
+  font-size: 20px;
+  touch-action: none;
+  user-select: none;
+}

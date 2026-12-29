@@ -962,6 +962,7 @@ export const ANALYTICS_PAGE_KEYS = new Set([
     'odyssey',
     'mission',
     'penalty-match',
+    'wordpost',
     'pe-boring',
     'pe-detail',
     'pe-link',
