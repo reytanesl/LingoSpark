@@ -99,7 +99,7 @@
         if (VP_PICKERS[id]) return { kind: 'sub', sub: id };
         if (id === 'sets') return { kind: 'fn', fn: 'openWordSets' };
         if (id === 'te') return { kind: 'hash', hash: '#/writing' };
-        if (id === 'bomb') return { kind: 'hash', hash: '#/setup/bomb' };
+        if (id === 'bomb') return { kind: 'hash', hash: '#/setup/bomb?level=' + currentLevel() };
         if (id === 'worksheets') return { kind: 'hash', hash: '#/worksheets' };
         if (id === 'team') return { kind: 'hash', hash: '#/team' };
         return null;
@@ -316,7 +316,11 @@
             const langBtn = ev.target.closest('[data-te-lang]');
             if (langBtn) { try { localStorage.setItem(LS_KEY, langBtn.dataset.teLang); localStorage.setItem('ls_lang', langBtn.dataset.teLang); } catch { /* ignore */ } render('te'); render('vp'); return; }
             const levelBtn = ev.target.closest('[data-ls-level]');
-            if (levelBtn) { if (typeof root.applyHomeLevel === 'function') root.applyHomeLevel(levelBtn.dataset.lsLevel); render(k); return; }
+            if (levelBtn) {
+                if (typeof root.openHomeLevel === 'function') root.openHomeLevel(levelBtn.dataset.lsLevel);
+                else if (typeof root.applyHomeLevel === 'function') { root.applyHomeLevel(levelBtn.dataset.lsLevel); render(k); }
+                return;
+            }
             const back = ev.target.closest('[data-te-back]');
             if (back) { if (back.dataset.teBack === 'home') go(k, ''); else if (typeof root.goBack === 'function') root.goBack(); else location.hash = '#/home'; return; }
             const t = ev.target.closest('[data-te]');

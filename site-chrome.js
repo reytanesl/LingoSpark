@@ -26,6 +26,7 @@
             logout: 'Wyloguj',
             about: 'O serwisie',
             howto: 'Jak grać',
+            admin: 'Admin',
             mysets: 'Twoje zestawy',
             progress: 'Postępy',
         },
@@ -38,6 +39,7 @@
             logout: 'Log out',
             about: 'About',
             howto: 'How to play',
+            admin: 'Admin',
             mysets: 'Your sets',
             progress: 'Progress',
         },
@@ -258,6 +260,12 @@
             });
         });
         applyChrome(readLang());
+        fetch('/api/auth/me', { credentials: 'include' }).then((res) => res.json()).then((me) => {
+            const admin = !!me?.isAdmin;
+            document.querySelectorAll('#ls-admin-link, #ls-admin-drawer').forEach((el) => {
+                el.hidden = !admin;
+            });
+        }).catch(() => {});
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);

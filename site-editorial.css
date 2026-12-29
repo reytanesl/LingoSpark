@@ -122,6 +122,38 @@ body.ls-editorial header.ls-header {
     padding: 0.35rem 0.15rem;
 }
 .ls-login:hover { color: var(--ls-crimson); }
+.ls-admin {
+    color: var(--ls-navy);
+    text-decoration: none;
+    font: 600 0.95rem Inter, sans-serif;
+    white-space: nowrap;
+}
+.ls-admin:hover { color: var(--ls-crimson); }
+.ls-admin[hidden],
+#ls-admin-drawer[hidden] { display: none !important; }
+.ls-menu-btn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--ls-line);
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: var(--ls-shade);
+}
+.ls-menu-btn span {
+    display: block;
+    width: 16px;
+    height: 1.5px;
+    background: var(--ls-navy);
+}
+.ls-menu-btn.open,
+.ls-menu-btn:hover { border-color: var(--ls-navy); }
 .ls-live-pill {
     display: inline-flex;
     align-items: center;
@@ -726,6 +758,27 @@ body.ls-editorial:not(.live-host-mode):not(.live-player-mode) .about-panel {
     border: 1px solid var(--ls-line);
     border-radius: 16px;
     box-shadow: var(--ls-shade-hover);
+}
+body.ls-editorial .about-panel {
+    max-width: 980px;
+    margin: 1rem auto 0;
+    padding: 1.35rem 1.4rem 1.5rem;
+    background: #fff;
+    border-top: 1px solid var(--ls-line);
+}
+body.ls-editorial .about-panel h2,
+body.ls-editorial .about-panel h4 { color: var(--ls-navy); font-family: var(--font-primary); }
+body.ls-editorial .about-panel .about-tagline { color: var(--ls-crimson); }
+body.ls-editorial .menu-nav { border-bottom: 1px solid var(--ls-line); }
+body.ls-editorial .menu-nav-btn {
+    border: 1px solid var(--ls-navy);
+    color: var(--ls-navy);
+    box-shadow: none;
+}
+body.ls-editorial .menu-nav-btn.active {
+    background: var(--ls-navy);
+    border-color: var(--ls-navy);
+    color: #fff;
 }
 body.ls-editorial:not(.live-host-mode):not(.live-player-mode) .game-setup-bar {
     border: 1px solid var(--ls-line);

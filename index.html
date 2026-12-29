@@ -4303,7 +4303,9 @@
                     <button type="button" data-lang="en" aria-pressed="false">EN</button>
                 </div>
                 <button type="button" class="ls-login" id="ls-login-btn" data-ls-i18n="login" onclick="openAuthModal('login')">Zaloguj</button>
+                <a class="ls-admin" id="ls-admin-link" href="/admin.html" hidden data-ls-i18n="admin">Admin</a>
                 <a class="ls-live-pill" href="#/live/host" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true">Live Spark ✦</a>
+                <button type="button" class="ls-menu-btn" id="about-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="about-panel" onclick="toggleAboutPanel()"><span></span><span></span><span></span></button>
                 <button type="button" class="ls-burger" id="ls-burger" aria-label="Menu" aria-expanded="false" aria-controls="ls-drawer"><span></span><span></span><span></span></button>
             </div>
         </div>
@@ -4326,6 +4328,7 @@
             <button type="button" class="ls-drawer-link" data-ls-close onclick="openAuthModal('login')" data-ls-i18n="login">Zaloguj</button>
             <button type="button" class="ls-drawer-link" data-ls-close onclick="toggleAboutPanel(); showMenuView('about')" data-ls-i18n="about">O serwisie</button>
             <button type="button" class="ls-drawer-link" data-ls-close onclick="toggleAboutPanel(); showMenuView('howto')" data-ls-i18n="howto">Jak grać</button>
+            <a class="ls-drawer-link" id="ls-admin-drawer" href="/admin.html" hidden data-ls-i18n="admin">Admin</a>
             <div class="ls-lang" role="group" aria-label="Język">
                 <button type="button" data-lang="pl" aria-pressed="true">PL</button>
                 <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -7308,6 +7311,19 @@
             if (level && HOME_LEVELS[level]) applyHomeLevel(level);
         }
 
+        function homeLevelHash(level) {
+            return level === 'primary' ? '#/vocab/primary' : ('#/vocab/games?level=' + level);
+        }
+
+        function openHomeLevel(level) {
+            if (!HOME_LEVELS[level]) return;
+            applyHomeLevel(level, { force: glossaryIsEmpty() || glossaryIsDemoList() });
+            const next = homeLevelHash(level);
+            if (location.hash !== next) location.hash = next;
+            else if (typeof applyRoute === 'function') applyRoute(next);
+        }
+        window.openHomeLevel = openHomeLevel;
+
         function setAppHash(path) {
             const next = '#/' + String(path).replace(/^#?\/?/, '');
             if (location.hash === next) return;
@@ -9362,7 +9378,12 @@
                 el.textContent = authState.user ? (en ? 'Log out' : 'Wyloguj') : (en ? 'Sign in' : 'Zaloguj');
                 el.onclick = () => { if (authState.user) logoutAuth(); else openAuthModal('login'); };
             });
+            const admin = !!authState.isAdmin;
+            document.querySelectorAll('#ls-admin-link, #ls-admin-drawer').forEach((el) => {
+                el.hidden = !admin;
+            });
             updateAuthBarNav();
+            syncAboutMenuBtn();
         }
 
         function setAuthTab(tab) {
@@ -9820,7 +9841,7 @@
 
         function bindEditorialHome() {
             document.querySelectorAll('.ls-pill').forEach((btn) => {
-                btn.addEventListener('click', () => applyHomeLevel(btn.dataset.level, { force: glossaryIsEmpty() }));
+                btn.addEventListener('click', () => openHomeLevel(btn.dataset.level));
             });
             document.getElementById('ls-join-form')?.addEventListener('submit', (ev) => {
                 ev.preventDefault();
