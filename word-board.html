@@ -18,10 +18,6 @@
             --wood-deep: #5c3a18;
             --accent: #c45c26;
             --accent-deep: #9a3f14;
-            --tw: #c81e1e;
-            --dw: #e07a5f;
-            --tl: #2a6f6f;
-            --dl: #4a90a4;
             --ok: #2f6b3a;
             --bad: #a33b2a;
             --shadow: 0 18px 40px rgba(28, 20, 12, 0.12);
@@ -29,6 +25,7 @@
             --font-ui: 'Source Sans 3', system-ui, sans-serif;
         }
         * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
         html, body { height: 100%; }
         body {
             margin: 0;
@@ -45,7 +42,6 @@
             gap: 1rem; padding: 0.85rem 1.25rem;
             border-bottom: 1px solid rgba(139, 90, 43, 0.18);
             background: rgba(255, 250, 243, 0.72);
-            backdrop-filter: blur(8px);
             position: sticky; top: 0; z-index: 20;
         }
         .brand {
@@ -56,9 +52,8 @@
         .brand span { color: var(--accent); }
         .screen { display: none; padding: 1.5rem 1rem 2.5rem; }
         .screen.active { display: block; }
-
         .setup-wrap {
-            max-width: 520px; margin: 1.5rem auto 0;
+            max-width: 560px; margin: 1.5rem auto 0;
             background: var(--card); border: 1px solid var(--line);
             border-radius: 22px; box-shadow: var(--shadow); padding: 1.75rem 1.5rem 1.5rem;
         }
@@ -71,150 +66,74 @@
         }
         label.field { display: block; margin: 0.9rem 0 0.35rem; font-weight: 700; font-size: 0.92rem; color: var(--wood-deep); }
         label.field small { font-weight: 600; color: var(--muted); }
-        select, input[type="text"], textarea {
+        textarea {
             width: 100%; border: 2px solid var(--line); border-radius: 12px;
             padding: 0.7rem 0.85rem; font: 600 1rem/1.35 var(--font-ui); color: var(--ink);
-            background: #fff; outline: none;
+            background: #fff; outline: none; min-height: 180px; resize: vertical;
         }
-        select:focus, input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
-        textarea { min-height: 140px; resize: vertical; font-weight: 500; }
-        .team-names { display: grid; gap: 0.5rem; }
+        textarea:focus { border-color: var(--accent); }
         .hint { margin: 0.4rem 0 0; font-size: 0.86rem; color: var(--muted); }
         .status { margin-top: 0.75rem; font-weight: 700; min-height: 1.25rem; }
         .status.err { color: var(--bad); }
-        .status.ok { color: var(--ok); }
         .btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
             border: 0; border-radius: 999px; cursor: pointer;
             font: 700 1.05rem/1 var(--font-ui); padding: 0.95rem 1.25rem;
-            transition: transform 0.12s ease, box-shadow 0.12s ease;
         }
-        .btn:active { transform: translateY(1px); }
         .btn-primary {
             width: 100%; margin-top: 1.15rem; color: #fff;
             background: linear-gradient(180deg, #d96a32, var(--accent));
             box-shadow: 0 6px 0 var(--accent-deep), 0 12px 22px rgba(196, 92, 38, 0.28);
         }
-        .btn-primary:hover { filter: brightness(1.03); }
         .btn-ghost {
             background: #fff; color: var(--ink); border: 2px solid var(--line);
             padding: 0.55rem 0.9rem; font-size: 0.92rem;
         }
-        .btn-ghost:hover { border-color: var(--wood); }
         .btn-danger { background: #fff; color: var(--bad); border: 2px solid #e4b4ab; padding: 0.55rem 0.9rem; font-size: 0.92rem; }
-        .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-
         .game-shell {
             max-width: 1180px; margin: 0 auto;
-            display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1rem; align-items: start;
+            display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 1rem; align-items: start;
         }
-        @media (max-width: 920px) {
-            .game-shell { grid-template-columns: 1fr; }
-        }
-        .scoreboard {
-            display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 0.85rem;
-        }
-        .team-chip {
-            flex: 1 1 140px; background: var(--card); border: 2px solid var(--line);
-            border-radius: 14px; padding: 0.65rem 0.8rem; box-shadow: 0 3px 0 var(--line);
-        }
-        .team-chip.is-turn { border-color: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); background: #fff6ee; }
-        .team-chip .name { font-weight: 700; font-size: 0.95rem; }
-        .team-chip .pts { font-family: var(--font-display); font-size: 1.55rem; color: var(--wood-deep); }
+        @media (max-width: 920px) { .game-shell { grid-template-columns: 1fr; } }
         .meta-row {
             display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;
-            margin-bottom: 0.75rem; color: var(--muted); font-weight: 600; font-size: 0.92rem;
+            margin-bottom: 0.75rem; color: var(--muted); font-weight: 700;
         }
-        .timer-pill {
-            margin-left: auto; font-variant-numeric: tabular-nums;
-            background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 0.35rem 0.75rem;
-            color: var(--ink);
-        }
-        .timer-pill.warn { border-color: var(--accent); color: var(--accent-deep); }
-
         .board-frame {
             background: linear-gradient(160deg, #a06a38, var(--wood-deep));
             border-radius: 18px; padding: 12px; box-shadow: var(--shadow);
         }
         .board {
             display: grid;
-            grid-template-columns: repeat(15, minmax(0, 1fr));
             gap: 2px; background: #6e4520; border-radius: 10px; overflow: hidden;
             aspect-ratio: 1 / 1; width: 100%; max-width: min(72vh, 100%);
-            margin: 0 auto;
+            margin: 0 auto; touch-action: none; user-select: none;
         }
         .cell {
-            position: relative; background: #dfc9a5; display: grid; place-items: center;
-            font-weight: 800; font-size: clamp(0.55rem, 1.5vw, 0.85rem);
-            color: rgba(28, 20, 12, 0.35); user-select: none; cursor: pointer;
-            min-height: 0;
+            border: 0; padding: 0; background: #f7ecd8; color: var(--ink);
+            font: 800 clamp(0.7rem, 2.1vw, 1.15rem)/1 var(--font-ui);
+            display: grid; place-items: center; cursor: pointer; min-height: 0;
         }
-        .cell.TW { background: #e35a4a; color: rgba(255,255,255,0.75); }
-        .cell.DW { background: #ef9a7a; color: rgba(90, 30, 10, 0.55); }
-        .cell.TL { background: #3f8f8c; color: rgba(255,255,255,0.75); }
-        .cell.DL { background: #6eb0c0; color: rgba(15, 45, 55, 0.55); }
-        .cell.center::after {
-            content: '★'; position: absolute; font-size: 0.85em; opacity: 0.55;
-        }
-        .cell.has-tile { cursor: default; }
-        .cell.is-pending { outline: 2px solid #fff; outline-offset: -2px; z-index: 1; }
-        .tile {
-            width: 86%; height: 86%; border-radius: 4px;
-            background: linear-gradient(180deg, #f7ecd8, #e6d3b0);
-            border: 1px solid #c9b08a; box-shadow: 0 1px 0 #b89568;
-            display: grid; place-items: center; position: relative;
-            color: var(--ink); font-size: clamp(0.7rem, 2vw, 1.05rem); font-weight: 800;
-            line-height: 1;
-        }
-        .tile .val {
-            position: absolute; right: 10%; bottom: 6%; font-size: 0.45em; font-weight: 700; opacity: 0.7;
-        }
-        .tile.is-blank { color: var(--muted); }
-        .tile.pending { background: linear-gradient(180deg, #fff3d6, #f0d59a); border-color: var(--accent); }
-
-        .rack-bar {
-            margin-top: 0.9rem; background: var(--card); border: 1px solid var(--line);
-            border-radius: 16px; padding: 0.85rem; box-shadow: 0 4px 0 var(--line);
-        }
-        .rack-label { font-weight: 700; color: var(--wood-deep); margin-bottom: 0.5rem; }
-        .rack {
-            display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; min-height: 52px;
-        }
-        .rack-tile {
-            width: 48px; height: 52px; border-radius: 6px; cursor: pointer;
-            background: linear-gradient(180deg, #f7ecd8, #e0c89a);
-            border: 2px solid #c9b08a; box-shadow: 0 3px 0 #a88455;
-            font-weight: 800; font-size: 1.25rem; position: relative;
-            display: grid; place-items: center;
-        }
-        .rack-tile .val { position: absolute; right: 5px; bottom: 3px; font-size: 0.65rem; opacity: 0.7; }
-        .rack-tile.selected { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 7px 0 var(--accent-deep); }
-        .rack-tile.used { opacity: 0.3; pointer-events: none; }
-        .actions {
-            display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; margin-top: 0.75rem;
-        }
-        .play-msg {
-            margin-top: 0.65rem; text-align: center; font-weight: 700; min-height: 1.3rem;
-        }
+        .cell.is-pick { background: #f0d59a; }
+        .cell.is-found { background: #d9eedc; color: var(--ok); }
+        .play-msg { margin-top: 0.7rem; text-align: center; font-weight: 700; min-height: 1.3rem; }
         .play-msg.err { color: var(--bad); }
         .play-msg.ok { color: var(--ok); }
-
         .side {
             background: var(--card); border: 1px solid var(--line); border-radius: 16px;
             padding: 1rem; box-shadow: var(--shadow);
         }
-        .side h2 { margin: 0 0 0.5rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--wood-deep); }
+        .side h2 { margin: 0 0 0.35rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--wood-deep); }
         .side p { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.9rem; }
-        .word-list {
-            max-height: 42vh; overflow: auto; display: flex; flex-wrap: wrap; gap: 0.35rem;
-        }
+        .word-list { max-height: 52vh; overflow: auto; display: grid; gap: 0.4rem; }
         .word-chip {
-            font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: 999px;
-            background: #f0e6d6; color: var(--ink); border: 1px solid var(--line);
+            text-align: left; font-size: 0.95rem; font-weight: 700; padding: 0.45rem 0.6rem;
+            border-radius: 10px; background: #f0e6d6; color: var(--ink); border: 1px solid var(--line);
         }
-        .word-chip.found { background: #d9eedc; border-color: #9ccc9f; color: var(--ok); text-decoration: line-through; }
+        .word-chip.found { background: #d9eedc; border-color: #9ccc9f; color: var(--ok); }
+        .word-chip.found .term { display: inline; }
+        .word-chip .term { display: none; margin-left: 0.35rem; font-weight: 800; }
         .side-actions { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.85rem; }
-
         .overlay {
             position: fixed; inset: 0; background: rgba(28, 20, 12, 0.45);
             display: none; place-items: center; z-index: 40; padding: 1rem;
@@ -225,34 +144,12 @@
             box-shadow: var(--shadow); text-align: center;
         }
         .modal h2 { font-family: var(--font-display); margin: 0 0 0.5rem; }
-        .blank-grid {
-            display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem; margin: 1rem 0;
-        }
-        .blank-grid button {
-            height: 40px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
-            font-weight: 800; cursor: pointer;
-        }
-        .blank-grid button:hover { border-color: var(--accent); }
         .topbar-actions { display: flex; align-items: center; gap: 0.45rem; }
-        .btn-fs {
-            min-width: 44px; height: 40px; padding: 0 0.85rem;
-            display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
-        }
-        .btn-fs .fs-label { font-size: 0.9rem; }
-        @media (max-width: 640px) {
-            .btn-fs .fs-label { display: none; }
-        }
-        /* Classroom projector: use more of the viewport when fullscreen. */
-        :fullscreen,
-        :-webkit-full-screen { background: #e7dccb; }
-        :fullscreen .topbar,
-        :-webkit-full-screen .topbar { background: rgba(255, 250, 243, 0.92); }
-        :fullscreen .board,
-        :-webkit-full-screen .board { max-width: min(82vh, 100%); }
-        :fullscreen .game-shell,
-        :-webkit-full-screen .game-shell { max-width: 1320px; }
-        :fullscreen .side .word-list,
-        :-webkit-full-screen .side .word-list { max-height: 56vh; }
+        .btn-fs { min-width: 44px; height: 40px; padding: 0 0.85rem; }
+        @media (max-width: 640px) { .btn-fs .fs-label { display: none; } }
+        :fullscreen, :-webkit-full-screen { background: #e7dccb; }
+        :fullscreen .board, :-webkit-full-screen .board { max-width: min(82vh, 100%); }
+        :fullscreen .game-shell, :-webkit-full-screen .game-shell { max-width: 1320px; }
     </style>
 </head>
 <body>
@@ -270,30 +167,12 @@
     <section id="screen-setup" class="screen active">
         <div class="setup-wrap">
             <h1>Word Board</h1>
-            <p class="sub">A classic word game for teams — your list builds the letter bag.</p>
+            <p class="sub">A word search for the classroom. Paste terms and definitions. The definitions stay visible; the matching terms are hidden on the grid.</p>
 
-            <label class="field" for="wb-words">Word list <small>one per line, or comma-separated · min 5</small></label>
-            <textarea id="wb-words" placeholder="apple&#10;banana&#10;cherry&#10;grape&#10;orange&#10;lemon"></textarea>
-            <p class="hint" id="wb-words-hint">Builds the letter bag and seeds each team’s rack independently. Players may also play other words — you decide what’s valid.</p>
-
-            <label class="field" for="wb-teams">Number of teams</label>
-            <select id="wb-teams">
-                <option value="2" selected>2 Teams</option>
-                <option value="3">3 Teams</option>
-                <option value="4">4 Teams</option>
-            </select>
-
-            <label class="field">Team names</label>
-            <div class="team-names" id="wb-team-names"></div>
-
-            <label class="field" for="wb-timer">Turn timer</label>
-            <select id="wb-timer">
-                <option value="0" selected>No Timer</option>
-                <option value="30">30 seconds</option>
-                <option value="60">60 seconds</option>
-                <option value="90">90 seconds</option>
-                <option value="120">2 minutes</option>
-            </select>
+            <div id="wb-saved-picker"></div>
+            <label class="field" for="wb-words">Terms and definitions <small>term = definition, at least 3 pairs</small></label>
+            <textarea id="wb-words" placeholder="bridge = most&#10;river = rzeka&#10;bus = autobus&#10;lamp = latarnia"></textarea>
+            <p class="hint" id="wb-words-hint">Words run right, down, and diagonally. Spaces and hyphens are left off the grid.</p>
 
             <button type="button" class="btn btn-primary" id="wb-start">Start Game</button>
             <div class="status" id="wb-setup-status"></div>
@@ -303,527 +182,286 @@
     <section id="screen-game" class="screen">
         <div class="game-shell">
             <div>
-                <div class="scoreboard" id="wb-scoreboard"></div>
                 <div class="meta-row">
-                    <span id="wb-turn-label">Turn</span>
+                    <span id="wb-found-count">Found 0 / 0</span>
                     <span>·</span>
-                    <span id="wb-bag-label">Bag</span>
-                    <span class="timer-pill" id="wb-timer-pill" hidden>0:00</span>
+                    <span>Right, down, and diagonal</span>
                 </div>
                 <div class="board-frame">
-                    <div class="board" id="wb-board" aria-label="Word Board"></div>
+                    <div class="board" id="wb-board" aria-label="Word search grid"></div>
                 </div>
-                <div class="rack-bar">
-                    <div class="rack-label" id="wb-rack-label">Your tiles</div>
-                    <div class="rack" id="wb-rack"></div>
-                    <div class="actions">
-                        <button type="button" class="btn btn-ghost" id="wb-shuffle">Shuffle</button>
-                        <button type="button" class="btn btn-ghost" id="wb-recall">Recall</button>
-                        <button type="button" class="btn btn-ghost" id="wb-exchange">Exchange</button>
-                        <button type="button" class="btn btn-ghost" id="wb-pass">Pass</button>
-                        <button type="button" class="btn btn-primary" id="wb-play" style="width:auto;margin:0;padding:0.7rem 1.2rem;">Play word</button>
-                    </div>
-                    <div class="play-msg" id="wb-play-msg"></div>
-                </div>
+                <div class="play-msg" id="wb-play-msg">Drag across a word, or tap its first and last letter.</div>
             </div>
             <aside class="side">
-                <h2>Vocab reference</h2>
-                <p id="wb-found-label">Letter-bag source — not a checklist</p>
+                <h2>Definitions</h2>
+                <p>Find the term that matches each definition.</p>
                 <div class="word-list" id="wb-word-list"></div>
                 <div class="side-actions">
-                    <button type="button" class="btn btn-ghost" id="wb-toggle-list">Hide list from class</button>
+                    <button type="button" class="btn btn-ghost" id="wb-toggle-list">Hide definitions</button>
                     <button type="button" class="btn btn-danger" id="wb-end">End game</button>
                 </div>
             </aside>
         </div>
     </section>
 
-    <div class="overlay" id="wb-blank-modal" role="dialog" aria-modal="true" aria-label="Choose blank letter">
-        <div class="modal">
-            <h2>Blank tile</h2>
-            <p>Which letter should this blank represent?</p>
-            <div class="blank-grid" id="wb-blank-grid"></div>
-            <button type="button" class="btn btn-ghost" id="wb-blank-cancel">Cancel</button>
-        </div>
-    </div>
-
     <div class="overlay" id="wb-end-modal" role="dialog" aria-modal="true">
         <div class="modal">
-            <h2 id="wb-end-title">Game over</h2>
+            <h2 id="wb-end-title">All found</h2>
             <p id="wb-end-body"></p>
             <button type="button" class="btn btn-primary" id="wb-end-ok" style="margin-top:1rem;">Back to setup</button>
         </div>
     </div>
 
+    <script src="ls-word-lists.js"></script>
     <script type="module">
         import {
-            BOARD_SIZE,
-            CENTER,
-            PREMIUMS,
-            LETTER_VALUES,
-            parseWordList,
-            createMatch,
-            currentTeam,
-            evaluatePlacement,
-            playMove,
-            passTurn,
-            exchangeTiles,
-            finishMatch,
-            letterScore,
+            createPuzzle,
+            findPlacement,
+            lineBetween,
+            parsePairs,
+            wordCells,
         } from './word-board-engine.js';
 
         const $ = (id) => document.getElementById(id);
         const setupStatus = $('wb-setup-status');
-        const playMsg = $('wb-play-msg');
-
-        let match = null;
-        let selectedRack = null;
-        let pending = []; // {row,col,letter,blankAs,rackIndex}
-        let exchangeMode = false;
-        let exchangeSet = new Set();
+        let puzzle = null;
+        let found = new Set();
+        let foundCells = new Set();
+        let dragStart = null;
+        let tapStart = null;
         let listHidden = false;
-        let timerId = null;
-        let turnDeadline = 0;
-        let blankResolve = null;
-
-        function esc(s) {
-            const d = document.createElement('div');
-            d.textContent = String(s ?? '');
-            return d.innerHTML;
-        }
 
         function showScreen(id) {
-            document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('active', el.id === id));
+            document.querySelectorAll('.screen').forEach((screen) => screen.classList.toggle('active', screen.id === id));
             $('btn-new').hidden = id !== 'screen-game';
         }
 
-        function getFullscreenElement() {
-            return document.fullscreenElement
-                || document.webkitFullscreenElement
-                || document.msFullscreenElement
-                || null;
+        function updateHint() {
+            const pairs = parsePairs($('wb-words').value);
+            $('wb-words-hint').textContent = pairs.length
+                ? `${pairs.length} term${pairs.length === 1 ? '' : 's'} ready. Words run right, down, and diagonally.`
+                : 'Words run right, down, and diagonally. Spaces and hyphens are left off the grid.';
         }
 
-        function requestFs(el) {
-            const node = el || document.documentElement;
-            const req = node.requestFullscreen
-                || node.webkitRequestFullscreen
-                || node.msRequestFullscreen;
-            if (!req) return Promise.reject(new Error('Fullscreen is not supported in this browser.'));
-            return Promise.resolve(req.call(node));
+        function cellKey(cell) { return cell.row + ':' + cell.col; }
+
+        function paintSelection(cells) {
+            const keys = new Set((cells || []).map(cellKey));
+            $('wb-board').querySelectorAll('.cell').forEach((el) => {
+                const key = el.dataset.row + ':' + el.dataset.col;
+                el.classList.toggle('is-pick', keys.has(key));
+                el.classList.toggle('is-found', foundCells.has(key));
+            });
         }
 
-        function exitFs() {
-            const exit = document.exitFullscreen
-                || document.webkitExitFullscreen
-                || document.msExitFullscreen;
-            if (!exit || !getFullscreenElement()) return Promise.resolve();
-            return Promise.resolve(exit.call(document));
+        function renderList() {
+            const list = $('wb-word-list');
+            list.hidden = listHidden;
+            list.innerHTML = puzzle.pairs.map((pair) => {
+                const done = found.has(pair.word);
+                return `<div class="word-chip${done ? ' found' : ''}">${escapeHtml(pair.definition)}<span class="term">${escapeHtml(pair.term)}</span></div>`;
+            }).join('');
+            $('wb-found-count').textContent = `Found ${found.size} / ${puzzle.pairs.length}`;
         }
 
-        function toggleFullscreen() {
-            if (getFullscreenElement()) return exitFs();
-            return requestFs(document.documentElement);
-        }
-
-        function syncFullscreenButton() {
-            const on = Boolean(getFullscreenElement());
-            const btn = $('btn-fullscreen');
-            if (!btn) return;
-            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-            btn.title = on ? 'Exit fullscreen' : 'Fullscreen';
-            const label = btn.querySelector('.fs-label');
-            if (label) label.textContent = on ? 'Exit full' : 'Fullscreen';
-        }
-
-        function renderTeamNameInputs() {
-            const n = Number($('wb-teams').value) || 2;
-            const host = $('wb-team-names');
-            const prev = [...host.querySelectorAll('input')].map((i) => i.value);
-            host.innerHTML = '';
-            for (let i = 0; i < n; i++) {
-                const input = document.createElement('input');
-                input.type = 'text';
-                input.placeholder = `Team ${i + 1}`;
-                input.value = prev[i] || `Team ${i + 1}`;
-                input.maxLength = 24;
-                host.appendChild(input);
-            }
-        }
-
-        function updateWordsHint() {
-            const list = parseWordList($('wb-words').value);
-            $('wb-words-hint').textContent = list.length
-                ? `${list.length} unique words · letter bag + independent rack seeds (other words allowed).`
-                : 'Builds the letter bag and seeds each team’s rack independently. Players may also play other words — you decide what’s valid.';
-        }
-
-        function premiumLabel(p) {
-            if (!p) return '';
-            return p;
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         }
 
         function renderBoard() {
-            const boardEl = $('wb-board');
-            boardEl.innerHTML = '';
-            for (let r = 0; r < BOARD_SIZE; r++) {
-                for (let c = 0; c < BOARD_SIZE; c++) {
-                    const cell = document.createElement('button');
-                    cell.type = 'button';
-                    cell.className = 'cell';
-                    const prem = PREMIUMS[r][c];
-                    if (prem) cell.classList.add(prem);
-                    if (r === CENTER && c === CENTER) cell.classList.add('center');
-                    const tile = match.board[r][c];
-                    const pend = pending.find((p) => p.row === r && p.col === c);
-                    if (tile || pend) {
-                        cell.classList.add('has-tile');
-                        if (pend) cell.classList.add('is-pending');
-                        const letter = pend ? (pend.letter === '_' ? (pend.blankAs || '?') : pend.letter) : tile.letter;
-                        const blank = pend ? pend.letter === '_' : tile.blank;
-                        const val = blank ? 0 : letterScore(letter);
-                        cell.innerHTML = `<span class="tile${pend ? ' pending' : ''}${blank ? ' is-blank' : ''}">${esc(letter)}<span class="val">${val}</span></span>`;
-                    } else {
-                        cell.textContent = premiumLabel(prem);
-                    }
-                    cell.addEventListener('click', () => onCellClick(r, c));
-                    boardEl.appendChild(cell);
+            const board = $('wb-board');
+            board.style.gridTemplateColumns = `repeat(${puzzle.size}, minmax(0, 1fr))`;
+            board.innerHTML = '';
+            for (let row = 0; row < puzzle.size; row++) {
+                for (let col = 0; col < puzzle.size; col++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'cell';
+                    btn.dataset.row = String(row);
+                    btn.dataset.col = String(col);
+                    btn.textContent = puzzle.grid[row][col];
+                    btn.setAttribute('aria-label', `Row ${row + 1}, column ${col + 1}, ${puzzle.grid[row][col]}`);
+                    board.appendChild(btn);
                 }
             }
+            paintSelection([]);
         }
 
-        function renderRack() {
-            const team = currentTeam(match);
-            $('wb-rack-label').textContent = `${team.name} — tiles`;
-            const rackEl = $('wb-rack');
-            rackEl.innerHTML = '';
-            const used = new Set(pending.map((p) => p.rackIndex));
-            team.rack.forEach((letter, i) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'rack-tile';
-                if (selectedRack === i) btn.classList.add('selected');
-                if (used.has(i)) btn.classList.add('used');
-                if (exchangeMode && exchangeSet.has(i)) btn.classList.add('selected');
-                const show = letter === '_' ? '★' : letter;
-                btn.innerHTML = `${esc(show)}<span class="val">${letterScore(letter)}</span>`;
-                btn.addEventListener('click', () => onRackClick(i));
-                rackEl.appendChild(btn);
-            });
-        }
-
-        function renderScoreboard() {
-            const host = $('wb-scoreboard');
-            const cur = currentTeam(match);
-            host.innerHTML = match.teams.map((t) => `
-                <div class="team-chip${t.id === cur.id ? ' is-turn' : ''}">
-                    <div class="name">${esc(t.name)}</div>
-                    <div class="pts">${t.score}</div>
-                </div>
-            `).join('');
-            $('wb-turn-label').textContent = `${cur.name}'s turn`;
-            $('wb-bag-label').textContent = `Bag ${match.bag.length}`;
-            $('wb-found-label').textContent = listHidden
-                ? 'Vocab list hidden'
-                : `${match.words.length} words · reference only (not a checklist)`;
-        }
-
-        function renderWordList() {
-            const host = $('wb-word-list');
-            if (listHidden) {
-                host.innerHTML = `<span class="word-chip">List hidden from class</span>`;
-                return;
+        function cellFromPoint(x, y) {
+            const el = document.elementFromPoint(x, y);
+            const hit = el && el.closest ? el.closest('.cell') : null;
+            if (hit && $('wb-board').contains(hit)) {
+                return { row: Number(hit.dataset.row), col: Number(hit.dataset.col) };
             }
-            host.innerHTML = match.words.map((w) =>
-                `<span class="word-chip">${esc(w)}</span>`
-            ).join('');
-        }
-
-        function renderAll() {
-            renderScoreboard();
-            renderBoard();
-            renderRack();
-            renderWordList();
-        }
-
-        function clearPending() {
-            pending = [];
-            selectedRack = null;
-            playMsg.textContent = '';
-            playMsg.className = 'play-msg';
-        }
-
-        function previewScore() {
-            if (!pending.length) {
-                playMsg.textContent = '';
-                return;
-            }
-            const res = evaluatePlacement(match.board, pending, match.wordSet);
-            if (res.ok) {
-                playMsg.className = 'play-msg ok';
-                playMsg.textContent = `${res.words.join(' · ')} · ${res.score} pts`;
-            } else {
-                playMsg.className = 'play-msg err';
-                playMsg.textContent = res.error;
-            }
-        }
-
-        async function chooseBlankLetter() {
-            return new Promise((resolve) => {
-                blankResolve = resolve;
-                const grid = $('wb-blank-grid');
-                grid.innerHTML = '';
-                for (let i = 0; i < 26; i++) {
-                    const ch = String.fromCharCode(65 + i);
-                    const b = document.createElement('button');
-                    b.type = 'button';
-                    b.textContent = ch;
-                    b.addEventListener('click', () => {
-                        $('wb-blank-modal').classList.remove('open');
-                        blankResolve?.(ch);
-                        blankResolve = null;
-                    });
-                    grid.appendChild(b);
+            const cells = $('wb-board').querySelectorAll('.cell');
+            for (const cell of cells) {
+                const box = cell.getBoundingClientRect();
+                if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
+                    return { row: Number(cell.dataset.row), col: Number(cell.dataset.col) };
                 }
-                $('wb-blank-modal').classList.add('open');
-            });
+            }
+            return null;
         }
 
-        async function onCellClick(r, c) {
-            if (!match || match.finished) return;
-            if (match.board[r][c]) return;
-            const existing = pending.findIndex((p) => p.row === r && p.col === c);
-            if (existing >= 0) {
-                pending.splice(existing, 1);
-                renderAll();
-                previewScore();
+        function cellFromEvent(event) {
+            const target = event.target && event.target.closest ? event.target.closest('.cell') : null;
+            if (target && $('wb-board').contains(target)) {
+                return { row: Number(target.dataset.row), col: Number(target.dataset.col) };
+            }
+            return cellFromPoint(event.clientX, event.clientY);
+        }
+
+        function finishSelection(end) {
+            if (!puzzle || !dragStart || !end) return;
+            const cells = lineBetween(dragStart, end);
+            dragStart = null;
+            paintSelection([]);
+            if (!cells || cells.length < 2) {
+                $('wb-play-msg').textContent = 'Select a straight line: right, down, or diagonal.';
+                $('wb-play-msg').className = 'play-msg err';
                 return;
             }
-            if (selectedRack == null) {
-                playMsg.className = 'play-msg err';
-                playMsg.textContent = 'Select a tile from your rack first.';
+            const hit = findPlacement(puzzle, cells);
+            if (!hit) {
+                $('wb-play-msg').textContent = 'That line is not one of the hidden terms.';
+                $('wb-play-msg').className = 'play-msg err';
                 return;
             }
-            const team = currentTeam(match);
-            const letter = team.rack[selectedRack];
-            if (pending.some((p) => p.rackIndex === selectedRack)) return;
-            let blankAs = null;
-            if (letter === '_') {
-                blankAs = await chooseBlankLetter();
-                if (!blankAs) return;
-            }
-            pending.push({ row: r, col: c, letter, blankAs, rackIndex: selectedRack });
-            selectedRack = null;
-            renderAll();
-            previewScore();
-        }
-
-        function onRackClick(i) {
-            if (exchangeMode) {
-                if (exchangeSet.has(i)) exchangeSet.delete(i);
-                else exchangeSet.add(i);
-                renderRack();
+            if (found.has(hit.word)) {
+                $('wb-play-msg').textContent = 'That term is already found.';
+                $('wb-play-msg').className = 'play-msg';
                 return;
             }
-            if (pending.some((p) => p.rackIndex === i)) return;
-            selectedRack = selectedRack === i ? null : i;
-            renderRack();
-        }
-
-        function stopTimer() {
-            if (timerId) clearInterval(timerId);
-            timerId = null;
-            $('wb-timer-pill').hidden = true;
-        }
-
-        function startTurnTimer() {
-            stopTimer();
-            if (!match?.timerSec) return;
-            turnDeadline = Date.now() + match.timerSec * 1000;
-            const pill = $('wb-timer-pill');
-            pill.hidden = false;
-            const tick = () => {
-                const left = Math.max(0, turnDeadline - Date.now());
-                const s = Math.ceil(left / 1000);
-                const mm = Math.floor(s / 60);
-                const ss = String(s % 60).padStart(2, '0');
-                pill.textContent = `${mm}:${ss}`;
-                pill.classList.toggle('warn', s <= 10);
-                if (left <= 0) {
-                    stopTimer();
-                    passTurn(match);
-                    clearPending();
-                    exchangeMode = false;
-                    exchangeSet.clear();
-                    playMsg.className = 'play-msg err';
-                    playMsg.textContent = 'Time’s up — turn passed.';
-                    afterTurn();
-                }
-            };
-            tick();
-            timerId = setInterval(tick, 250);
-        }
-
-        function afterTurn() {
-            if (match.finished) {
-                showEnd();
-                return;
+            found.add(hit.word);
+            wordCells(hit).forEach((cell) => foundCells.add(cellKey(cell)));
+            paintSelection([]);
+            renderList();
+            $('wb-play-msg').textContent = `Found: ${hit.definition}`;
+            $('wb-play-msg').className = 'play-msg ok';
+            if (found.size === puzzle.pairs.length) {
+                $('wb-end-title').textContent = 'All found';
+                $('wb-end-body').textContent = `You matched every definition. ${found.size} terms.`;
+                $('wb-end-modal').classList.add('open');
             }
-            renderAll();
-            startTurnTimer();
-        }
-
-        function showEnd() {
-            stopTimer();
-            finishMatch(match);
-            const winner = match.teams.find((t) => t.id === match.winnerId);
-            $('wb-end-title').textContent = winner ? `${winner.name} wins!` : 'Game over';
-            $('wb-end-body').textContent = match.teams
-                .slice()
-                .sort((a, b) => b.score - a.score)
-                .map((t) => `${t.name}: ${t.score} pts`)
-                .join(' · ');
-            $('wb-end-modal').classList.add('open');
-            renderAll();
         }
 
         function startGame() {
             setupStatus.textContent = '';
             setupStatus.className = 'status';
             try {
-                const names = [...$('wb-team-names').querySelectorAll('input')].map((i) => i.value.trim() || i.placeholder);
-                match = createMatch({
-                    words: $('wb-words').value,
-                    teamNames: names,
-                    timerSec: Number($('wb-timer').value) || 0,
-                });
-                clearPending();
-                exchangeMode = false;
-                exchangeSet.clear();
+                const pairs = parsePairs($('wb-words').value);
+                puzzle = createPuzzle(pairs);
+                found = new Set();
+                foundCells = new Set();
+                tapStart = null;
                 listHidden = false;
-                $('wb-toggle-list').textContent = 'Hide list from class';
+                $('wb-toggle-list').textContent = 'Hide definitions';
+                renderBoard();
+                renderList();
+                $('wb-play-msg').textContent = 'Drag across a word, or tap its first and last letter.';
+                $('wb-play-msg').className = 'play-msg';
                 showScreen('screen-game');
-                renderAll();
-                startTurnTimer();
             } catch (err) {
                 setupStatus.className = 'status err';
                 setupStatus.textContent = err.message || String(err);
             }
         }
 
-        $('wb-teams').addEventListener('change', renderTeamNameInputs);
-        $('wb-words').addEventListener('input', updateWordsHint);
+        function backToSetup() {
+            $('wb-end-modal').classList.remove('open');
+            puzzle = null;
+            showScreen('screen-setup');
+        }
+
+        const board = $('wb-board');
+        board.addEventListener('pointerdown', (event) => {
+            const cell = cellFromEvent(event);
+            if (!cell) return;
+            try { board.setPointerCapture(event.pointerId); } catch (_) { /* ignore */ }
+            dragStart = cell;
+            paintSelection([cell]);
+        });
+        board.addEventListener('pointermove', (event) => {
+            if (!dragStart) return;
+            const cell = cellFromEvent(event);
+            if (!cell) return;
+            paintSelection(lineBetween(dragStart, cell) || [dragStart]);
+        });
+        board.addEventListener('pointerup', (event) => {
+            const cell = cellFromEvent(event) || dragStart;
+            if (!dragStart) return;
+            const sameCell = cell && cell.row === dragStart.row && cell.col === dragStart.col;
+            if (sameCell) {
+                if (tapStart && (tapStart.row !== cell.row || tapStart.col !== cell.col)) {
+                    const start = tapStart;
+                    tapStart = null;
+                    dragStart = start;
+                    finishSelection(cell);
+                    return;
+                }
+                tapStart = cell;
+                dragStart = null;
+                paintSelection([cell]);
+                $('wb-play-msg').textContent = 'Now tap the last letter of the word.';
+                $('wb-play-msg').className = 'play-msg';
+                return;
+            }
+            tapStart = null;
+            finishSelection(cell);
+        });
+
+        $('wb-words').addEventListener('input', updateHint);
         $('wb-start').addEventListener('click', startGame);
+        $('btn-new').addEventListener('click', backToSetup);
+        $('wb-end').addEventListener('click', () => {
+            $('wb-end-title').textContent = 'Game ended';
+            $('wb-end-body').textContent = `Found ${found.size} of ${puzzle ? puzzle.pairs.length : 0}.`;
+            $('wb-end-modal').classList.add('open');
+        });
+        $('wb-end-ok').addEventListener('click', backToSetup);
+        $('wb-toggle-list').addEventListener('click', () => {
+            listHidden = !listHidden;
+            $('wb-toggle-list').textContent = listHidden ? 'Show definitions' : 'Hide definitions';
+            renderList();
+        });
+
+        async function toggleFullscreen() {
+            const root = document.documentElement;
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) await document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            } else if (root.requestFullscreen) await root.requestFullscreen();
+            else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+        }
+        function syncFullscreen() {
+            const on = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            $('btn-fullscreen').setAttribute('aria-pressed', on ? 'true' : 'false');
+            $('btn-fullscreen').querySelector('.fs-label').textContent = on ? 'Exit full' : 'Fullscreen';
+        }
         $('btn-fullscreen').addEventListener('click', () => {
             toggleFullscreen().catch(() => {
                 setupStatus.className = 'status err';
                 setupStatus.textContent = 'Fullscreen is not available in this browser.';
             });
         });
-        document.addEventListener('fullscreenchange', syncFullscreenButton);
-        document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
-        document.addEventListener('MSFullscreenChange', syncFullscreenButton);
-        syncFullscreenButton();
-        $('btn-new').addEventListener('click', () => {
-            stopTimer();
-            match = null;
-            $('wb-end-modal').classList.remove('open');
-            showScreen('screen-setup');
-        });
-        $('wb-blank-cancel').addEventListener('click', () => {
-            $('wb-blank-modal').classList.remove('open');
-            blankResolve?.(null);
-            blankResolve = null;
-        });
-        $('wb-recall').addEventListener('click', () => {
-            clearPending();
-            renderAll();
-        });
-        $('wb-shuffle').addEventListener('click', () => {
-            if (!match) return;
-            const team = currentTeam(match);
-            const used = new Set(pending.map((p) => p.rackIndex));
-            const free = team.rack.map((t, i) => ({ t, i })).filter((x) => !used.has(x.i));
-            for (let i = free.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [free[i], free[j]] = [free[j], free[i]];
-            }
-            const next = team.rack.slice();
-            free.forEach((x, k) => { next[x.i] = free[k].t; });
-            // remap pending rack indices is unnecessary if we only shuffle values in free slots carefully —
-            // simpler: shuffle unused tile values among unused indices
-            const vals = free.map((x) => team.rack[x.i]);
-            free.forEach((x, k) => { next[x.i] = vals[k]; });
-            team.rack = next;
-            renderRack();
-        });
-        $('wb-pass').addEventListener('click', () => {
-            if (!match) return;
-            passTurn(match);
-            clearPending();
-            exchangeMode = false;
-            exchangeSet.clear();
-            playMsg.className = 'play-msg';
-            playMsg.textContent = 'Turn passed.';
-            afterTurn();
-        });
-        $('wb-exchange').addEventListener('click', () => {
-            if (!match) return;
-            if (!exchangeMode) {
-                clearPending();
-                exchangeMode = true;
-                exchangeSet = new Set();
-                playMsg.className = 'play-msg';
-                playMsg.textContent = 'Select tiles to exchange, then press Exchange again.';
-                renderRack();
-                return;
-            }
-            const res = exchangeTiles(match, [...exchangeSet]);
-            exchangeMode = false;
-            exchangeSet.clear();
-            if (!res.ok) {
-                playMsg.className = 'play-msg err';
-                playMsg.textContent = res.error;
-                renderRack();
-                return;
-            }
-            playMsg.className = 'play-msg ok';
-            playMsg.textContent = 'Tiles exchanged.';
-            afterTurn();
-        });
-        $('wb-play').addEventListener('click', () => {
-            if (!match || !pending.length) {
-                playMsg.className = 'play-msg err';
-                playMsg.textContent = 'Place tiles on the board first.';
-                return;
-            }
-            const res = playMove(match, pending.map(({ row, col, letter, blankAs }) => ({ row, col, letter, blankAs })));
-            if (!res.ok) {
-                playMsg.className = 'play-msg err';
-                playMsg.textContent = res.error;
-                return;
-            }
-            clearPending();
-            playMsg.className = 'play-msg ok';
-            playMsg.textContent = `+${res.result.score} · ${res.result.words.join(', ')}`;
-            afterTurn();
-        });
-        $('wb-toggle-list').addEventListener('click', () => {
-            listHidden = !listHidden;
-            $('wb-toggle-list').textContent = listHidden ? 'Show vocab list' : 'Hide list from class';
-            renderScoreboard();
-            renderWordList();
-        });
-        $('wb-end').addEventListener('click', () => showEnd());
-        $('wb-end-ok').addEventListener('click', () => {
-            $('wb-end-modal').classList.remove('open');
-            stopTimer();
-            match = null;
-            showScreen('screen-setup');
-        });
+        document.addEventListener('fullscreenchange', syncFullscreen);
+        document.addEventListener('webkitfullscreenchange', syncFullscreen);
 
-        renderTeamNameInputs();
-        updateWordsHint();
+        try {
+            const shared = (sessionStorage.getItem('ls_shared_glossary') || '').trim();
+            if (shared && !$('wb-words').value.trim()) $('wb-words').value = shared;
+        } catch (_) { /* ignore */ }
+        updateHint();
+
+        if (window.LsWordLists) {
+            window.LsWordLists.mount($('wb-saved-picker'), {
+                onPick: (glossary) => {
+                    if (!glossary) return;
+                    $('wb-words').value = glossary;
+                    updateHint();
+                },
+            });
+        }
     </script>
 </body>
 </html>

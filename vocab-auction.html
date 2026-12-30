@@ -47,6 +47,7 @@
                     <label><input type="radio" name="level" value="advanced"><span>Advanced</span></label>
                     <label><input type="radio" name="level" value="custom"><span>Custom</span></label>
                 </div>
+                <div id="auction-saved-picker"></div>
                 <div id="custom-words-wrap">
                     <textarea id="custom-words" placeholder="Words from the built-in banks, or term = definition (one per line). Example: apple = A round fruit…"></textarea>
                 </div>
@@ -263,6 +264,7 @@
 
 <script src="vocab-auction-bank.js"></script>
 <script src="vocab-auction-chips.js"></script>
+<script src="ls-word-lists.js"></script>
 <script>
 /**
  * Vocab Auction — LingoSpark
@@ -2057,6 +2059,22 @@ if (new URLSearchParams(location.search).get("embed") === "1") {
         sessionStorage.removeItem("ls_auction_prefill_glossary");
     } catch (_) { /* ignore */ }
 })();
+
+if (window.LsWordLists) {
+    window.LsWordLists.mount(document.getElementById("auction-saved-picker"), {
+        onPick: (glossary) => {
+            const customRadio = document.querySelector('input[name="level"][value="custom"]');
+            const ta = document.getElementById("custom-words");
+            const wrap = document.getElementById("custom-words-wrap");
+            if (!customRadio || !ta || !glossary) return;
+            customRadio.checked = true;
+            if (wrap) wrap.classList.add("visible");
+            ta.value = glossary;
+            ta.dispatchEvent(new Event("input", { bubbles: true }));
+            try { sessionStorage.setItem("ls_shared_glossary", glossary); } catch (_) { /* ignore */ }
+        },
+    });
+}
 </script>
 </body>
 </html>

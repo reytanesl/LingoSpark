@@ -6,6 +6,7 @@
   <title>LexiMaze · LingoSpark</title>
   <!-- Tailwind CSS for clean responsive layout and UI overlays -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="ls-word-lists.js"></script>
   <!-- Crisp pixel display font + clean body font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -104,7 +105,7 @@
       <button id="btn-vocab-open" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-[11px] font-bold text-amber-300 transition" title="Vocabulary Manager (V)">
         Vocab
       </button>
-      <button id="btn-restart" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-300 transition" title="Restart Stage">
+      <button id="btn-restart" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-300 transition" title="Restart Stage (New Maze)">
         ↻
       </button>
     </div>
@@ -1326,6 +1327,30 @@
     VocabStore.save();
   }
 
+  async function importProfileLists() {
+    if (!window.LsWordLists) return;
+    const result = await window.LsWordLists.listSets();
+    if (!result.signedIn || !result.sets.length) return;
+    for (const set of result.sets) {
+      try {
+        const detail = await window.LsWordLists.loadSet(set.id);
+        const words = (detail.items || []).map((item) => ({
+          term: String(item.term || '').trim(),
+          def: String(item.definition || item.def || '').trim(),
+          hint: '',
+          mastered: false,
+        })).filter((word) => word.term && word.def);
+        if (words.length < 2) continue;
+        const id = 'profile-' + set.id;
+        const existing = VocabStore.decks.find((deck) => deck.id === id);
+        if (existing) existing.words = words;
+        else VocabStore.decks.unshift({ id, name: set.name || 'Saved list', words });
+      } catch (_) { /* skip a list that failed to load */ }
+    }
+    VocabStore.save();
+    syncDeckSelects();
+  }
+
   // --- 4. SEEDED PRNG & PROCEDURAL DUNGEON GENERATORS ---
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -1335,6 +1360,27 @@
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+  }
+
+  // Generate a fresh, non-repeating 32-bit random seed for every maze run
+  let _lastMazeSeed = 0;
+  function nextRandomSeed() {
+    let s = 0;
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        s = buf[0] >>> 0;
+      }
+    } catch (e) { /* Fallback to Math.random + timestamp */ }
+    if (!s) {
+      s = ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
+    }
+    if (s === _lastMazeSeed || s === 0) {
+      s = ((_lastMazeSeed + 0x9e3779b9) >>> 0) || 1;
+    }
+    _lastMazeSeed = s;
+    return s;
   }
 
   function makeEmptyGrid(cols, rows, fill = T.WALL) {
@@ -1355,11 +1401,16 @@
   }
 
   const Generators = {
-    labyrinth(cols, rows, seed = Date.now(), opts = {}) {
+    labyrinth(cols, rows, seed = nextRandomSeed(), opts = {}) {
       const rand = mulberry32(seed);
       const grid = makeEmptyGrid(cols, rows, T.WALL);
-      const stack = [[1, 1]];
-      grid[1][1] = T.FLOOR;
+      // Start recursive backtracker from a random odd interior cell for varied topology
+      const oddCols = Math.max(1, Math.floor((cols - 2) / 2));
+      const oddRows = Math.max(1, Math.floor((rows - 2) / 2));
+      const initX = 1 + Math.floor(rand() * oddCols) * 2;
+      const initY = 1 + Math.floor(rand() * oddRows) * 2;
+      const stack = [[initX, initY]];
+      grid[initY][initX] = T.FLOOR;
       const dirs = [[0, -2], [2, 0], [0, 2], [-2, 0]];
       while (stack.length) {
         const [cx, cy] = stack[stack.length - 1];
@@ -1391,7 +1442,7 @@
       if (!opts.skipPopulate) populateWorld(grid, cols, rows, rand, opts);
       return grid;
     },
-    rooms(cols, rows, seed = Date.now(), opts = {}) {
+    rooms(cols, rows, seed = nextRandomSeed(), opts = {}) {
       const rand = mulberry32(seed);
       const grid = makeEmptyGrid(cols, rows, T.WALL);
       const centers = [];
@@ -1411,7 +1462,7 @@
       if (!opts.skipPopulate) populateWorld(grid, cols, rows, rand, opts);
       return grid;
     },
-    cavern(cols, rows, seed = Date.now(), opts = {}) {
+    cavern(cols, rows, seed = nextRandomSeed(), opts = {}) {
       const rand = mulberry32(seed);
       let grid = makeEmptyGrid(cols, rows, T.WALL);
       for (let y = 1; y < rows - 1; y++) {
@@ -1447,15 +1498,26 @@
   };
 
   function populateWorld(grid, cols, rows, rand, opts = {}) {
-    const startX = 1, startY = 1;
-    let exitX = cols - 2, exitY = rows - 2;
-    // Guarantee start & exit open + connected corridor backup
+    // Randomize opposite start/exit corners so every run flows in a fresh direction
+    const cornerPairs = [
+      [1, 1, cols - 2, rows - 2],
+      [cols - 2, 1, 1, rows - 2],
+      [1, rows - 2, cols - 2, 1],
+      [cols - 2, rows - 2, 1, 1]
+    ];
+    const [startX, startY, exitX, exitY] = cornerPairs[Math.floor(rand() * cornerPairs.length)];
+    const sxIn = startX === 1 ? 1 : -1;
+    const syIn = startY === 1 ? 1 : -1;
+    const exIn = exitX === 1 ? 1 : -1;
+    const eyIn = exitY === 1 ? 1 : -1;
+
+    // Guarantee start & exit open inward + connected corridor backup
     grid[startY][startX] = T.FLOOR;
-    grid[startY][startX + 1] = T.FLOOR;
-    grid[startY + 1][startX] = T.FLOOR;
+    grid[startY][startX + sxIn] = T.FLOOR;
+    grid[startY + syIn][startX] = T.FLOOR;
     grid[exitY][exitX] = T.FLOOR;
-    grid[exitY - 1][exitX] = T.FLOOR;
-    grid[exitY][exitX - 1] = T.FLOOR;
+    grid[exitY + eyIn][exitX] = T.FLOOR;
+    grid[exitY][exitX + exIn] = T.FLOOR;
 
     // BFS check connectivity between start and exit
     const isReachable = () => {
@@ -1562,6 +1624,7 @@
   const State = {
     screen: 'title', // 'title' | 'play' | 'sandbox'
     levelIdx: 0,
+    currentSeed: 0,
     hero: 'wizard',
     biome: 'emerald',
     cols: 21,
@@ -1645,7 +1708,8 @@
       State.cols = cfg.cols;
       State.rows = cfg.rows;
       State.biome = cfg.biome;
-      State.grid = Generators[cfg.gen](cfg.cols, cfg.rows, cfg.seed, cfg);
+      State.currentSeed = nextRandomSeed();
+      State.grid = Generators[cfg.gen](cfg.cols, cfg.rows, State.currentSeed, cfg);
     }
 
     State.explored = Array.from({ length: State.rows }, () => Array(State.cols).fill(false));
@@ -3377,7 +3441,8 @@
       pushUndo();
       const [c, r] = document.getElementById('sb-size').value.split('x').map(Number);
       State.cols = c; State.rows = r;
-      State.grid = Generators[b.dataset.gen](c, r, Math.floor(Math.random() * 999999));
+      State.currentSeed = nextRandomSeed();
+      State.grid = Generators[b.dataset.gen](c, r, State.currentSeed);
       State.explored = Array.from({ length: r }, () => Array(c).fill(true));
       State.camera.x = (c * TILE_SIZE) / 2;
       State.camera.y = (r * TILE_SIZE) / 2;
@@ -3650,6 +3715,7 @@
       VocabStore.load();
       importLingoSparkList();
       syncDeckSelects();
+      importProfileLists();
       buildSandboxPalette();
       renderTitleHeroPreviews();
       loadLevel(0);

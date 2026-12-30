@@ -29,7 +29,7 @@ export const ALLOWED = [
     '/site-design.css', '/live-room.css', '/penalty-match.css', '/vocab-auction.css',
     '/live-game-client.js', '/live-entry.js', '/word-cannon-client.js', '/lucky-lanterns-fx.js',
     '/penalty-match-core.js', '/vocab-auction-bank.js', '/vocab-auction-chips.js', '/demo-sets.js',
-    '/site-chrome.js', '/site-editorial.css',
+    '/site-chrome.js', '/site-editorial.css', '/ls-word-lists.js',
     '/favicon.ico', '/favicon.png', '/apple-touch-icon.png',
     '/assets/brand/lingospark-logo-red.svg', '/assets/vocab-scenes/animals-farm.jpg',
     '/audio/live-lobby.mp3', '/shop/catalog.js', '/shop/bmc-shop-cover.png',

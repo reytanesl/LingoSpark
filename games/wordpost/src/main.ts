@@ -55,6 +55,28 @@ function importLingoSparkGlossary(): void {
 }
 importLingoSparkGlossary();
 
+function mountWordpostLists(): void {
+  const host = document.querySelector<HTMLElement>("#wp-lists");
+  const api = (window as unknown as {
+    LsWordLists?: {
+      mount: (host: HTMLElement, options: { onPick: (glossary: string) => void }) => Promise<void>;
+    };
+  }).LsWordLists;
+  if (!host || !api) return;
+  void api.mount(host, {
+    onPick: (glossary: string) => {
+      const words = parseWordList(glossary);
+      if (words.length < 3) return;
+      try { sessionStorage.setItem("ls_shared_glossary", glossary); } catch { /* ignore */ }
+      save.words = words;
+      save.settings.activeSetId = "custom";
+      save.reviewIds = [];
+      persist();
+    },
+  });
+}
+mountWordpostLists();
+
 function applySound(): void {
   setSoundEnabled(save.settings.sound);
   setSpeechEnabled(save.settings.sound);
@@ -125,7 +147,7 @@ function loadDistrictWords(levelId: LevelId): void {
 
 function applyScale(): void {
   const fit = Math.min(window.innerWidth / VIEW_W, window.innerHeight / VIEW_H);
-  const scale = fit >= 1 ? Math.floor(fit) : fit;
+  const scale = fit > 0 ? fit : 1;
   stage.style.width = `${Math.round(VIEW_W * scale)}px`;
   stage.style.height = `${Math.round(VIEW_H * scale)}px`;
 }

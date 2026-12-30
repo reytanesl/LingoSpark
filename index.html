@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="live-entry.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js" defer></script>
     <script src="demo-sets.js"></script>
+    <script src="ls-word-lists.js"></script>
     <script src="matura-mistakes.js"></script>
     <link rel="stylesheet" href="tests-exams.css">
     <script src="tests-exams.js"></script>
@@ -2107,6 +2108,19 @@
         .wp-screen .top-bar .btn { background: #fff; color: #012169; border: 2px solid #E3E1EA; }
         .wp-screen .top-bar .btn:hover { border-color: #012169; }
         .wp-screen .auction-frame { background: #1a1218; }
+        .wp-exit {
+            position: fixed;
+            top: 0.65rem;
+            left: 0.65rem;
+            z-index: 95;
+            border: 1px solid #E3E1EA;
+            background: #fff;
+            color: #012169;
+            border-radius: 999px;
+            padding: 0.35rem 0.75rem;
+            font: 700 0.85rem Inter, system-ui, sans-serif;
+            cursor: pointer;
+        }
         .fc-counter { font-family: var(--font-secondary); text-align: center; color: var(--text-muted); font-weight: 600; margin-bottom: 1rem; font-size: 1.2rem; }
 
         /* Auth bar + paywall modal */
@@ -4405,7 +4419,7 @@
                 <div class="guide-item"><strong>Quintagrams</strong><p>Rozwiąż pięć haseł, używając każdej pomieszanej litery dokładnie raz.</p></div>
                 <div class="guide-item"><strong>Wordle</strong><p>Odgadnij ukryte pięcioliterowe słowo w sześciu próbach. Kolory liter zawężają wybór.</p></div>
                 <div class="guide-item"><strong>Word Chain</strong><p>Łącz słownictwo w łańcuchy pod presją czasu — pilnuj poprawnych powiązań.</p></div>
-                <div class="guide-item"><strong>Word Board</strong><p>Plansza w stylu Scrabble: wklej co najmniej 5 słów, by zbudować worek liter (to nie lista do odhaczenia). Każda drużyna dostaje własny stojak. Uczniowie mogą układać słowa z listy albo inne — o sporach decydujesz Ty. Opcjonalny limit czasu tury; listę można schować przed klasą.</p></div>
+                <div class="guide-item"><strong>Word Board</strong><p>Wykreślanka. Wklej terminy i definicje. Na liście widać definicje, a odpowiadające im terminy są schowane na planszy w prawo, w dół i po skosie.</p></div>
                 <div class="guide-item"><strong>Word Board (klasyczny)</strong><p>Oryginalna plansza Canva do swobodnej gry kafelkami bez wklejonej listy.</p></div>
 
                 <h3>Pisanie i egzaminy</h3>
@@ -4491,7 +4505,7 @@
                         <div class="ls-games ls-games--team">
                             <a class="ls-game" href="board-game-challenge.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-dice"></i></span><div class="ls-game-body"><h2>Board Game Challenge</h2><p data-ls-home="board">Plansza, kostka i zadania dla 2–4 graczy.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
                             <a class="ls-game" href="esl-millionaire.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span><div class="ls-game-body"><h2>ESL Millionaire</h2><p data-ls-home="millionaire">Quiz na tablicę, 15 poziomów.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
-                            <a class="ls-game" href="word-board.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-chess-board"></i></span><div class="ls-game-body"><h2>Word Board</h2><p data-ls-home="wordboard">Układaj słowa z liter na wspólnej planszy.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
+                            <a class="ls-game" href="word-board.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span><div class="ls-game-body"><h2>Word Board</h2><p data-ls-home="wordboard">Odszukaj terminy ukryte przy definicjach.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
                         </div>
                     </div>
                 </section>
@@ -4653,7 +4667,7 @@
                 <div class="ls-games ls-games--team">
                     <a class="ls-game" href="board-game-challenge.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-dice"></i></span><div class="ls-game-body"><h2>Board Game Challenge</h2><p data-ls-page="teamBoardGame">2–4 graczy, rzut kostką, zadania i pułapki — dojście dokładnie na metę.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
                     <a class="ls-game" href="esl-millionaire.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span><div class="ls-game-body"><h2>ESL Millionaire</h2><p data-ls-page="teamMillionaire">15 poziomów quizu z kołami ratunkowymi — bank pytań albo wklejka na jedną sesję.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
-                    <a class="ls-game" href="word-board.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-chess-board"></i></span><div class="ls-game-body"><h2>Word Board</h2><p data-ls-page="teamWordBoard">Plansza w stylu Scrabble: wklej listę, drużyny dobierają litery osobno.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
+                    <a class="ls-game" href="word-board.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span><div class="ls-game-body"><h2>Word Board</h2><p data-ls-page="teamWordBoard">Wykreślanka: definicje do odnalezienia, terminy schowane na planszy.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
                 </div>
                 <div class="ls-section-head" style="margin-top:1.6rem">
                     <h2 data-ls-page="teamQuick">Szybkie wyzwania</h2>
@@ -4834,6 +4848,9 @@
                     <label><i class="fa-solid fa-star"></i> Demo word sets</label>
                     <p class="pe-setup-hint" style="margin-bottom: 0.55rem;">Ready-made lists — no account needed. Or paste your own below.</p>
                     <div class="demo-set-row" id="demo-set-buttons"></div>
+                </div>
+                <div class="form-group" id="saved-sets-setup">
+                    <div id="saved-set-picker"></div>
                 </div>
                 <p class="setup-lead"><strong>Your word list</strong> — paste terms, then choose game options below.</p>
                 <p class="setup-formats">
@@ -6521,11 +6538,7 @@
 
         <!-- CORE VOCAB: WORDPOST OLLIE (built game in wordpost/, iframe like Penalty Match) -->
         <div id="screen-wordpost" class="screen engine-container auction-screen wp-screen">
-            <div class="top-bar">
-                <button class="btn btn-grey" onclick="exitWordpost()"><i class="fa-solid fa-arrow-left"></i> Exit</button>
-                <h2><i class="fa-solid fa-envelope"></i> Wordpost Ollie</h2>
-                <div style="width: 80px;"></div>
-            </div>
+            <button type="button" class="wp-exit" onclick="exitWordpost()"><i class="fa-solid fa-arrow-left"></i> Exit</button>
             <iframe id="wp-frame" class="auction-frame" title="Wordpost Ollie" src="about:blank" scrolling="no" allow="fullscreen" allowfullscreen></iframe>
         </div>
 
@@ -7961,6 +7974,16 @@
                 openHomeSection('vocab');
             }
             return true;
+        }
+
+        function renderSavedSetPicker() {
+            const host = document.getElementById('saved-set-picker');
+            if (!host || !window.LsWordLists) return;
+            window.LsWordLists.mount(host, {
+                onPick: (glossary) => {
+                    if (glossary) syncGlossaryAcrossVocabGames(glossary);
+                },
+            });
         }
 
         function renderDemoSetButtons() {
@@ -9764,6 +9787,7 @@
             }
             if (vocabGames.includes(gameType) || hybridGames.includes(gameType)) {
                 renderDemoSetButtons();
+                renderSavedSetPicker();
             }
             if (gameType === 'flashcard') updateFlashcardSetupUI();
 

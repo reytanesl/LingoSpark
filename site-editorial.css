@@ -654,6 +654,29 @@ body.ls-editorial .ls-footer.site-copyright {
     padding: 1rem 1rem 1.15rem;
     font-size: 0.88rem;
 }
+body.ls-editorial.wp-active .ls-header,
+body.ls-editorial.wp-active .ls-drawer,
+body.ls-editorial.wp-active .ls-footer,
+body.ls-editorial.wp-active .ls-footer.site-copyright,
+body.ls-editorial.wp-active #ls-premium-float {
+    display: none !important;
+}
+body.ls-editorial.wp-active,
+body.ls-editorial.wp-active .container,
+body.ls-editorial.wp-active #screen-wordpost,
+body.ls-editorial.wp-active #wp-frame {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+body.ls-editorial.wp-active #screen-wordpost {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+}
 body.ls-editorial header.ls-header .auth-bar[hidden] { display: none !important; }
 body.live-player-mode .ls-drawer,
 body.live-host-mode .ls-drawer,

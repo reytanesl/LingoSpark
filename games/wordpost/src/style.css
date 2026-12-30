@@ -83,6 +83,27 @@ body {
   display: none;
 }
 
+#wp-lists {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  width: min(280px, calc(100% - 96px));
+  background: rgba(255, 251, 243, 0.94);
+  border: 2px solid #2d212b;
+  padding: 6px 8px;
+}
+
+#wp-lists .ls-saved-picker {
+  margin: 0;
+}
+
+#wp-lists .ls-saved-picker label,
+#wp-lists .ls-saved-note {
+  color: #1d1820;
+  font-size: 12px;
+}
+
 .touch-group {
   display: flex;
   gap: 10px;

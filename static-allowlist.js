@@ -60,6 +60,7 @@ export const PUBLIC_SCRIPTS = new Set([
     'word-cannon-fx.js',
     'word-board-engine.js',
     'site-chrome.js',
+    'ls-word-lists.js',
 ]);
 
 /**
