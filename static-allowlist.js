@@ -15,6 +15,7 @@ export const PUBLIC_PAGES = new Set([
     'board-game-challenge.html',
     'esl-millionaire.html',
     'word-board.html',
+    'leximaze.html',
     'vocab-scenes.html',
 ]);
 

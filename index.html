@@ -4307,10 +4307,11 @@
                 <svg class="ls-spark" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0.6 9.15 6.1 14.8 8 9.15 9.9 8 15.4 6.85 9.9 1.2 8 6.85 6.1Z"/></svg>
             </a>
             <nav class="ls-nav" aria-label="Główne">
-                <a href="#/home" data-ls-scroll="ls-games" data-ls-i18n="games">Gry i słownictwo</a>
-                <a href="#/writing" data-ls-i18n="exams">Egzaminy AI</a>
-                <a href="/shop.html" data-ls-i18n="shop">Sklep PDF</a>
-                <a href="#/home" data-ls-scroll="ls-pricing" data-ls-i18n="pricing">Cennik</a>
+                <a href="#/home" data-ls-scroll="ls-games" data-ls-i18n="games">Gry</a>
+                <a href="#/team" data-ls-i18n="team">Team Challenge</a>
+                <a href="#/live/join" data-ls-i18n="live">Live Spark</a>
+                <a href="#/writing" data-ls-i18n="exams" data-admin-only hidden>Egzaminy AI</a>
+                <a href="/shop.html" data-ls-i18n="shop" data-admin-only hidden>Sklep PDF</a>
             </nav>
             <div class="ls-header-actions">
                 <div class="ls-lang" role="group" aria-label="Język">
@@ -4320,26 +4321,27 @@
                 <button type="button" class="ls-login" id="ls-login-btn" data-ls-i18n="login" onclick="openAuthModal('login')">Zaloguj</button>
                 <a class="ls-admin" id="ls-admin-link" href="/admin.html" hidden data-ls-i18n="admin">Admin</a>
                 <a class="ls-live-pill" href="#/live/host" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true">Live Spark ✦</a>
-                <button type="button" class="ls-menu-btn" id="about-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="about-panel" onclick="toggleAboutPanel()"><span></span><span></span><span></span></button>
                 <button type="button" class="ls-burger" id="ls-burger" aria-label="Menu" aria-expanded="false" aria-controls="ls-drawer"><span></span><span></span><span></span></button>
             </div>
         </div>
         <div class="auth-bar" id="auth-bar" hidden>
             <div class="auth-bar-left" id="auth-bar-left">
-                <a href="/shop.html" id="auth-nav-shop">Sklep</a>
-                <a href="https://buymeacoffee.com/lingospark/extras" id="auth-nav-premium" style="display:none;">Premium</a>
+                <a href="/shop.html" id="auth-nav-shop" data-admin-only hidden>Sklep</a>
+                <a href="https://buymeacoffee.com/lingospark/extras" id="auth-nav-premium" data-admin-only hidden>Premium</a>
                 <button type="button" id="auth-nav-mysets" onclick="openWordSets()" style="display:none;">Zestawy</button>
-                <button type="button" id="auth-nav-progress" onclick="openMyProgress()" style="display:none;">Postępy</button>
+                <button type="button" id="auth-nav-progress" onclick="openMyProgress()" data-admin-only hidden>Postępy</button>
             </div>
             <div class="auth-bar-right" id="auth-bar-right"></div>
         </div>
     </header>
     <div class="ls-drawer" id="ls-drawer">
         <div class="ls-drawer-panel">
-            <a href="#/home" data-ls-scroll="ls-games" data-ls-close data-ls-i18n="games">Gry i słownictwo</a>
-            <a href="#/writing" data-ls-close data-ls-i18n="exams">Egzaminy AI</a>
-            <a href="/shop.html" data-ls-i18n="shop">Sklep PDF</a>
-            <a href="#/home" data-ls-scroll="ls-pricing" data-ls-close data-ls-i18n="pricing">Cennik</a>
+            <a href="#/home" data-ls-scroll="ls-games" data-ls-close data-ls-i18n="games">Gry</a>
+            <a href="#/team" data-ls-close data-ls-i18n="team">Team Challenge</a>
+            <a href="#/live/join" data-ls-close data-ls-i18n="live">Live Spark</a>
+            <a href="#/mysets" data-ls-close data-ls-i18n="mysets">Twoje zestawy</a>
+            <a href="#/writing" data-ls-close data-ls-i18n="exams" data-admin-only hidden>Egzaminy AI</a>
+            <a href="/shop.html" data-ls-i18n="shop" data-admin-only hidden>Sklep PDF</a>
             <button type="button" class="ls-drawer-link" data-ls-close onclick="openAuthModal('login')" data-ls-i18n="login">Zaloguj</button>
             <button type="button" class="ls-drawer-link" data-ls-close onclick="toggleAboutPanel(); showMenuView('about')" data-ls-i18n="about">O serwisie</button>
             <button type="button" class="ls-drawer-link" data-ls-close onclick="toggleAboutPanel(); showMenuView('howto')" data-ls-i18n="howto">Jak grać</button>
@@ -4442,106 +4444,65 @@
 
             <div class="home-hub-wrap ls-home">
                 <div class="ls-wrap">
-                    <section class="ls-hero" aria-labelledby="sd-hero-title">
-                        <div>
-                            <h1 id="sd-hero-title" data-ls-home="heroTitle">Gry ze słówek pod E8 i Maturę.</h1>
-                            <p data-ls-home="heroLead">Wybierz poziom albo wklej listę z lekcji — grasz od razu, za darmo i bez rejestracji. Na telefonie, w domu i na żywo na tablicy.</p>
-                        </div>
-                        <img class="ls-hero-art" src="assets/hero-british-study.png" alt="" width="285" height="285" onerror="this.remove()">
-                    </section>
-                    <div class="ls-level-bar" id="ls-games">
-                        <div class="ls-pills" role="group" aria-label="Poziom">
-                            <button type="button" class="ls-pill" data-level="e8" data-ls-home="pillE8" aria-pressed="true">E8 · Ósmoklasista (A2)</button>
-                            <button type="button" class="ls-pill" data-level="b1" data-ls-home="pillB1" aria-pressed="false">Matura podstawowa (B1)</button>
-                            <button type="button" class="ls-pill" data-level="b2" data-ls-home="pillB2" aria-pressed="false">Matura rozszerzona (B2+)</button>
-                            <button type="button" class="ls-pill" data-level="primary" data-ls-home="pillPrimary" aria-pressed="false">Klasy 1–6</button>
-                        </div>
-                        <a class="ls-paste" href="#/mysets" data-ls-home="paste">Wklej własną listę EN = PL →</a>
-                    </div>
-                    <div class="ls-games">
-                        <a class="ls-game" data-game-link="bomb" href="#/setup/bomb?level=e8">
-                            <img src="assets/game-bomb.png" alt="" onerror="this.remove()">
-                            <div class="ls-game-body"><h2>Bomb Defusal</h2><p data-ls-home="bomb">Rozbrój bombę słówkami zanim skończy się czas</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div>
-                        </a>
-                        <a class="ls-game" data-game-link="games" href="#/vocab/games?level=e8">
-                            <img src="assets/game-auction.png" alt="" onerror="this.remove()">
-                            <div class="ls-game-body"><h2>Vocab Auction</h2><p data-ls-home="auction">Licytuj poprawne pary i zdania ze słówek</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div>
-                        </a>
-                        <a class="ls-game" data-game-link="games" href="#/vocab/games?level=e8">
-                            <img src="assets/game-speed.png" alt="" onerror="this.remove()">
-                            <div class="ls-game-body"><h2>Speed &amp; Penalty Match</h2><p data-ls-home="speed">Szybki mecz językowy, rzuty karne i Grid Territory</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div>
-                        </a>
-                        <a class="ls-game" data-game-link="learn" href="#/vocab/learn?level=e8">
-                            <img src="assets/game-flashcards.png" alt="" onerror="this.remove()">
-                            <div class="ls-game-body"><h2 data-ls-home="cardsTitle">Fiszki i powtórki</h2><p>Flashcards, Memory Flip, Word Repair i Vocab Scenes</p><span class="ls-go" data-ls-home="practice">Ćwicz →</span></div>
-                        </a>
-                    </div>
+                <section class="ls-section ls-live-top" id="ls-live">
                     <section class="ls-live" aria-labelledby="ls-live-title">
                         <div>
-                            <h2 id="ls-live-title">Live Spark</h2><span class="ls-ui-tag">English UI</span>
-                            <p>Whole-class vocabulary games on one screen. Open a room, show the code — students play live on their phones. Race, Stamp Rush, Word Cannon &amp; more.</p>
+                            <h2 id="ls-live-title">Live Spark</h2>
+                            <p data-ls-home="liveLead">Nauczyciel pokazuje kod. Uczniowie grają na telefonach, bez konta.</p>
                         </div>
                         <div class="ls-live-actions">
-                            <a class="ls-btn-crimson" href="#/live/host" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true">Launch Live Spark →</a>
+                            <a class="ls-btn-crimson" href="#/live/host" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true" data-ls-home="liveHost">Prowadź lekcję →</a>
                             <form class="ls-join" id="ls-join-form">
                                 <input id="ls-join-code" name="code" maxlength="4" autocomplete="off" spellcheck="false" placeholder="Kod z tablicy" data-ls-placeholder="joinPh" aria-label="Kod z tablicy">
                                 <button type="submit" data-ls-home="join">Dołącz →</button>
                             </form>
                         </div>
                     </section>
-                </div>
-                <section class="ls-section">
-                    <div class="ls-wrap">
-                        <div class="ls-section-head">
-                            <h2 data-ls-home="teacherTitle">Własne listy, praca w drużynach i karty pracy</h2>
-                            <a href="#/mysets" data-ls-home="teacherLink">Otwórz Twoje zestawy →</a>
-                        </div>
-                        <div class="ls-teacher-grid">
-                            <a class="ls-plain-card" href="#/mysets"><span class="ls-kicker" data-ls-home="free">Za darmo</span><h3 data-ls-home="setsTitle">Twoje zestawy (EN = PL)</h3><p data-ls-home="setsLead">Wklej listę z lekcji i graj od razu.</p></a>
-                            <a class="ls-plain-card" href="#/team"><span class="ls-kicker" data-ls-home="free">Za darmo</span><h3>Team Challenge</h3><p data-ls-home="teamLead">Tryb drużynowy na tablicę.</p></a>
-                            <a class="ls-plain-card" href="#/worksheets"><span class="ls-kicker" data-ls-home="wsPrice">Premium · 5 zł</span><h3>Worksheet Maker</h3><p data-ls-home="wsLead">Karty pracy z listy słówek.</p></a>
-                        </div>
-                    </div>
                 </section>
-                <section class="ls-exam-band" id="ls-pricing">
-                    <div class="ls-wrap ls-exam-grid">
+                    <section class="ls-hero" aria-labelledby="sd-hero-title">
                         <div>
-                            <h2 data-ls-home="examTitle">Sprawdzanie prac pod E8 i Maturę z AI</h2>
-                            <ul class="ls-exam-points">
-                                <li data-ls-home="exam1">Pisanie CKE: E8 (A2), Matura B1, B2 i dwujęzyczna C1</li>
-                                <li data-ls-home="exam2">Porozmawiaj z AI — trening mówienia i scenek egzaminacyjnych</li>
-                                <li data-ls-home="exam3">Warsztat pisania, sprawdziany szkolne, Worksheet Maker i klasy 1–6</li>
-                            </ul>
-                            <div class="ls-paper" aria-hidden="true">
-                                <span class="ls-paper-score">11 / 12 pkt</span>
-                                <p class="ls-paper-line">If I <span class="err">would have known</span> earlier, I <span class="err">had called</span> you.</p>
-                                <span class="ls-paper-fix">had known</span>
-                                <span class="ls-paper-fix">would have called</span>
-                            </div>
-                            <a class="ls-exam-link" href="#/writing" data-ls-home="examLink">Zobacz moduł Testy i egzaminy →</a>
+                            <h1 id="sd-hero-title" data-ls-home="heroTitle">Graj w słówka. Sam, w drużynie albo z całą klasą.</h1>
+                            <p data-ls-home="heroLead">Otwórz grę i zacznij od razu. Bez konta. Własną listę z lekcji wklejasz w jednym miejscu.</p>
                         </div>
-                        <aside class="ls-price">
-                            <h3 data-ls-home="priceTitle">Cennik</h3>
-                            <div class="ls-price-row"><span data-ls-home="priceFree">Gry, Fiszki, Twoje zestawy i Live Spark</span><strong>0 zł</strong></div>
-                            <div>
-                                <div class="ls-price-row"><span data-ls-home="pricePrem">Premium AI (wszystkie moduły egzaminacyjne)</span><strong>12 zł / tydz. · 40 zł / mies. · 280 zł / rok</strong></div>
-                                <p class="ls-price-note" data-ls-home="priceNote">Pojedyncze sprawdzenie maturalne lub karta pracy: 5 zł</p>
-                            </div>
-                            <a class="ls-btn-crimson" href="https://buymeacoffee.com/lingospark/extras" target="_blank" rel="noopener" data-ls-home="priceCta">Aktywuj Premium →</a>
-                            <p class="ls-price-foot" data-ls-home="priceFoot">Płatność przez Buy Me a Coffee · użyj tego samego adresu e-mail co w koncie LingoSpark</p>
-                        </aside>
+                    </section>
+                    <div class="ls-level-bar" id="ls-games">
+                        <a class="ls-paste" href="#/mysets" data-ls-home="paste">Wklej własną listę EN = PL →</a>
                     </div>
-                </section>
-                <section class="ls-shop">
+                    <div class="ls-games" aria-label="Gry słowne">
+                        <a class="ls-game" data-game-link="bomb" href="#/setup/bomb?level=e8"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-bomb"></i></span><div class="ls-game-body"><h2>Bomb Defusal</h2><p data-ls-home="bomb">Wpisz słowo, zanim skończy się czas.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
+                        <a class="ls-game" data-game-link="auction" href="#/auction"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-gavel"></i></span><div class="ls-game-body"><h2>Vocab Auction</h2><p data-ls-home="auction">Licytuj słowo, które pasuje do znaczenia.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
+                        <a class="ls-game" data-game-link="speed" href="#/setup/speed-match?level=e8"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span><div class="ls-game-body"><h2>Speed Match</h2><p data-ls-home="speed">Stuknij parę, zanim skończy się czas.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
+                        <a class="ls-game" data-game-link="penalty" href="#/penalty-match"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-equals"></i></span><div class="ls-game-body"><h2>Penalty Match</h2><p data-ls-home="penalty">Złap prawdziwą parę słowo–znaczenie.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
+                        <a class="ls-game" data-game-link="grid" href="#/setup/grid?level=e8"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-flag"></i></span><div class="ls-game-body"><h2>Grid Territory</h2><p data-ls-home="grid">Zdobądź pole, odpowiadając poprawnie.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
+                        <a class="ls-game" data-game-link="flashcard" href="#/setup/flashcard?level=e8"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-clone"></i></span><div class="ls-game-body"><h2 data-ls-home="flashTitle">Fiszki</h2><p data-ls-home="flash">Odwracaj karty i oznacz, co już umiesz.</p><span class="ls-go" data-ls-home="practice">Ćwicz →</span></div></a>
+                        <a class="ls-game" data-game-link="memory" href="#/setup/memory-flip?level=e8"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-table-cells-large"></i></span><div class="ls-game-body"><h2>Memory Flip</h2><p data-ls-home="memory">Odkrywaj pary słowo i znaczenie.</p><span class="ls-go" data-ls-home="practice">Ćwicz →</span></div></a>
+                        <a class="ls-game" data-game-link="repair" href="#/setup/word-repair?level=e8"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-screwdriver-wrench"></i></span><div class="ls-game-body"><h2>Word Repair</h2><p data-ls-home="repair">Napraw pomieszane litery.</p><span class="ls-go" data-ls-home="practice">Ćwicz →</span></div></a>
+                        <a class="ls-game" href="vocab-scenes.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-image"></i></span><div class="ls-game-body"><h2 data-ls-home="scenesTitle">Sceny słówek</h2><p data-ls-home="scenes">Znajdź słówka na obrazku.</p><span class="ls-go" data-ls-home="practice">Ćwicz →</span></div></a>
+                        <a class="ls-game" href="leximaze.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-dungeon"></i></span><div class="ls-game-body"><h2>LexiMaze</h2><p data-ls-home="leximaze">Przejdź labirynt i otwórz bramy słówkami.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
+                    </div>
+                </div>
+                <section class="ls-section" id="ls-team">
                     <div class="ls-wrap">
                         <div class="ls-section-head">
-                            <h2 data-ls-home="shopTitle">Sklep — planery i pakiety PDF (33+)</h2>
-                            <a class="ls-outline" href="shop.html" data-ls-home="shopLink">Zobacz cały sklep →</a>
+                            <h2 data-ls-home="teamTitle">Team Challenge</h2>
+                            <a href="#/team" data-ls-home="teamLink">Wszystkie gry drużynowe →</a>
                         </div>
-                        <div class="ls-books">
-                            <a class="ls-book" href="shop.html"><img src="shop/previews/matura-pr-study-plan/page-1.png" alt="Planer Maturalny"><span data-ls-home="book1">Planer Maturalny · od 12 zł</span></a>
-                            <a class="ls-book" href="shop.html"><img src="shop/previews/e8-study-plan/page-1.png" alt="Planer E8"><span data-ls-home="book2">Planer E8 · od 40 zł</span></a>
-                            <a class="ls-book ls-book--plain" href="shop.html"><span data-ls-home="book3">Zestaw Nauczyciela · pakiety</span></a>
+                        <div class="ls-games ls-games--team">
+                            <a class="ls-game" href="board-game-challenge.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-dice"></i></span><div class="ls-game-body"><h2>Board Game Challenge</h2><p data-ls-home="board">Plansza, kostka i zadania dla 2–4 graczy.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
+                            <a class="ls-game" href="esl-millionaire.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span><div class="ls-game-body"><h2>ESL Millionaire</h2><p data-ls-home="millionaire">Quiz na tablicę, 15 poziomów.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
+                            <a class="ls-game" href="word-board.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-chess-board"></i></span><div class="ls-game-body"><h2>Word Board</h2><p data-ls-home="wordboard">Układaj słowa z liter na wspólnej planszy.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
+                        </div>
+                    </div>
+                </section>
+                <section class="ls-section" data-admin-only hidden>
+                    <div class="ls-wrap">
+                        <div class="ls-section-head">
+                            <h2>Admin</h2>
+                        </div>
+                        <div class="ls-games ls-games--team">
+                            <a class="ls-game" href="#/writing"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-pen-nib"></i></span><div class="ls-game-body"><h2>Egzaminy AI</h2><p>Pisanie, mówienie i sprawdzanie prac.</p><span class="ls-go">Otwórz →</span></div></a>
+                            <a class="ls-game" href="#/worksheets"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></span><div class="ls-game-body"><h2>Karty pracy</h2><p>Worksheet Maker.</p><span class="ls-go">Otwórz →</span></div></a>
+                            <a class="ls-game" href="shop.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-book"></i></span><div class="ls-game-body"><h2>Sklep PDF</h2><p>Planery i pakiety.</p><span class="ls-go">Otwórz →</span></div></a>
                         </div>
                     </div>
                 </section>
@@ -4688,20 +4649,20 @@
                 <div class="ls-section-head">
                     <h2 data-ls-page="teamBoard">Na tablicę</h2>
                 </div>
-                <div class="ls-games">
-                    <a class="ls-game" href="board-game-challenge.html" target="_blank"><div class="ls-game-body"><h2>Board Game Challenge</h2><p data-ls-page="teamBoardGame">2–4 graczy, rzut kostką, zadania i pułapki — dojście dokładnie na metę.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
-                    <a class="ls-game" href="esl-millionaire.html" target="_blank"><div class="ls-game-body"><h2>ESL Millionaire</h2><p data-ls-page="teamMillionaire">15 poziomów quizu z kołami ratunkowymi — bank pytań albo wklejka na jedną sesję.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
-                    <a class="ls-game" href="word-board.html" target="_blank"><div class="ls-game-body"><h2>Word Board</h2><p data-ls-page="teamWordBoard">Plansza w stylu Scrabble: wklej listę, drużyny dobierają litery osobno.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
+                <div class="ls-games ls-games--team">
+                    <a class="ls-game" href="board-game-challenge.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-dice"></i></span><div class="ls-game-body"><h2>Board Game Challenge</h2><p data-ls-page="teamBoardGame">2–4 graczy, rzut kostką, zadania i pułapki — dojście dokładnie na metę.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
+                    <a class="ls-game" href="esl-millionaire.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span><div class="ls-game-body"><h2>ESL Millionaire</h2><p data-ls-page="teamMillionaire">15 poziomów quizu z kołami ratunkowymi — bank pytań albo wklejka na jedną sesję.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
+                    <a class="ls-game" href="word-board.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-chess-board"></i></span><div class="ls-game-body"><h2>Word Board</h2><p data-ls-page="teamWordBoard">Plansza w stylu Scrabble: wklej listę, drużyny dobierają litery osobno.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
                 </div>
                 <div class="ls-section-head" style="margin-top:1.6rem">
                     <h2 data-ls-page="teamQuick">Szybkie wyzwania</h2>
                 </div>
-                <div class="ls-teacher-grid">
-                    <a class="ls-plain-card" href="https://lo006.my.canva.site/c8q5sny0w8bbwt9w" target="_blank"><span class="ls-kicker">Canva</span><h3>Sentence Scramble</h3><p data-ls-page="teamScramble">Ułóż poprawne zdanie z pomieszanych słów.</p></a>
-                    <a class="ls-plain-card" href="https://lo006.my.canva.site/five-a-side" target="_blank"><span class="ls-kicker">Canva</span><h3>Quintagrams</h3><p data-ls-page="teamQuint">5 haseł z pomieszanych liter — każda litera raz.</p></a>
-                    <a class="ls-plain-card" href="https://lo006.my.canva.site/daxjbue14qa" target="_blank"><span class="ls-kicker">Canva</span><h3>Wordle</h3><p data-ls-page="teamWordle">Ukryte pięcioliterowe słowo w sześciu próbach.</p></a>
-                    <a class="ls-plain-card" href="https://lo006.my.canva.site/word-chain" target="_blank"><span class="ls-kicker">Canva</span><h3>Word Chain</h3><p data-ls-page="teamChain">Łańcuch słówek pod presją czasu.</p></a>
-                    <a class="ls-plain-card" href="https://lo006.my.canva.site/daxjbsma8ui" target="_blank"><span class="ls-kicker">Canva</span><h3>Word Board (classic)</h3><p data-ls-page="teamClassic">Oryginalna plansza Canva — bez własnej listy.</p></a>
+                <div class="ls-games ls-games--team">
+                    <a class="ls-game" href="https://lo006.my.canva.site/c8q5sny0w8bbwt9w" target="_blank" rel="noopener"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-shuffle"></i></span><div class="ls-game-body"><h2>Sentence Scramble</h2><p data-ls-page="teamScramble">Ułóż poprawne zdanie z pomieszanych słów.</p><span class="ls-go">Canva →</span></div></a>
+                    <a class="ls-game" href="https://lo006.my.canva.site/five-a-side" target="_blank" rel="noopener"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-spell-check"></i></span><div class="ls-game-body"><h2>Quintagrams</h2><p data-ls-page="teamQuint">5 haseł z pomieszanych liter — każda litera raz.</p><span class="ls-go">Canva →</span></div></a>
+                    <a class="ls-game" href="https://lo006.my.canva.site/daxjbue14qa" target="_blank" rel="noopener"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-font"></i></span><div class="ls-game-body"><h2>Wordle</h2><p data-ls-page="teamWordle">Ukryte pięcioliterowe słowo w sześciu próbach.</p><span class="ls-go">Canva →</span></div></a>
+                    <a class="ls-game" href="https://lo006.my.canva.site/word-chain" target="_blank" rel="noopener"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-link"></i></span><div class="ls-game-body"><h2>Word Chain</h2><p data-ls-page="teamChain">Łańcuch słówek pod presją czasu.</p><span class="ls-go">Canva →</span></div></a>
+                    <a class="ls-game" href="https://lo006.my.canva.site/daxjbsma8ui" target="_blank" rel="noopener"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-table-cells"></i></span><div class="ls-game-body"><h2>Word Board (classic)</h2><p data-ls-page="teamClassic">Oryginalna plansza Canva — bez własnej listy.</p><span class="ls-go">Canva →</span></div></a>
                 </div>
             </div>
 
@@ -7312,12 +7273,20 @@
                 btn.setAttribute('aria-pressed', btn.dataset.level === homeLevel ? 'true' : 'false');
             });
             const suffix = homeLevel === 'primary' ? '' : ('?level=' + homeLevel);
+            const setupByKind = {
+                bomb: '#/setup/bomb',
+                speed: '#/setup/speed-match',
+                grid: '#/setup/grid',
+                flashcard: '#/setup/flashcard',
+                memory: '#/setup/memory-flip',
+                repair: '#/setup/word-repair',
+            };
             document.querySelectorAll('[data-game-link]').forEach((link) => {
                 const kind = link.getAttribute('data-game-link');
                 if (homeLevel === 'primary') link.setAttribute('href', '#/vocab/primary');
-                else if (kind === 'bomb') link.setAttribute('href', '#/setup/bomb' + suffix);
-                else if (kind === 'learn') link.setAttribute('href', '#/vocab/learn' + suffix);
-                else link.setAttribute('href', '#/vocab/games' + suffix);
+                else if (setupByKind[kind]) link.setAttribute('href', setupByKind[kind] + suffix);
+                else if (kind === 'auction') link.setAttribute('href', '#/auction');
+                else if (kind === 'penalty') link.setAttribute('href', '#/penalty-match');
             });
         }
 
@@ -7345,9 +7314,11 @@
         function openHomeLevel(level) {
             if (!HOME_LEVELS[level]) return;
             applyHomeLevel(level, { force: glossaryIsEmpty() || glossaryIsDemoList() });
-            const next = homeLevelHash(level);
-            if (location.hash !== next) location.hash = next;
-            else if (typeof applyRoute === 'function') applyRoute(next);
+            if (level === 'primary') {
+                const next = homeLevelHash(level);
+                if (location.hash !== next) location.hash = next;
+                else if (typeof applyRoute === 'function') applyRoute(next);
+            }
         }
         window.openHomeLevel = openHomeLevel;
 
@@ -7513,6 +7484,17 @@
             else setAppHash('game/' + screenId);
         }
 
+        async function hideAdminRoute(root, arg) {
+            if (authState.isAdmin) return false;
+            const blocked = root === 'writing' || root === 'worksheets' || root === 'progress'
+                || ((root === 'setup' || root === 'game') && (WRITING_GAMES.has(arg) || PE_GAMES.has(arg)));
+            if (!blocked) return false;
+            history.replaceState(null, '', '#/home');
+            showScreen('home');
+            closeHomeSection();
+            return true;
+        }
+
         async function applyRoute(hash) {
             applyingRoute = true;
             try {
@@ -7532,6 +7514,7 @@
                     arg = 'pe-colour';
                     history.replaceState(null, '', '#/' + root + '/pe-colour');
                 }
+                if (await hideAdminRoute(root, arg)) return;
                 // Leaving #/auction via back/forward: restore the normal app chrome (header, footer)
                 if (root !== 'auction') document.body.classList.remove('auction-active');
                 if (root !== 'penalty-match' && !(root === 'game' && arg === 'penalty-match') && document.body.classList.contains('pm-active')) stopPenaltyMatchFrame();
@@ -7806,9 +7789,9 @@
             const premiumBtn = document.getElementById('auth-nav-premium');
             const premiumUrl = authState.bmcPaymentUrl || 'https://buymeacoffee.com/lingospark/extras';
             if (setsBtn) setsBtn.style.display = logged ? '' : 'none';
-            if (progBtn) progBtn.style.display = logged ? '' : 'none';
+            if (progBtn) progBtn.style.display = authState.isAdmin ? '' : 'none';
             if (premiumBtn) {
-                premiumBtn.style.display = authState.hasAccess ? 'none' : '';
+                premiumBtn.style.display = authState.isAdmin && !authState.hasAccess ? '' : 'none';
                 premiumBtn.href = premiumUrl;
             }
             const aboutPremiumLink = document.getElementById('about-premium-link');
@@ -7816,7 +7799,7 @@
             const premiumFloat = document.getElementById('ls-premium-float');
             if (premiumFloat) {
                 premiumFloat.href = premiumUrl;
-                premiumFloat.hidden = authState.hasAccess;
+                premiumFloat.hidden = !authState.isAdmin || authState.hasAccess;
             }
             syncAuthBarNavActive();
         }
@@ -9424,9 +9407,12 @@
                 el.onclick = () => { if (authState.user) logoutAuth(); else openAuthModal('login'); };
             });
             const admin = !!authState.isAdmin;
-            document.querySelectorAll('#ls-admin-link, #ls-admin-drawer').forEach((el) => {
+            document.body.classList.toggle('ls-admin', admin);
+            document.querySelectorAll('#ls-admin-link, #ls-admin-drawer, [data-admin-only]').forEach((el) => {
                 el.hidden = !admin;
             });
+            const premiumFloat = document.getElementById('ls-premium-float');
+            if (premiumFloat && !admin) premiumFloat.hidden = true;
             updateAuthBarNav();
             syncAboutMenuBtn();
         }
@@ -9920,9 +9906,7 @@
                 try { sessionStorage.setItem('ls_live_join_code_prefill', code); } catch (_) { /* ignore */ }
                 location.hash = '#/live/join?code=' + encodeURIComponent(code);
             });
-            let saved = 'e8';
-            try { saved = sessionStorage.getItem('ls_home_level') || 'e8'; } catch (_) { /* ignore */ }
-            syncHomeLevelUi(HOME_LEVELS[saved] ? saved : 'e8');
+            syncHomeLevelUi('e8');
             window.addEventListener('ls-lang', () => renderAuthBar());
         }
         bindEditorialHome();

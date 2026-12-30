@@ -376,7 +376,13 @@
     <link rel="stylesheet" href="site-editorial.css">
     <script src="site-chrome.js" defer></script>
 </head>
-<body class="sd-page-shop ls-editorial">
+<body class="sd-page-shop ls-editorial" style="visibility:hidden">
+    <script>
+        fetch('/api/auth/me', { credentials: 'same-origin' }).then((res) => res.ok ? res.json() : null).then((data) => {
+            if (data && data.isAdmin) document.body.style.visibility = 'visible';
+            else location.replace('/');
+        }).catch(() => location.replace('/'));
+    </script>
     <header class="ls-header">
         <div class="ls-header-inner">
             <a class="ls-wordmark" href="/#/home" aria-label="LingoSpark">

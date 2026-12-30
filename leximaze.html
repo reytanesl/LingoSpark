@@ -1,0 +1,3666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LexiMaze · LingoSpark</title>
+  <!-- Tailwind CSS for clean responsive layout and UI overlays -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Crisp pixel display font + clean body font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    /* Theme tokens & custom pixel game polish */
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input, textarea, select {
+      user-select: text;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070b14;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+    .pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(99, 102, 241, 0.35); }
+      50% { box-shadow: 0 0 28px rgba(168, 85, 247, 0.65); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+    }
+    .btn-pixel {
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .btn-pixel:hover {
+      filter: brightness(1.08);
+    }
+    .btn-pixel:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    }
+    /* Thin custom scrollbar for sidebars & modals */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    canvas#game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden bg-[#070b14]">
+
+  <!-- ======================== TOP HUD BAR ======================== -->
+  <header id="top-hud" class="hidden shrink-0 w-full bg-slate-950/95 border-b border-slate-800/90 px-2 sm:px-3 py-1.5 z-30 flex items-center justify-between gap-2 flex-wrap">
+    <!-- Left: Brand, Level & Primary Actions -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <a href="index.html#/home" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-[11px] font-bold text-slate-200 transition" title="Back to LingoSpark">LingoSpark</a>
+      <button id="btn-home" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/80 font-pixel text-[9px] text-amber-300 transition" title="Back to Title Screen">
+        LEXIMAZE
+      </button>
+      <select id="hud-level-select" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-200 outline-none cursor-pointer" title="Switch Stage">
+        <option value="0">1. Emerald Ruins</option>
+        <option value="1">2. Sunken Library</option>
+        <option value="2">3. Volcanic Caverns</option>
+        <option value="3">4. Astral Citadel</option>
+      </select>
+      <button id="btn-sandbox-toggle" class="px-2.5 py-1 rounded-lg bg-indigo-900/80 hover:bg-indigo-700 border border-indigo-500/60 text-[11px] font-bold text-indigo-200 transition" title="Toggle Sandbox Builder (Tab)">
+        Builder
+      </button>
+      <button id="btn-vocab-open" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-[11px] font-bold text-amber-300 transition" title="Vocabulary Manager (V)">
+        Vocab
+      </button>
+      <button id="btn-restart" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-300 transition" title="Restart Stage">
+        ↻
+      </button>
+    </div>
+
+    <!-- Center: Stats & Stamina -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <div class="px-2 py-1 rounded-lg bg-slate-800/90 border border-rose-500/40 flex items-center gap-1 text-xs font-bold" title="Pixel Hearts">
+        <span id="stat-hearts" class="tracking-widest text-rose-400">♥♥♥</span>
+        <span id="stat-shield" class="hidden text-cyan-300 text-[10px]" title="Aegis Shield Active">🛡</span>
+      </div>
+      <div class="px-2 py-1 rounded-lg bg-slate-800/90 border border-amber-500/40 flex items-center gap-1 text-xs font-bold text-amber-300" title="Gold Coins (Spend at Wandering Merchant)">
+        <span>🪙</span><span id="stat-coins">0</span>
+      </div>
+      <div class="px-2 py-1 rounded-lg bg-slate-800/90 border border-slate-700 flex items-center gap-1 text-xs font-bold text-indigo-300" title="Score">
+        <span>★</span><span id="stat-score">0</span>
+      </div>
+      <div class="px-2 py-1 rounded-lg bg-slate-800/90 border border-orange-500/40 flex items-center gap-1 text-xs font-bold text-orange-400" title="Momentum Combo Multiplier">
+        <span id="stat-combo">x1</span>
+        <div class="w-10 h-1.5 rounded-full bg-slate-950 overflow-hidden">
+          <div id="momentum-bar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-100" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="px-2 py-1 rounded-lg bg-slate-800/90 border border-slate-700 flex items-center gap-1 text-xs font-bold text-emerald-400" title="Word Gates Unlocked">
+        <span>G:</span><span id="stat-gates">0/0</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-800/90 border border-cyan-500/40" title="Dash Stamina (Shift)">
+        <span class="text-[10px] font-bold text-cyan-300">DASH</span>
+        <div class="w-12 h-2 rounded-full bg-slate-950 overflow-hidden">
+          <div id="stamina-bar" class="h-full bg-gradient-to-r from-cyan-400 to-sky-300 transition-all duration-75" style="width:100%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Mode & Controls -->
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <select id="hud-challenge-mode" class="bg-slate-800 border border-indigo-500/50 rounded-lg px-2 py-1 text-[11px] font-bold text-indigo-200 outline-none cursor-pointer" title="Vocabulary Challenge Mode">
+        <option value="dynamic">Mix Mode</option>
+        <option value="match">Vocab Match</option>
+        <option value="type">Type-In</option>
+        <option value="mc">Multi Choice</option>
+      </select>
+
+      <select id="hud-intensity" class="bg-slate-800 border border-purple-500/50 rounded-lg px-1.5 py-1 text-[11px] font-bold text-purple-200 outline-none cursor-pointer" title="Dynamic World Event Intensity">
+        <option value="calm">Calm</option>
+        <option value="dynamic" selected>Dynamic</option>
+        <option value="chaotic">Chaotic</option>
+      </select>
+
+      <div class="hidden lg:flex items-center bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
+        <button id="btn-zoom-out" class="px-2 py-1 text-xs font-bold hover:bg-slate-700 text-slate-300" title="Zoom Out">−</button>
+        <span id="zoom-label" class="px-1.5 text-[10px] font-mono text-slate-300">2.5x</span>
+        <button id="btn-zoom-in" class="px-2 py-1 text-xs font-bold hover:bg-slate-700 text-slate-300" title="Zoom In">+</button>
+      </div>
+
+      <button id="btn-fog" class="px-2 py-1 rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold transition" title="Toggle Fog of War">Fog</button>
+      <button id="btn-enemies" class="px-2 py-1 rounded-lg border border-rose-500/50 bg-rose-950/60 text-[11px] font-semibold text-rose-200 transition" title="Toggle Enemies">Foes</button>
+      <button id="btn-hard" class="px-2 py-1 rounded-lg border border-slate-600 bg-slate-800 text-[11px] font-semibold transition" title="Hard Mode (5 choices & sharper foes)">Hard</button>
+      <button id="btn-music" class="px-2 py-1 rounded-lg border border-indigo-500/50 bg-indigo-950/60 text-[11px] font-semibold text-indigo-200 transition" title="Toggle Adaptive Music (M)">BGM</button>
+      <button id="btn-sound" class="px-2 py-1 rounded-lg border border-emerald-500/50 bg-emerald-950/60 text-[11px] font-semibold text-emerald-200 transition" title="Toggle Audio SFX">SFX</button>
+    </div>
+  </header>
+
+  <!-- ======================== MAIN PLAYFIELD + SANDBOX SIDEBAR ======================== -->
+  <div class="flex flex-1 min-h-0 w-full relative overflow-hidden">
+
+    <!-- Collapsible Sandbox Builder Dock -->
+    <aside id="sandbox-panel" class="hidden shrink-0 w-64 sm:w-72 bg-slate-950/95 border-r border-slate-800 overflow-y-auto p-3 flex-col gap-3 z-20">
+      <div class="flex items-center justify-between">
+        <span class="font-pixel text-[10px] text-indigo-300">SANDBOX BUILDER</span>
+        <button id="btn-sb-play" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white btn-pixel">Play!</button>
+      </div>
+
+      <!-- Tools & Brush Size -->
+      <div class="flex flex-col gap-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tools</div>
+        <div class="grid grid-cols-5 gap-1">
+          <button data-tool="brush" class="sb-tool py-1.5 rounded-lg border border-indigo-400 bg-indigo-900/70 text-[11px] font-bold" title="Paint Brush">🖌</button>
+          <button data-tool="erase" class="sb-tool py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-[11px] font-bold" title="Eraser (Floor)">🧹</button>
+          <button data-tool="fill" class="sb-tool py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-[11px] font-bold" title="Flood Fill">🪣</button>
+          <button data-tool="rect" class="sb-tool py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-[11px] font-bold" title="Rectangle Fill">▭</button>
+          <button data-tool="pan" class="sb-tool py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-[11px] font-bold" title="Pan Camera">✋</button>
+        </div>
+        <div class="flex items-center justify-between gap-1 pt-1">
+          <span class="text-[10px] text-slate-400">Brush:</span>
+          <div class="flex gap-1">
+            <button data-bsize="1" class="sb-bsize px-2 py-0.5 rounded bg-indigo-700 text-[10px] font-bold">1×1</button>
+            <button data-bsize="2" class="sb-bsize px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold">2×2</button>
+            <button data-bsize="3" class="sb-bsize px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold">3×3</button>
+          </div>
+          <div class="flex gap-1">
+            <button id="btn-sb-undo" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold" title="Undo">↩</button>
+            <button id="btn-sb-redo" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold" title="Redo">↪</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tile Palette (populated dynamically with mini sprite previews!) -->
+      <div class="flex flex-col gap-1.5 pt-2 border-t border-slate-800">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tile Palette</div>
+        <div id="sb-palette" class="grid grid-cols-3 gap-1"></div>
+      </div>
+
+      <!-- Biome & World Size -->
+      <div class="pt-2 border-t border-slate-800 flex flex-col gap-2">
+        <div class="grid grid-cols-2 gap-1.5">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Biome</div>
+            <select id="sb-biome" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold">
+              <option value="emerald">Emerald Ruins</option>
+              <option value="library">Sunken Library</option>
+              <option value="volcanic">Volcanic Caverns</option>
+              <option value="astral">Astral Citadel</option>
+            </select>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Size</div>
+            <select id="sb-size" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold">
+              <option value="21x17">21×17</option>
+              <option value="27x21" selected>27×21</option>
+              <option value="33x25">33×25</option>
+              <option value="39x29">39×29</option>
+              <option value="45x33">45×33</option>
+            </select>
+          </div>
+        </div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Procedural Generators</div>
+        <div class="grid grid-cols-2 gap-1">
+          <button data-gen="labyrinth" class="sb-gen py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold">Labyrinth</button>
+          <button data-gen="rooms" class="sb-gen py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold">Dungeon Rooms</button>
+          <button data-gen="cavern" class="sb-gen py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold">Open Cavern</button>
+          <button data-gen="blank" class="sb-gen py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold">Blank Canvas</button>
+        </div>
+      </div>
+
+      <!-- Enemy Speed -->
+      <div class="pt-2 border-t border-slate-700/80 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-300">Enemy Speed:</span>
+          <span id="enemy-speed-label" class="text-[11px] font-mono text-indigo-300">Normal</span>
+        </div>
+        <input id="sb-enemy-speed" type="range" min="1" max="3" step="1" value="2" class="w-full accent-indigo-500 cursor-pointer" />
+      </div>
+
+      <!-- Live World Event Triggers -->
+      <div class="pt-2 border-t border-slate-700/80 flex flex-col gap-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-purple-300">Trigger Live World Event</div>
+        <div class="grid grid-cols-2 gap-1">
+          <button data-ev="surge" class="sb-ev-btn py-1 px-1.5 rounded bg-cyan-950/80 hover:bg-cyan-800 border border-cyan-500/40 text-[10px] font-bold text-cyan-200">⚡ Surge</button>
+          <button data-ev="eclipse" class="sb-ev-btn py-1 px-1.5 rounded bg-purple-950/80 hover:bg-purple-800 border border-purple-500/40 text-[10px] font-bold text-purple-200">🌑 Eclipse</button>
+          <button data-ev="shift" class="sb-ev-btn py-1 px-1.5 rounded bg-indigo-950/80 hover:bg-indigo-800 border border-indigo-500/40 text-[10px] font-bold text-indigo-200">🌀 Shift</button>
+          <button data-ev="starfall" class="sb-ev-btn py-1 px-1.5 rounded bg-amber-950/80 hover:bg-amber-800 border border-amber-500/40 text-[10px] font-bold text-amber-200">☄ Starfall</button>
+          <button data-ev="frenzy" class="sb-ev-btn col-span-2 py-1 px-1.5 rounded bg-rose-950/80 hover:bg-rose-800 border border-rose-500/40 text-[10px] font-bold text-rose-200">🔥 Monster Frenzy</button>
+        </div>
+      </div>
+
+      <!-- Save / Load / Share -->
+      <div class="pt-2 border-t border-slate-700/80 flex flex-col gap-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Custom World Storage</div>
+        <div class="grid grid-cols-2 gap-1">
+          <button id="btn-sb-save" class="py-1.5 rounded-lg bg-sky-800 hover:bg-sky-700 text-[10px] font-bold">Save Local</button>
+          <button id="btn-sb-load" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold">Load Local</button>
+          <button id="btn-sb-export" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold">Export JSON</button>
+          <button id="btn-sb-import" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold">Import JSON</button>
+        </div>
+        <input id="sb-import-file" type="file" accept=".json" class="hidden" />
+      </div>
+    </aside>
+
+    <!-- Game Canvas Wrapper -->
+    <main id="canvas-wrap" class="relative flex-1 min-w-0 min-h-0 overflow-hidden bg-[#070b14]">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- LIVE WORLD EVENT BANNER -->
+      <div id="event-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-2xl bg-slate-950/90 backdrop-blur-md border-2 border-purple-400/60 shadow-[0_0_25px_rgba(168,85,247,0.4)] text-center min-w-[230px] animate-pop pointer-events-none">
+        <div id="event-title" class="font-pixel text-[10px] text-amber-300">ARCANE SURGE!</div>
+        <div id="event-desc" class="text-[11px] text-slate-200 mt-0.5">Speed boosted &amp; runes spawned!</div>
+        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1.5">
+          <div id="event-bar" class="h-full bg-gradient-to-r from-indigo-400 via-purple-400 to-amber-300 transition-all duration-100" style="width:100%"></div>
+        </div>
+      </div>
+
+      <!-- COLLAPSIBLE NON-VOCAB MISSIONS TRACKER HUD -->
+      <div id="missions-hud" class="hidden absolute top-3 left-3 z-20 w-56 sm:w-64 bg-slate-950/85 backdrop-blur-md border border-slate-700/90 rounded-2xl shadow-xl overflow-hidden">
+        <button id="btn-toggle-missions" class="w-full px-3 py-2 bg-slate-900/90 flex items-center justify-between text-left border-b border-slate-800">
+          <span class="font-pixel text-[8px] sm:text-[9px] text-amber-300">ADVENTURE MISSIONS</span>
+          <span id="missions-chevron" class="text-xs text-slate-400 font-bold">▾</span>
+        </button>
+        <div id="missions-list" class="p-2.5 flex flex-col gap-2 text-xs"></div>
+      </div>
+
+      <!-- LIVE CORNER MINIMAP -->
+      <div id="minimap-container" class="hidden absolute top-3 right-3 z-20 bg-slate-950/85 backdrop-blur-sm p-1.5 rounded-xl border border-slate-600/80 shadow-xl">
+        <canvas id="minimap-canvas" class="rounded cursor-pointer pixelated"></canvas>
+        <div class="text-[9px] font-mono text-slate-400 text-center mt-1 flex justify-between px-0.5 gap-2">
+          <span id="minimap-coords">0,0</span>
+          <span id="minimap-time" class="text-amber-300">DAWN</span>
+        </div>
+      </div>
+
+      <!-- QUICK KEY HINTS (Desktop Play Mode) -->
+      <div id="controls-hint" class="hidden md:flex absolute bottom-3 left-3 z-20 items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/75 border border-slate-700/80 text-[10px] text-slate-300 pointer-events-none">
+        <span><kbd class="px-1 py-0.5 rounded bg-slate-800 text-white font-mono">WASD/Arrows</kbd> Move</span>
+        <span><kbd class="px-1 py-0.5 rounded bg-slate-800 text-white font-mono">Shift</kbd> Dash</span>
+        <span><kbd class="px-1 py-0.5 rounded bg-slate-800 text-white font-mono">Space/E</kbd> Act</span>
+        <span><kbd class="px-1 py-0.5 rounded bg-slate-800 text-white font-mono">Tab</kbd> Builder</span>
+        <span><kbd class="px-1 py-0.5 rounded bg-slate-800 text-white font-mono">M</kbd> Music</span>
+      </div>
+
+      <!-- MOBILE / TOUCH CONTROLS -->
+      <div id="touch-controls" class="hidden md:hidden absolute bottom-3 inset-x-3 z-20 items-end justify-between pointer-events-none">
+        <!-- D-Pad -->
+        <div class="grid grid-cols-3 gap-1.5 pointer-events-auto opacity-85">
+          <div></div>
+          <button data-dir="up" class="touch-dir w-12 h-12 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-lg font-bold active:bg-indigo-600">▲</button>
+          <div></div>
+          <button data-dir="left" class="touch-dir w-12 h-12 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-lg font-bold active:bg-indigo-600">◀</button>
+          <button data-dir="down" class="touch-dir w-12 h-12 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-lg font-bold active:bg-indigo-600">▼</button>
+          <button data-dir="right" class="touch-dir w-12 h-12 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-lg font-bold active:bg-indigo-600">▶</button>
+        </div>
+        <!-- Action & Dash -->
+        <div class="flex flex-col gap-2 pointer-events-auto opacity-90">
+          <button id="touch-dash" class="px-4 py-3 rounded-xl bg-cyan-700/90 border border-cyan-300/60 text-white text-xs font-pixel active:scale-95">DASH</button>
+          <button id="touch-act" class="px-4 py-3 rounded-xl bg-amber-600/90 border border-amber-300/60 text-white text-xs font-pixel active:scale-95">ACT</button>
+        </div>
+      </div>
+
+      <!-- ======================== ANIMATED TITLE SCREEN OVERLAY ======================== -->
+      <div id="title-screen" class="absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-6 bg-slate-950/55 backdrop-blur-[2px] overflow-y-auto">
+        <div class="w-full max-w-2xl bg-slate-950/88 border-2 border-indigo-500/50 rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] p-5 sm:p-7 animate-pop my-auto">
+          <a href="index.html#/home" class="inline-flex mb-3 text-[11px] font-bold text-slate-300 hover:text-white">← LingoSpark</a>
+          <!-- Title Header -->
+          <div class="text-center mb-5">
+            <div class="inline-block px-3 py-1 rounded-full bg-indigo-950/90 border border-indigo-400/40 text-[10px] font-pixel text-indigo-300 mb-2.5">
+              24×24 PIXEL SANDBOX
+            </div>
+            <h1 class="font-pixel text-2xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 drop-shadow animate-float leading-relaxed">
+              LEXIMAZE
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Shifting dungeons, live world events, chain-reaction physics &amp; custom vocabulary.</p>
+          </div>
+
+          <!-- Hero Selection + Deck & Mode -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+            <!-- Hero Class Cards (24x24 pixel canvases!) -->
+            <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Choose Your Hero</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button data-hero="wizard" class="hero-card flex flex-col items-center p-2 rounded-xl border-2 border-indigo-400 bg-indigo-950/70 transition" title="Arcane Blink Dash">
+                  <canvas id="preview-wizard" width="24" height="24" class="w-12 h-12 sm:w-14 sm:h-14 mb-1 pixelated"></canvas>
+                  <span class="text-[11px] font-bold text-white">Wizard</span>
+                  <span class="text-[9px] text-indigo-300">Arcane Blink</span>
+                </button>
+                <button data-hero="knight" class="hero-card flex flex-col items-center p-2 rounded-xl border border-slate-700 bg-slate-800/70 hover:bg-slate-700/70 transition" title="Shield-Bash Knockback Dash">
+                  <canvas id="preview-knight" width="24" height="24" class="w-12 h-12 sm:w-14 sm:h-14 mb-1 pixelated"></canvas>
+                  <span class="text-[11px] font-bold text-slate-200">Knight</span>
+                  <span class="text-[9px] text-amber-300">Shield Bash</span>
+                </button>
+                <button data-hero="ranger" class="hero-card flex flex-col items-center p-2 rounded-xl border border-slate-700 bg-slate-800/70 hover:bg-slate-700/70 transition" title="Swift Dash + Coin Magnet">
+                  <canvas id="preview-ranger" width="24" height="24" class="w-12 h-12 sm:w-14 sm:h-14 mb-1 pixelated"></canvas>
+                  <span class="text-[11px] font-bold text-slate-200">Ranger</span>
+                  <span class="text-[9px] text-emerald-300">Loot Magnet</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Deck & Challenge Mode -->
+            <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3 flex flex-col justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Active Vocabulary Deck</div>
+                <select id="title-deck-select" class="w-full bg-slate-800 border border-amber-500/40 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-300 outline-none cursor-pointer"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Vocab Mode</div>
+                  <select id="title-challenge-mode" class="w-full bg-slate-800 border border-indigo-500/40 rounded-xl px-2 py-1.5 text-[11px] font-bold text-indigo-200 outline-none cursor-pointer">
+                    <option value="dynamic">Dynamic Mix</option>
+                    <option value="match">Vocab Match</option>
+                    <option value="type">Type-In</option>
+                    <option value="mc">Multi Choice</option>
+                  </select>
+                </div>
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">World Events</div>
+                  <select id="title-intensity" class="w-full bg-slate-800 border border-purple-500/40 rounded-xl px-2 py-1.5 text-[11px] font-bold text-purple-200 outline-none cursor-pointer">
+                    <option value="calm">Calm</option>
+                    <option value="dynamic" selected>Dynamic</option>
+                    <option value="chaotic">Chaotic</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage Selector -->
+          <div class="mb-4">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Select Stage</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button data-stage="0" class="stage-card p-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-950/60 text-left transition">
+                <div class="text-[11px] font-bold text-emerald-300">1. Emerald Ruins</div>
+                <div class="text-[10px] text-slate-400">21×17 • Starter</div>
+              </button>
+              <button data-stage="1" class="stage-card p-2.5 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-left transition">
+                <div class="text-[11px] font-bold text-amber-300">2. Sunken Library</div>
+                <div class="text-[10px] text-slate-400">27×21 • Phase Gates</div>
+              </button>
+              <button data-stage="2" class="stage-card p-2.5 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-left transition">
+                <div class="text-[11px] font-bold text-orange-300">3. Volcanic Caverns</div>
+                <div class="text-[10px] text-slate-400">33×25 • Explosives</div>
+              </button>
+              <button data-stage="3" class="stage-card p-2.5 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-left transition">
+                <div class="text-[11px] font-bold text-indigo-300">4. Astral Citadel</div>
+                <div class="text-[10px] text-slate-400">39×29 • Grand Finale</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary CTA Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="btn-title-play" class="sm:col-span-3 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-500 text-white font-pixel text-xs sm:text-sm btn-pixel" style="animation: pulseGlow 2.4s infinite;">
+              ▶ ENTER DUNGEON
+            </button>
+            <button id="btn-title-import" class="py-2.5 px-3 rounded-xl bg-amber-600/90 hover:bg-amber-500 text-white text-xs font-bold btn-pixel">
+              📥 Import Word List
+            </button>
+            <button id="btn-title-sandbox" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-indigo-400/50 text-indigo-200 text-xs font-bold btn-pixel">
+              🛠 Sandbox Builder
+            </button>
+            <button id="btn-title-vocab" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold btn-pixel">
+              📚 Vocab Decks
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- TOAST / MISSION BANNER -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 border border-indigo-400/50 text-indigo-100 text-xs font-bold shadow-2xl pointer-events-none opacity-0 transition-opacity duration-200 text-center"></div>
+
+  <!-- ======================== WANDERING RELIC MERCHANT SHOP MODAL ======================== -->
+  <div id="merchant-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#111827] rounded-2xl border-2 border-amber-500/60 shadow-2xl p-5 animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span class="font-pixel text-[10px] text-amber-300">WANDERING RELIC MERCHANT</span>
+          <p class="text-xs text-slate-400 mt-1">Spend your Gold Coins on live dungeon buffs!</p>
+        </div>
+        <div class="px-2.5 py-1 rounded-xl bg-amber-950/80 border border-amber-500/40 text-xs font-bold text-amber-300">
+          🪙 <span id="shop-coins">0</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 gap-2 mb-4">
+        <button data-buy="boots" class="shop-item flex items-center justify-between p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-left transition">
+          <div><div class="font-bold text-sm text-cyan-300">⚡ Speed Boots (25s)</div><div class="text-[11px] text-slate-400">Move &amp; recharge Dash 40% faster</div></div>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold text-xs">100g</span>
+        </button>
+        <button data-buy="shield" class="shop-item flex items-center justify-between p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-left transition">
+          <div><div class="font-bold text-sm text-indigo-300">🛡 Aegis Shield</div><div class="text-[11px] text-slate-400">Absorbs the next trap, enemy, or mimic hit</div></div>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold text-xs">120g</span>
+        </button>
+        <button data-buy="reveal" class="shop-item flex items-center justify-between p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-left transition">
+          <div><div class="font-bold text-sm text-emerald-300">🗺 Map Reveal Pulse</div><div class="text-[11px] text-slate-400">Unveils the entire dungeon &amp; minimap</div></div>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold text-xs">80g</span>
+        </button>
+        <button data-buy="heart" class="shop-item flex items-center justify-between p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-left transition">
+          <div><div class="font-bold text-sm text-rose-300">❤ Heart Elixir</div><div class="text-[11px] text-slate-400">Restores +1 Pixel Heart immediately</div></div>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold text-xs">90g</span>
+        </button>
+      </div>
+      <button id="btn-close-merchant" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Leave Shop</button>
+    </div>
+  </div>
+
+  <!-- ======================== VOCABULARY CHALLENGE MODAL ======================== -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-[#0f172a] rounded-2xl border-2 border-indigo-500/60 shadow-2xl p-4 sm:p-6 animate-pop my-auto">
+      <div class="flex items-center justify-between mb-3 gap-2">
+        <span id="quiz-badge" class="px-2.5 py-1 rounded-lg bg-indigo-950 border border-indigo-500/50 font-pixel text-[9px] text-indigo-300">WORD GATE</span>
+        <span id="quiz-streak-info" class="text-[11px] font-bold text-amber-300">Streak: 0</span>
+      </div>
+      <div id="quiz-body" class="flex flex-col gap-3"></div>
+      <div id="quiz-feedback" class="mt-3 text-xs font-bold text-center min-h-[1.25rem]"></div>
+    </div>
+  </div>
+
+  <!-- ======================== WORD LIST IMPORTER MODAL ======================== -->
+  <div id="import-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-xl bg-[#0f172a] rounded-2xl border-2 border-amber-500/60 shadow-2xl p-5 animate-pop my-auto">
+      <div class="flex items-center justify-between mb-3">
+        <span class="font-pixel text-[10px] text-amber-300">IMPORT WORD LIST</span>
+        <button id="btn-close-import" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-3">Upload a <b>.csv, .tsv, .txt, or .json</b> file, or paste terms below (supports <code>term, definition</code>, <code>term - definition</code>, <code>term: definition</code>, or tab-separated).</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Deck Name</label>
+          <input id="import-deck-name" type="text" placeholder="My Custom Deck" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-400" />
+        </div>
+        <div class="flex flex-col justify-end">
+          <label id="import-dropzone" class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border-2 border-dashed border-amber-500/50 bg-amber-950/20 hover:bg-amber-950/40 text-xs font-bold text-amber-300 cursor-pointer transition">
+            <span>📁 Choose / Drop File</span>
+            <input id="import-file-input" type="file" accept=".csv,.tsv,.txt,.json" class="hidden" />
+          </label>
+        </div>
+      </div>
+      <textarea id="import-textarea" rows="5" placeholder="ephemeral - lasting for a very short time&#10;ubiquitous, present everywhere at once&#10;candor: frank and honest expression" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-100 outline-none focus:border-amber-400 mb-3"></textarea>
+      <div id="import-preview" class="max-h-40 overflow-y-auto bg-slate-950/80 border border-slate-800 rounded-xl p-2 mb-3 text-xs"></div>
+      <div class="flex gap-2 justify-end">
+        <button id="btn-import-sample" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">Load Sample</button>
+        <button id="btn-import-confirm" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-bold text-white btn-pixel">Import Deck</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== VOCABULARY MANAGER MODAL ======================== -->
+  <div id="vocab-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl bg-[#0f172a] rounded-2xl border-2 border-indigo-500/50 shadow-2xl p-5 animate-pop my-auto max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
+        <span class="font-pixel text-[10px] text-indigo-300">VOCABULARY MANAGER</span>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-vocab-import-open" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-[11px] font-bold text-white">📥 Import</button>
+          <button id="btn-vocab-export" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200">📤 Export JSON</button>
+          <button id="btn-close-vocab" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
+        </div>
+      </div>
+      <!-- Deck selector & creation -->
+      <div class="flex flex-wrap gap-2 mb-3">
+        <select id="vm-deck-select" class="flex-1 min-w-[160px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-amber-300 outline-none"></select>
+        <button id="btn-vm-new-deck" class="px-3 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-xs font-bold">+ New Deck</button>
+        <button id="btn-vm-del-deck" class="px-3 py-1.5 rounded-xl bg-rose-900/70 hover:bg-rose-800 border border-rose-500/40 text-xs font-bold text-rose-200">Delete Deck</button>
+      </div>
+      <!-- Add word form -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-3 bg-slate-900/70 p-2.5 rounded-xl border border-slate-800">
+        <input id="vm-term" type="text" placeholder="Word / Term" class="sm:col-span-3 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-indigo-400" />
+        <input id="vm-def" type="text" placeholder="Definition" class="sm:col-span-4 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-indigo-400" />
+        <input id="vm-hint" type="text" placeholder="Example hint (optional)" class="sm:col-span-3 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-indigo-400" />
+        <button id="btn-vm-add-word" class="sm:col-span-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">+ Add</button>
+      </div>
+      <!-- Word List -->
+      <div id="vm-word-list" class="flex-1 overflow-y-auto flex flex-col gap-1.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ======================== SUMMARY / VICTORY / GAME OVER MODAL ======================== -->
+  <div id="end-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#0f172a] rounded-2xl border-2 border-emerald-500/60 shadow-2xl p-6 text-center animate-pop">
+      <div id="end-badge" class="font-pixel text-sm text-emerald-300 mb-2">STAGE CLEARED!</div>
+      <p id="end-subtitle" class="text-xs text-slate-300 mb-4">You navigated the shifting dungeon!</p>
+      <div id="end-stats" class="grid grid-cols-2 gap-2 mb-5 text-xs"></div>
+      <div class="flex gap-2 justify-center flex-wrap">
+        <button id="btn-end-retry" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white">↻ Replay</button>
+        <button id="btn-end-next" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white btn-pixel">Next Stage →</button>
+        <button id="btn-end-home" class="px-4 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-xs font-bold text-indigo-200">Title</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== SIMPLE PROMPT MODAL (No native prompt/alert!) ======================== -->
+  <div id="prompt-modal" class="fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#0f172a] rounded-2xl border border-indigo-500/60 shadow-2xl p-4 animate-pop">
+      <div id="prompt-title" class="text-sm font-bold text-white mb-2">Enter value</div>
+      <input id="prompt-input" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-indigo-400 mb-3" />
+      <div class="flex justify-end gap-2">
+        <button id="prompt-cancel" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">Cancel</button>
+        <button id="prompt-ok" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  /**************************************************************************
+   * LEXIMAZE: DYNAMIC PIXEL SANDBOX (24×24 Complete Dynamic Engine)
+   **************************************************************************/
+  const TILE_SIZE = 24;
+
+  // Tile Enum
+  const T = {
+    FLOOR: 0,
+    WALL: 1,
+    START: 2,
+    EXIT: 3,
+    GATE: 4,
+    CHEST: 5,
+    PATROLLER: 6,
+    CHASER: 7,
+    DECOY: 8,
+    BRAZIER_UNLIT: 9,
+    BRAZIER_LIT: 10,
+    TORCH: 11,
+    BOULDER: 12,
+    PLATE: 13,
+    CRATE: 14,
+    COIN: 15,
+    SPRITE: 16,
+    SPIKE: 17,
+    POTION: 18,
+    CRACKED_WALL: 19,
+    PHASE_GATE: 20,
+    CRYSTAL: 21,
+    MERCHANT: 22,
+    WISP: 23,
+    SPEED_RUNE: 24
+  };
+
+  // Biome Palettes & Atmospheric Particles
+  const BIOMES = {
+    emerald: {
+      name: 'Emerald Ruins',
+      bg: '#091510',
+      floorA: '#1d362b', floorB: '#182f25', floorGroove: '#11221a', floorSpeck: '#335c49',
+      wallTop: '#2e4a3c', wallTopHi: '#4f7a63', wallFront: '#22382c', wallBrick: '#2e4a3c', wallMortar: '#122119', accent: '#22c55e',
+      ambient: 'rgba(134,239,172,0.55)', glow: 'rgba(251,191,36,0.28)'
+    },
+    library: {
+      name: 'Sunken Library',
+      bg: '#140c08',
+      floorA: '#3d2518', floorB: '#341f14', floorGroove: '#21130b', floorSpeck: '#5c3824',
+      wallTop: '#2b1b24', wallTopHi: '#784e35', wallFront: '#381e12', wallBrick: '#522914', wallMortar: '#170c06', accent: '#f59e0b',
+      ambient: 'rgba(253,230,138,0.4)', glow: 'rgba(245,158,11,0.3)'
+    },
+    volcanic: {
+      name: 'Volcanic Caverns',
+      bg: '#120b0d',
+      floorA: '#261e24', floorB: '#20191e', floorGroove: '#120d11', floorSpeck: '#422e36',
+      wallTop: '#1d1924', wallTopHi: '#52445e', wallFront: '#241c29', wallBrick: '#33283b', wallMortar: '#0d090f', accent: '#f97316',
+      ambient: 'rgba(251,146,60,0.6)', glow: 'rgba(249,115,22,0.32)'
+    },
+    astral: {
+      name: 'Astral Citadel',
+      bg: '#080b1d',
+      floorA: '#171f42', floorB: '#131a38', floorGroove: '#0b0f24', floorSpeck: '#2a376b',
+      wallTop: '#1e254f', wallTopHi: '#6366f1', wallFront: '#192045', wallBrick: '#263063', wallMortar: '#0a0e24', accent: '#38bdf8',
+      ambient: 'rgba(165,180,252,0.6)', glow: 'rgba(99,102,241,0.3)'
+    }
+  };
+
+  // --- 1. PROCEDURAL WEB AUDIO ENGINE (SFX + ADAPTIVE BGM) ---
+  const AudioSFX = {
+    ctx: null,
+    enabled: true,
+    musicEnabled: true,
+    bgmStep: 0,
+    bgmAcc: 0,
+    init() {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      } catch (e) { /* Audio blocked silently */ }
+    },
+    tone(freq, dur, type = 'square', vol = 0.045, delay = 0) {
+      if (!this.enabled) return;
+      try {
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(Math.max(40, freq), t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      } catch (e) { /* Ignore */ }
+    },
+    play(name) {
+      if (!this.enabled) return;
+      switch (name) {
+        case 'coin': this.tone(880, 0.07, 'square', 0.035); this.tone(1320, 0.11, 'square', 0.03, 0.05); break;
+        case 'dash': this.tone(360, 0.09, 'sawtooth', 0.035); this.tone(180, 0.11, 'triangle', 0.03, 0.04); break;
+        case 'crate': this.tone(150, 0.09, 'square', 0.05); this.tone(95, 0.12, 'sawtooth', 0.04, 0.03); break;
+        case 'boulder': this.tone(90, 0.12, 'triangle', 0.06); break;
+        case 'plate': this.tone(420, 0.06, 'sine', 0.04); this.tone(630, 0.08, 'sine', 0.04, 0.05); break;
+        case 'brazier': this.tone(240, 0.08, 'sawtooth', 0.035); this.tone(520, 0.15, 'triangle', 0.045, 0.05); break;
+        case 'sprite': this.tone(659, 0.08, 'sine', 0.045); this.tone(880, 0.09, 'sine', 0.045, 0.06); this.tone(1174, 0.16, 'sine', 0.045, 0.12); break;
+        case 'gate': this.tone(392, 0.09, 'square', 0.035); this.tone(523, 0.12, 'square', 0.04, 0.06); this.tone(659, 0.18, 'triangle', 0.04, 0.12); break;
+        case 'correct': this.tone(523, 0.08, 'triangle', 0.05); this.tone(659, 0.08, 'triangle', 0.05, 0.07); this.tone(784, 0.16, 'triangle', 0.05, 0.14); break;
+        case 'wrong': this.tone(220, 0.14, 'sawtooth', 0.045); this.tone(155, 0.22, 'sawtooth', 0.05, 0.1); break;
+        case 'ambush': this.tone(190, 0.12, 'sawtooth', 0.05); this.tone(285, 0.14, 'square', 0.045, 0.08); break;
+        case 'banish': this.tone(440, 0.07, 'square', 0.035); this.tone(880, 0.16, 'triangle', 0.04, 0.06); break;
+        case 'decoy': this.tone(300, 0.08, 'square', 0.04); this.tone(240, 0.08, 'square', 0.04, 0.07); this.tone(180, 0.16, 'sawtooth', 0.05, 0.14); break;
+        case 'hurt': this.tone(160, 0.12, 'sawtooth', 0.06); this.tone(95, 0.22, 'square', 0.05, 0.06); break;
+        case 'shield': this.tone(600, 0.07, 'triangle', 0.045); this.tone(900, 0.12, 'sine', 0.04, 0.04); break;
+        case 'explosion': this.tone(110, 0.25, 'sawtooth', 0.07); this.tone(65, 0.35, 'square', 0.06, 0.04); break;
+        case 'event': this.tone(330, 0.12, 'triangle', 0.04); this.tone(495, 0.14, 'triangle', 0.04, 0.09); this.tone(660, 0.22, 'sine', 0.045, 0.18); break;
+        case 'shop': this.tone(587, 0.07, 'triangle', 0.04); this.tone(880, 0.14, 'triangle', 0.045, 0.06); break;
+        case 'win': [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.05, i * 0.09)); break;
+      }
+    },
+    tickBGM(dt, intensity = 0) {
+      if (!this.musicEnabled || !this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+      const stepDur = Math.max(0.11, 0.23 - intensity * 0.025);
+      this.bgmAcc += dt;
+      if (this.bgmAcc < stepDur) return;
+      this.bgmAcc = 0;
+      const bass = [110, 110, 130.8, 146.8, 110, 110, 164.8, 146.8];
+      const arp = [220, 261.6, 329.6, 392, 440, 392, 329.6, 261.6];
+      const n = bass[this.bgmStep % bass.length];
+      this.tone(n, 0.09, 'triangle', 0.015);
+      if (intensity >= 1 || this.bgmStep % 2 === 0) {
+        const a = arp[(this.bgmStep + (intensity >= 2 ? 2 : 0)) % arp.length];
+        this.tone(a, 0.07, 'square', 0.009, 0.01);
+      }
+      if (intensity >= 2 && this.bgmStep % 2 === 1) {
+        this.tone(60, 0.04, 'sawtooth', 0.014);
+      }
+      this.bgmStep++;
+    }
+  };
+
+  // --- 2. 24×24 PIXEL-ART SPRITE GENERATOR ---
+  const Sprites = { heroes: {}, enemies: {}, objects: {}, tiles: {} };
+
+  function makeCanvas(w = TILE_SIZE, h = TILE_SIZE) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    return c;
+  }
+  function px(g, x, y, w, h, col) {
+    g.fillStyle = col;
+    g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+  function flipCanvas(src) {
+    const c = makeCanvas(src.width, src.height);
+    const g = c.getContext('2d');
+    g.translate(src.width, 0);
+    g.scale(-1, 1);
+    g.drawImage(src, 0, 0);
+    return c;
+  }
+
+  function initSprites() {
+    // 4-frame hero walk cycle builder
+    const walk = [
+      { bob: 0, lf: 0, rf: 0 },
+      { bob: -1, lf: -1, rf: 1 },
+      { bob: 0, lf: 0, rf: 0 },
+      { bob: -1, lf: 1, rf: -1 }
+    ];
+
+    // Wizard (Astral hat, indigo robe, white beard, glowing staff)
+    const wizR = walk.map((w, f) => {
+      const c = makeCanvas(), g = c.getContext('2d'), y = w.bob;
+      // Boots
+      px(g, 8 + w.lf, 20, 3, 3, '#451a03');
+      px(g, 13 + w.rf, 20, 3, 3, '#78350f');
+      // Robe + gold hem
+      px(g, 6, 12 + y, 12, 9, '#1e1b4b');
+      px(g, 7, 13 + y, 10, 7, '#4338ca');
+      px(g, 11, 13 + y, 2, 7, '#f59e0b');
+      px(g, 7, 19 + y, 10, 1, '#fde047');
+      // Face & beard
+      px(g, 8, 8 + y, 8, 5, '#fed7aa');
+      px(g, 10, 10 + y, 1, 1, '#0f172a');
+      px(g, 14, 10 + y, 1, 1, '#0f172a');
+      px(g, 9, 12 + y, 6, 3, '#f1f5f9');
+      // Pointed hat
+      px(g, 5, 7 + y, 14, 2, '#312e81');
+      px(g, 7, 4 + y, 10, 3, '#4f46e5');
+      px(g, 7, 6 + y, 10, 1, '#f59e0b');
+      px(g, 9, 2 + y, 6, 2, '#6366f1');
+      px(g, 6, 2 + y, 3, 2, '#4338ca');
+      // Arcane staff & glowing orb
+      px(g, 18, 6 + y, 2, 16, '#78350f');
+      px(g, 17, 3 + y, 4, 4, f % 2 ? '#67e8f9' : '#38bdf8');
+      px(g, 18, 4 + y, 2, 2, '#ffffff');
+      return c;
+    });
+    Sprites.heroes.wizard = { right: wizR, left: wizR.map(flipCanvas) };
+
+    // Knight (Steel greathelm, crimson plume, broadsword & shield)
+    const kntR = walk.map((w) => {
+      const c = makeCanvas(), g = c.getContext('2d'), y = w.bob;
+      // Greaves
+      px(g, 8 + w.lf, 19, 3, 4, '#475569');
+      px(g, 13 + w.rf, 19, 3, 4, '#64748b');
+      // Cape
+      px(g, 5, 11 + y, 3, 9, '#b91c1c');
+      // Steel chestplate + tabard
+      px(g, 7, 11 + y, 10, 9, '#64748b');
+      px(g, 8, 12 + y, 8, 7, '#cbd5e1');
+      px(g, 10, 14 + y, 4, 5, '#dc2626');
+      px(g, 11, 15 + y, 2, 3, '#facc15');
+      // Greathelm & visor
+      px(g, 7, 4 + y, 10, 8, '#94a3b8');
+      px(g, 8, 5 + y, 8, 6, '#e2e8f0');
+      px(g, 9, 8 + y, 7, 1, '#0f172a');
+      px(g, 12, 8 + y, 1, 3, '#0f172a');
+      // Crimson plume
+      px(g, 6, 2 + y, 6, 2, '#ef4444');
+      px(g, 10, 2 + y, 3, 3, '#f59e0b');
+      // Sword
+      px(g, 19, 3 + y, 2, 11, '#e2e8f0');
+      px(g, 17, 13 + y, 6, 2, '#f59e0b');
+      px(g, 19, 15 + y, 2, 3, '#78350f');
+      // Shield
+      px(g, 3, 13 + y, 5, 7, '#1e3a8a');
+      px(g, 4, 14 + y, 3, 5, '#fbbf24');
+      return c;
+    });
+    Sprites.heroes.knight = { right: kntR, left: kntR.map(flipCanvas) };
+
+    // Ranger (Forest hood, scarf, quiver, recurve bow)
+    const rngR = walk.map((w) => {
+      const c = makeCanvas(), g = c.getContext('2d'), y = w.bob;
+      // Quiver
+      px(g, 5, 7 + y, 3, 7, '#78350f');
+      px(g, 5, 5 + y, 2, 2, '#ef4444');
+      // Boots
+      px(g, 8 + w.lf, 19, 3, 4, '#5c341a');
+      px(g, 13 + w.rf, 19, 3, 4, '#451a03');
+      // Tunic
+      px(g, 7, 11 + y, 10, 9, '#065f46');
+      px(g, 8, 12 + y, 8, 7, '#10b981');
+      px(g, 7, 16 + y, 10, 2, '#451a03');
+      px(g, 11, 16 + y, 2, 2, '#facc15');
+      // Face & hood
+      px(g, 8, 5 + y, 9, 7, '#064e3b');
+      px(g, 9, 8 + y, 7, 4, '#fcd5b5');
+      px(g, 11, 9 + y, 1, 1, '#0f172a');
+      px(g, 14, 9 + y, 1, 1, '#0f172a');
+      px(g, 4, 11 + y, 4, 2, '#34d399');
+      // Recurve bow & arrow
+      px(g, 18, 6 + y, 2, 12, '#92400e');
+      px(g, 17, 7 + y, 1, 10, '#e2e8f0');
+      px(g, 15, 11 + y, 7, 1, '#e2e8f0');
+      px(g, 21, 10 + y, 2, 3, '#cbd5e1');
+      return c;
+    });
+    Sprites.heroes.ranger = { right: rngR, left: rngR.map(flipCanvas) };
+
+    // Enemies: Patrolling Pixel Slime & Chasing Shadow Wraith
+    Sprites.enemies.patroller = [0, 1].map(f => {
+      const c = makeCanvas(), g = c.getContext('2d'), sq = f ? 1 : 0;
+      px(g, 4 - sq, 10 + sq, 16 + sq * 2, 11 - sq, '#052e16');
+      px(g, 5 - sq, 11 + sq, 14 + sq * 2, 9 - sq, '#16a34a');
+      px(g, 6, 10 + sq, 12, 8 - sq, '#22c55e');
+      px(g, 7, 11 + sq, 4, 2, '#bbf7d0');
+      px(g, 8, 14 + sq, 2, 2, '#052e16');
+      px(g, 14, 14 + sq, 2, 2, '#052e16');
+      px(g, 8, 14 + sq, 1, 1, '#fde047');
+      px(g, 14, 14 + sq, 1, 1, '#fde047');
+      return c;
+    });
+
+    Sprites.enemies.chaser = [0, 1].map(f => {
+      const c = makeCanvas(), g = c.getContext('2d'), y = f ? 1 : 0;
+      px(g, 6, 4 + y, 12, 14, '#2e1065');
+      px(g, 7, 5 + y, 10, 12, '#5b21b6');
+      px(g, 6, 18 + y, 3, 3 + f, '#4c1d95');
+      px(g, 11, 18 + y, 3, 4 - f, '#2e1065');
+      px(g, 15, 18 + y, 3, 3 + f, '#581c87');
+      px(g, 8, 7 + y, 8, 5, '#020617');
+      px(g, 9, 9 + y, 2, 2, '#ef4444');
+      px(g, 13, 9 + y, 2, 2, '#ef4444');
+      px(g, 3, 11 - y, 3, 2, '#a855f7');
+      px(g, 18, 11 + y, 3, 2, '#a855f7');
+      return c;
+    });
+
+    // Exit Portal
+    Sprites.objects.exit = [0, 1].map(f => {
+      const c = makeCanvas(), g = c.getContext('2d');
+      px(g, 2, 2, 20, 20, '#312e81');
+      px(g, 4, 4, 16, 16, f ? '#6366f1' : '#4f46e5');
+      px(g, 7, 7, 10, 10, f ? '#a5b4fc' : '#818cf8');
+      px(g, 10, 10, 4, 4, '#ffffff');
+      return c;
+    });
+
+    // Word Gate
+    const gate = makeCanvas(), gg = gate.getContext('2d');
+    px(gg, 1, 1, 22, 22, '#334155');
+    px(gg, 3, 3, 18, 18, '#78350f');
+    px(gg, 11, 3, 2, 18, '#451a03');
+    px(gg, 3, 7, 18, 2, '#475569');
+    px(gg, 3, 15, 18, 2, '#475569');
+    px(gg, 9, 9, 6, 6, '#f59e0b');
+    px(gg, 11, 11, 2, 3, '#0f172a');
+    Sprites.objects.gate = gate;
+
+    // Bonus Chest & Mimic Decoy (frame 1 blinks a sneaky eye!)
+    const mkChest = (mimicFrame) => {
+      const c = makeCanvas(), g = c.getContext('2d');
+      px(g, 3, 7, 18, 13, '#451a03');
+      px(g, 4, 8, 16, 5, '#b45309');
+      px(g, 4, 13, 16, 6, '#78350f');
+      px(g, 6, 8, 2, 11, '#f59e0b');
+      px(g, 16, 8, 2, 11, '#f59e0b');
+      px(g, 10, 11, 4, 4, '#fde047');
+      if (mimicFrame) {
+        px(g, 4, 12, 16, 2, '#020617');
+        px(g, 6, 12, 2, 1, '#ffffff');
+        px(g, 15, 12, 2, 1, '#ffffff');
+        px(g, 8, 12, 2, 2, '#ef4444');
+      }
+      return c;
+    };
+    Sprites.objects.chest = mkChest(false);
+    Sprites.objects.decoy = [mkChest(false), mkChest(true)];
+
+    // Braziers (Unlit & Lit)
+    const mkBrazier = (lit, f) => {
+      const c = makeCanvas(), g = c.getContext('2d');
+      px(g, 7, 16, 10, 5, '#1e293b');
+      px(g, 5, 11, 14, 6, '#475569');
+      px(g, 6, 10, 12, 2, '#94a3b8');
+      if (lit) {
+        px(g, 7, 5 + f, 10, 6, '#ea580c');
+        px(g, 9, 4, 6, 6, '#facc15');
+        px(g, 11, 3 + f, 2, 4, '#fef9c3');
+      }
+      return c;
+    };
+    Sprites.objects.brazierUnlit = mkBrazier(false, 0);
+    Sprites.objects.brazierLit = [mkBrazier(true, 0), mkBrazier(true, 1)];
+
+    // Wall Torch
+    Sprites.objects.torch = [0, 1].map(f => {
+      const c = makeCanvas(), g = c.getContext('2d');
+      px(g, 10, 10, 4, 10, '#78350f');
+      px(g, 9, 9, 6, 2, '#475569');
+      px(g, 9, 5 + f, 6, 5, '#ea580c');
+      px(g, 10, 4, 4, 4, '#facc15');
+      px(g, 11, 3 + f, 2, 2, '#fef9c3');
+      return c;
+    });
+
+    // Boulder
+    const bld = makeCanvas(), bg = bld.getContext('2d');
+    px(bg, 4, 6, 16, 14, '#0f172a');
+    px(bg, 5, 5, 14, 14, '#475569');
+    px(bg, 6, 6, 11, 10, '#64748b');
+    px(bg, 7, 6, 6, 4, '#94a3b8');
+    px(bg, 14, 8, 3, 2, '#22c55e');
+    Sprites.objects.boulder = bld;
+
+    // Pressure Plate
+    const plt = makeCanvas(), pg = plt.getContext('2d');
+    px(pg, 3, 3, 18, 18, '#0f172a');
+    px(pg, 5, 5, 14, 14, '#334155');
+    px(pg, 8, 8, 8, 8, '#14b8a6');
+    px(pg, 10, 10, 4, 4, '#5eead4');
+    Sprites.objects.plate = plt;
+
+    // Wooden Crate
+    const crt = makeCanvas(), crg = crt.getContext('2d');
+    px(crg, 2, 2, 20, 20, '#451a03');
+    px(crg, 4, 4, 16, 16, '#92400e');
+    px(crg, 4, 9, 16, 1, '#451a03');
+    px(crg, 4, 15, 16, 1, '#451a03');
+    px(crg, 4, 4, 16, 2, '#d97706');
+    px(crg, 4, 18, 16, 2, '#b45309');
+    Sprites.objects.crate = crt;
+
+    // Gold Coin
+    Sprites.objects.coin = [0, 1].map(f => {
+      const c = makeCanvas(), g = c.getContext('2d');
+      const w = f ? 8 : 12;
+      px(g, 12 - w / 2, 6, w, 12, '#92400e');
+      px(g, 13 - w / 2, 7, w - 2, 10, '#facc15');
+      px(g, 11, 8, 2, 8, '#fef9c3');
+      return c;
+    });
+
+    // Lost Sprite
+    Sprites.objects.sprite = [0, 1].map(f => {
+      const c = makeCanvas(), g = c.getContext('2d'), y = 7 + f;
+      px(g, 4, y + 1, 5, 3, '#bae6fd');
+      px(g, 15, y + 1, 5, 3, '#bae6fd');
+      px(g, 8, y, 8, 8, '#0284c7');
+      px(g, 9, y + 1, 6, 6, '#38bdf8');
+      px(g, 10, y + 3, 1, 2, '#0f172a');
+      px(g, 13, y + 3, 1, 2, '#0f172a');
+      return c;
+    });
+
+    // Spike Traps
+    const mkSpike = (on) => {
+      const c = makeCanvas(), g = c.getContext('2d');
+      px(g, 2, 2, 20, 20, '#1e293b');
+      for (let r = 0; r < 2; r++) for (let col = 0; col < 2; col++) {
+        const sx = 5 + col * 9, sy = 5 + r * 9;
+        px(g, sx, sy, 5, 5, '#020617');
+        if (on) {
+          px(g, sx + 1, sy - 2, 3, 6, '#e2e8f0');
+          px(g, sx + 2, sy - 3, 1, 2, '#f43f5e');
+        }
+      }
+      return c;
+    };
+    Sprites.objects.spikeOn = mkSpike(true);
+    Sprites.objects.spikeOff = mkSpike(false);
+
+    // Heart Potion
+    const pot = makeCanvas(), ptg = pot.getContext('2d');
+    px(ptg, 9, 4, 6, 3, '#92400e');
+    px(ptg, 8, 7, 8, 3, '#cbd5e1');
+    px(ptg, 6, 10, 12, 10, '#e11d48');
+    px(ptg, 7, 11, 10, 8, '#fb7185');
+    px(ptg, 8, 12, 2, 4, '#ffffff');
+    Sprites.objects.potion = pot;
+
+    // Dynamic Sprites: Cracked Wall, Phase Gate, Crystal, Merchant, Golden Wisp, Speed Rune
+    const cw = makeCanvas(), cwg = cw.getContext('2d');
+    px(cwg, 0, 0, 24, 14, '#475569');
+    px(cwg, 0, 0, 24, 2, '#64748b');
+    px(cwg, 0, 14, 24, 10, '#334155');
+    px(cwg, 0, 14, 24, 1, '#0f172a');
+    px(cwg, 7, 3, 2, 6, '#f97316');
+    px(cwg, 9, 8, 3, 2, '#facc15');
+    px(cwg, 11, 10, 2, 8, '#f97316');
+    px(cwg, 13, 15, 4, 2, '#fb923c');
+    px(cwg, 4, 17, 5, 2, '#0f172a');
+    Sprites.objects.crackedWall = cw;
+
+    Sprites.objects.phaseClosed = [0, 1].map(f => {
+      const c = makeCanvas(), g = c.getContext('2d');
+      px(g, 1, 2, 4, 20, '#312e81');
+      px(g, 19, 2, 4, 20, '#312e81');
+      px(g, 5, 4, 14, 16, f ? '#6366f1' : '#4f46e5');
+      px(g, 5, 8 + f * 3, 14, 2, '#c7d2fe');
+      px(g, 5, 14 - f * 2, 14, 2, '#38bdf8');
+      return c;
+    });
+    const po = makeCanvas(), pog = po.getContext('2d');
+    px(pog, 1, 2, 4, 20, '#312e81');
+    px(pog, 19, 2, 4, 20, '#312e81');
+    px(pog, 2, 4, 2, 16, '#818cf8');
+    px(pog, 20, 4, 2, 16, '#818cf8');
+    Sprites.objects.phaseOpen = po;
+
+    Sprites.objects.crystal = [0, 1].map(f => {
+      const c = makeCanvas(), g = c.getContext('2d');
+      px(g, 8, 4, 8, 16, '#0f172a');
+      px(g, 9, 5, 6, 14, f ? '#fb7185' : '#e11d48');
+      px(g, 10, 6, 3, 10, f ? '#fef08a' : '#fda4af');
+      px(g, 6, 13, 4, 6, '#be123c');
+      px(g, 14, 12, 4, 7, '#be123c');
+      return c;
+    });
+
+    const merch = makeCanvas(), mg = merch.getContext('2d');
+    px(mg, 6, 4, 12, 6, '#7c2d12');
+    px(mg, 7, 3, 10, 2, '#d97706');
+    px(mg, 8, 9, 8, 5, '#fde68a');
+    px(mg, 9, 10, 2, 2, '#0f172a');
+    px(mg, 13, 10, 2, 2, '#0f172a');
+    px(mg, 5, 14, 14, 8, '#92400e');
+    px(mg, 8, 14, 8, 8, '#b45309');
+    px(mg, 17, 12, 4, 5, '#facc15');
+    px(mg, 18, 13, 2, 3, '#fef9c3');
+    Sprites.objects.merchant = merch;
+
+    Sprites.objects.wisp = [0, 1].map(f => {
+      const c = makeCanvas(), g = c.getContext('2d');
+      const y = 6 + f * 2;
+      px(g, 7, y, 10, 10, '#f59e0b');
+      px(g, 8, y + 1, 8, 8, '#fde047');
+      px(g, 10, y + 3, 4, 4, '#ffffff');
+      return c;
+    });
+
+    const sr = makeCanvas(), srg = sr.getContext('2d');
+    px(srg, 4, 4, 16, 16, '#083344');
+    px(srg, 6, 10, 12, 4, '#22d3ee');
+    px(srg, 12, 6, 4, 12, '#67e8f9');
+    Sprites.objects.speedRune = sr;
+
+    // 24×24 Biome Floors & 2.5D Wall Blocks
+    Object.entries(BIOMES).forEach(([id, b]) => {
+      // Floor A & B
+      const floor = [0, 1].map(v => {
+        const c = makeCanvas(), g = c.getContext('2d');
+        px(g, 0, 0, 24, 24, v ? b.floorB : b.floorA);
+        px(g, 0, 0, 24, 1, b.floorGroove);
+        px(g, 0, 12, 24, 1, b.floorGroove);
+        px(g, v ? 10 : 14, 0, 1, 12, b.floorGroove);
+        px(g, v ? 18 : 6, 12, 1, 12, b.floorGroove);
+        px(g, 4, 4, 2, 1, b.floorSpeck);
+        px(g, 17, 16, 2, 1, b.floorSpeck);
+        return c;
+      });
+      // Wall Top & South-facing 2.5D front
+      const wallTop = makeCanvas(), wtg = wallTop.getContext('2d');
+      px(wtg, 0, 0, 24, 24, b.wallTop);
+      px(wtg, 1, 1, 22, 2, b.wallTopHi);
+      px(wtg, 0, 12, 24, 1, b.wallMortar);
+      px(wtg, 11, 0, 1, 12, b.wallMortar);
+      if (id === 'emerald') { px(wtg, 3, 4, 5, 3, '#16a34a'); }
+      if (id === 'astral') { px(wtg, 10, 10, 4, 4, '#38bdf8'); }
+
+      const wallFront = makeCanvas(), wfg = wallFront.getContext('2d');
+      px(wfg, 0, 0, 24, 8, b.wallTop);
+      px(wfg, 0, 0, 24, 2, b.wallTopHi);
+      px(wfg, 0, 8, 24, 16, b.wallFront);
+      if (id === 'library') {
+        const cols = ['#b91c1c', '#1d4ed8', '#047857', '#d97706', '#7c3aed'];
+        [9, 16].forEach(sy => {
+          px(wfg, 0, sy + 6, 24, 1, '#5c2d12');
+          for (let bx = 2; bx < 22; bx += 4) {
+            px(wfg, bx, sy + 1, 3, 5, cols[(bx + sy) % cols.length]);
+            px(wfg, bx, sy + 2, 3, 1, '#fef08a');
+          }
+        });
+      } else {
+        for (let r = 0; r < 2; r++) {
+          const ry = 9 + r * 7, off = r * 6;
+          for (let bx = -6; bx < 24; bx += 12) {
+            px(wfg, bx + off, ry, 11, 6, b.wallBrick);
+            px(wfg, bx + off, ry + 6, 11, 1, b.wallMortar);
+          }
+        }
+        if (id === 'emerald') { px(wfg, 5, 8, 2, 9, '#16a34a'); px(wfg, 17, 8, 2, 6, '#22c55e'); }
+        if (id === 'volcanic') { px(wfg, 10, 10, 2, 8, '#f97316'); px(wfg, 12, 16, 4, 2, '#fde047'); }
+        if (id === 'astral') { px(wfg, 9, 11, 6, 9, '#0f172a'); px(wfg, 11, 13, 2, 5, '#38bdf8'); }
+      }
+      Sprites.tiles[id] = { floor, wallTop, wallFront };
+    });
+  }
+
+  // --- 3. VOCABULARY STORE & SMART DISTRACTORS ---
+  const DEFAULT_DECKS = [
+    {
+      id: 'sat',
+      name: 'Academic / SAT Essentials',
+      words: [
+        { term: 'ephemeral', def: 'Lasting for a very short time', hint: 'Cherry blossoms are ephemeral.', mastered: false },
+        { term: 'ubiquitous', def: 'Present, appearing, or found everywhere', hint: 'Smartphones have become ubiquitous.', mastered: false },
+        { term: 'candor', def: 'The quality of being open and honest', hint: 'I appreciate your candor.', mastered: false },
+        { term: 'pragmatic', def: 'Dealing with things sensibly and realistically', hint: 'A pragmatic solution to the budget.', mastered: false },
+        { term: 'lucid', def: 'Expressed clearly; easy to understand', hint: 'Her explanation was remarkably lucid.', mastered: false },
+        { term: 'alleviate', def: 'Make suffering or a problem less severe', hint: 'Rest can alleviate muscle fatigue.', mastered: false },
+        { term: 'mitigate', def: 'Make less severe, serious, or painful', hint: 'Planting trees helps mitigate erosion.', mastered: false },
+        { term: 'eloquent', def: 'Fluent or persuasive in speaking or writing', hint: 'An eloquent keynote speech.', mastered: false },
+        { term: 'resilient', def: 'Able to recover quickly from difficulties', hint: 'Children are often very resilient.', mastered: false },
+        { term: 'ambiguous', def: 'Open to more than one interpretation', hint: 'The contract wording felt ambiguous.', mastered: false },
+        { term: 'benevolent', def: 'Well meaning and kindly', hint: 'A benevolent mentor guided the team.', mastered: false },
+        { term: 'diligent', def: 'Showing care and effort in one’s work', hint: 'Diligent study pays off on exams.', mastered: false }
+      ]
+    },
+    {
+      id: 'verbs',
+      name: 'Everyday Vivid Verbs',
+      words: [
+        { term: 'bolster', def: 'Support, strengthen, or prop up', hint: 'Extra proof helped bolster his claim.', mastered: false },
+        { term: 'galvanize', def: 'Shock or excite someone into taking action', hint: 'The crisis helped galvanize volunteers.', mastered: false },
+        { term: 'meander', def: 'Follow a winding course without haste', hint: 'We watched the river meander south.', mastered: false },
+        { term: 'scrutinize', def: 'Examine or inspect closely and thoroughly', hint: 'Detectives scrutinize every clue.', mastered: false },
+        { term: 'kindle', def: 'Light a fire or arouse an emotion', hint: 'The book helped kindle curiosity.', mastered: false },
+        { term: 'traverse', def: 'Travel across or through an area', hint: 'Explorers traverse the icy pass.', mastered: false },
+        { term: 'rejuvenate', def: 'Give new energy or vigor to', hint: 'A walk in the woods can rejuvenate you.', mastered: false },
+        { term: 'curtail', def: 'Reduce in extent or quantity; impose a restriction', hint: 'Rain forced them to curtail the picnic.', mastered: false }
+      ]
+    },
+    {
+      id: 'science',
+      name: 'Science & Tech Terms',
+      words: [
+        { term: 'catalyst', def: 'Substance that speeds up a chemical reaction', hint: 'Enzymes act as biological catalysts.', mastered: false },
+        { term: 'entropy', def: 'Measure of disorder or randomness in a system', hint: 'Entropy tends to increase over time.', mastered: false },
+        { term: 'algorithm', def: 'Step-by-step procedure for solving a problem', hint: 'The sorting algorithm ran in milliseconds.', mastered: false },
+        { term: 'equilibrium', def: 'State where opposing forces are balanced', hint: 'Thermal equilibrium stopped heat flow.', mastered: false },
+        { term: 'synthesis', def: 'Combining parts to form a coherent whole', hint: 'Photosynthesis converts light into energy.', mastered: false },
+        { term: 'anomaly', def: 'Something that deviates from what is expected', hint: 'The sensor flagged an odd anomaly.', mastered: false },
+        { term: 'latency', def: 'Delay before data transfer begins', hint: 'Low latency improves online gaming.', mastered: false },
+        { term: 'inertia', def: 'Tendency to resist a change in motion', hint: 'Heavy boulders have high inertia.', mastered: false }
+      ]
+    },
+    {
+      id: 'literary',
+      name: 'Literary & Rhetoric',
+      words: [
+        { term: 'hyperbole', def: 'Exaggerated statement not meant literally', hint: '"I walked a million miles" is hyperbole.', mastered: false },
+        { term: 'allegory', def: 'Story revealing a hidden moral or meaning', hint: 'The fable serves as a political allegory.', mastered: false },
+        { term: 'paradox', def: 'Seemingly absurd statement that may be true', hint: '"Less is more" is a famous paradox.', mastered: false },
+        { term: 'juxtapose', def: 'Place close together for contrasting effect', hint: 'The artist juxtaposed light and shadow.', mastered: false },
+        { term: 'catharsis', def: 'Release of strong or repressed emotions', hint: 'The finale brought a sense of catharsis.', mastered: false },
+        { term: 'motif', def: 'Recurring image, theme, or idea in a work', hint: 'Water is a central motif in the novel.', mastered: false }
+      ]
+    }
+  ];
+
+  const VocabStore = {
+    key: 'leximaze_decks_v2',
+    decks: [],
+    activeDeckId: 'sat',
+    load() {
+      try {
+        const raw = localStorage.getItem(this.key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.decks) && parsed.decks.length) {
+            this.decks = parsed.decks;
+            this.activeDeckId = parsed.activeDeckId || this.decks[0].id;
+            return;
+          }
+        }
+      } catch (e) { /* Ignore storage issues */ }
+      this.decks = JSON.parse(JSON.stringify(DEFAULT_DECKS));
+      this.activeDeckId = this.decks[0].id;
+    },
+    save() {
+      try {
+        localStorage.setItem(this.key, JSON.stringify({ decks: this.decks, activeDeckId: this.activeDeckId }));
+      } catch (e) { /* Ignore */ }
+    },
+    getActiveDeck() {
+      return this.decks.find(d => d.id === this.activeDeckId) || this.decks[0];
+    },
+    getPool() {
+      const deck = this.getActiveDeck();
+      return deck && deck.words.length ? deck.words : DEFAULT_DECKS[0].words;
+    },
+    pickWord() {
+      if (State.reviewQueue.length > 0 && Math.random() < 0.45) {
+        return State.reviewQueue.shift();
+      }
+      const pool = this.getPool();
+      const unmastered = pool.filter(w => !w.mastered);
+      const src = unmastered.length ? unmastered : pool;
+      return src[Math.floor(Math.random() * src.length)];
+    },
+    getSmartDistractors(target, count = 3) {
+      const all = [...this.getPool()];
+      // Supplement with built-in words if custom deck is tiny
+      if (all.length < count + 2) {
+        DEFAULT_DECKS.forEach(d => d.words.forEach(w => all.push(w)));
+      }
+      const candidates = all.filter(w => w.term.toLowerCase() !== target.term.toLowerCase() && w.def.toLowerCase() !== target.def.toLowerCase());
+      const unique = [];
+      const seen = new Set();
+      for (const c of candidates) {
+        const k = c.def.toLowerCase();
+        if (!seen.has(k)) { seen.add(k); unique.push(c); }
+      }
+      // Score distractors by similar starting letter & definition length
+      unique.sort((a, b) => {
+        const sa = (a.term[0] === target.term[0] ? 3 : 0) - Math.abs(a.def.length - target.def.length) * 0.08 + Math.random() * 2;
+        const sb = (b.term[0] === target.term[0] ? 3 : 0) - Math.abs(b.def.length - target.def.length) * 0.08 + Math.random() * 2;
+        return sb - sa;
+      });
+      return unique.slice(0, count);
+    }
+  };
+
+  function parseImportedWords(text) {
+    const trimmed = (text || '').trim();
+    if (!trimmed) return [];
+    // Try JSON first
+    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+      try {
+        const data = JSON.parse(trimmed);
+        const arr = Array.isArray(data) ? data : (data.words || []);
+        return arr.map(item => ({
+          term: String(item.term || item.word || '').trim(),
+          def: String(item.def || item.definition || item.meaning || '').trim(),
+          hint: String(item.hint || item.example || '').trim(),
+          mastered: !!item.mastered
+        })).filter(w => w.term && w.def);
+      } catch (e) { /* Fall back to line parser */ }
+    }
+    const words = [];
+    const lines = trimmed.split(/\r?\n/);
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) continue;
+      let parts = null;
+      if (line.includes('\t')) parts = line.split('\t');
+      else if (line.includes(' - ')) parts = line.split(' - ');
+      else if (line.includes('=')) {
+        const idx = line.indexOf('=');
+        parts = [line.slice(0, idx), line.slice(idx + 1)];
+      } else if (line.includes(':')) {
+        const idx = line.indexOf(':');
+        parts = [line.slice(0, idx), line.slice(idx + 1)];
+      } else if (line.includes(';')) parts = line.split(';');
+      else if (line.includes(',')) {
+        // Basic CSV split respecting simple quotes
+        const m = line.match(/^"(.*?)"\s*,\s*"?(.*?)"?$/);
+        if (m) parts = [m[1], m[2]];
+        else {
+          const idx = line.indexOf(',');
+          parts = [line.slice(0, idx), line.slice(idx + 1)];
+        }
+      }
+      if (parts && parts.length >= 2) {
+        const term = parts[0].replace(/^["']|["']$/g, '').trim();
+        const def = parts[1].replace(/^["']|["']$/g, '').trim();
+        const hint = parts[2] ? parts[2].replace(/^["']|["']$/g, '').trim() : '';
+        if (term && def && term.toLowerCase() !== 'term' && term.toLowerCase() !== 'word') {
+          words.push({ term, def, hint, mastered: false });
+        }
+      }
+    }
+    return words;
+  }
+
+  function importLingoSparkList() {
+    let raw = '';
+    try { raw = sessionStorage.getItem('ls_shared_glossary') || ''; } catch (e) { /* ignore */ }
+    const words = parseImportedWords(raw);
+    if (words.length < 2) return;
+    const id = 'lingospark';
+    const existing = VocabStore.decks.find((deck) => deck.id === id);
+    if (existing) existing.words = words;
+    else VocabStore.decks.unshift({ id, name: 'LingoSpark list', words });
+    VocabStore.activeDeckId = id;
+    VocabStore.save();
+  }
+
+  // --- 4. SEEDED PRNG & PROCEDURAL DUNGEON GENERATORS ---
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function makeEmptyGrid(cols, rows, fill = T.WALL) {
+    return Array.from({ length: rows }, () => Array(cols).fill(fill));
+  }
+
+  function carvePath(grid, x0, y0, x1, y1, tile = T.FLOOR) {
+    let x = x0, y = y0;
+    while (x !== x1) {
+      grid[y][x] = tile;
+      x += x < x1 ? 1 : -1;
+    }
+    while (y !== y1) {
+      grid[y][x] = tile;
+      y += y < y1 ? 1 : -1;
+    }
+    grid[y1][x1] = tile;
+  }
+
+  const Generators = {
+    labyrinth(cols, rows, seed = Date.now(), opts = {}) {
+      const rand = mulberry32(seed);
+      const grid = makeEmptyGrid(cols, rows, T.WALL);
+      const stack = [[1, 1]];
+      grid[1][1] = T.FLOOR;
+      const dirs = [[0, -2], [2, 0], [0, 2], [-2, 0]];
+      while (stack.length) {
+        const [cx, cy] = stack[stack.length - 1];
+        const choices = dirs.map(([dx, dy]) => [cx + dx, cy + dy, dx / 2, dy / 2])
+          .filter(([nx, ny]) => nx > 0 && nx < cols - 1 && ny > 0 && ny < rows - 1 && grid[ny][nx] === T.WALL);
+        if (!choices.length) { stack.pop(); continue; }
+        const [nx, ny, mx, my] = choices[Math.floor(rand() * choices.length)];
+        grid[cy + my][cx + mx] = T.FLOOR;
+        grid[ny][nx] = T.FLOOR;
+        stack.push([nx, ny]);
+      }
+      // Open loops and small chambers for dynamic sandbox movement & chasing!
+      const rooms = Math.max(3, Math.floor((cols * rows) / 140));
+      for (let i = 0; i < rooms; i++) {
+        const rw = 3 + Math.floor(rand() * 2), rh = 3 + Math.floor(rand() * 2);
+        const rx = 2 + Math.floor(rand() * Math.max(1, cols - rw - 4));
+        const ry = 2 + Math.floor(rand() * Math.max(1, rows - rh - 4));
+        for (let y = ry; y < ry + rh; y++) for (let x = rx; x < rx + rw; x++) grid[y][x] = T.FLOOR;
+      }
+      for (let y = 2; y < rows - 2; y++) {
+        for (let x = 2; x < cols - 2; x++) {
+          if (grid[y][x] === T.WALL && rand() < 0.14) {
+            const horiz = grid[y][x - 1] === T.FLOOR && grid[y][x + 1] === T.FLOOR;
+            const vert = grid[y - 1][x] === T.FLOOR && grid[y + 1][x] === T.FLOOR;
+            if (horiz || vert) grid[y][x] = T.FLOOR;
+          }
+        }
+      }
+      if (!opts.skipPopulate) populateWorld(grid, cols, rows, rand, opts);
+      return grid;
+    },
+    rooms(cols, rows, seed = Date.now(), opts = {}) {
+      const rand = mulberry32(seed);
+      const grid = makeEmptyGrid(cols, rows, T.WALL);
+      const centers = [];
+      const targetRooms = Math.max(6, Math.floor((cols * rows) / 90));
+      for (let i = 0; i < targetRooms * 3 && centers.length < targetRooms; i++) {
+        const rw = 4 + Math.floor(rand() * 4), rh = 3 + Math.floor(rand() * 4);
+        const rx = 1 + Math.floor(rand() * Math.max(1, cols - rw - 2));
+        const ry = 1 + Math.floor(rand() * Math.max(1, rows - rh - 2));
+        for (let y = ry; y < ry + rh; y++) for (let x = rx; x < rx + rw; x++) grid[y][x] = T.FLOOR;
+        const cx = rx + Math.floor(rw / 2), cy = ry + Math.floor(rh / 2);
+        if (centers.length) {
+          const prev = centers[centers.length - 1];
+          carvePath(grid, prev[0], prev[1], cx, cy, T.FLOOR);
+        }
+        centers.push([cx, cy]);
+      }
+      if (!opts.skipPopulate) populateWorld(grid, cols, rows, rand, opts);
+      return grid;
+    },
+    cavern(cols, rows, seed = Date.now(), opts = {}) {
+      const rand = mulberry32(seed);
+      let grid = makeEmptyGrid(cols, rows, T.WALL);
+      for (let y = 1; y < rows - 1; y++) {
+        for (let x = 1; x < cols - 1; x++) {
+          grid[y][x] = rand() < 0.62 ? T.FLOOR : T.WALL;
+        }
+      }
+      for (let it = 0; it < 3; it++) {
+        const next = grid.map(r => r.slice());
+        for (let y = 1; y < rows - 1; y++) {
+          for (let x = 1; x < cols - 1; x++) {
+            let walls = 0;
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+              if (grid[y + dy][x + dx] === T.WALL) walls++;
+            }
+            next[y][x] = walls >= 5 ? T.WALL : T.FLOOR;
+          }
+        }
+        grid = next;
+      }
+      carvePath(grid, 2, 2, cols - 3, rows - 3, T.FLOOR);
+      if (!opts.skipPopulate) populateWorld(grid, cols, rows, rand, opts);
+      return grid;
+    },
+    blank(cols, rows) {
+      const grid = makeEmptyGrid(cols, rows, T.FLOOR);
+      for (let x = 0; x < cols; x++) { grid[0][x] = T.WALL; grid[rows - 1][x] = T.WALL; }
+      for (let y = 0; y < rows; y++) { grid[y][0] = T.WALL; grid[y][cols - 1] = T.WALL; }
+      grid[2][2] = T.START;
+      grid[rows - 3][cols - 3] = T.EXIT;
+      return grid;
+    }
+  };
+
+  function populateWorld(grid, cols, rows, rand, opts = {}) {
+    const startX = 1, startY = 1;
+    let exitX = cols - 2, exitY = rows - 2;
+    // Guarantee start & exit open + connected corridor backup
+    grid[startY][startX] = T.FLOOR;
+    grid[startY][startX + 1] = T.FLOOR;
+    grid[startY + 1][startX] = T.FLOOR;
+    grid[exitY][exitX] = T.FLOOR;
+    grid[exitY - 1][exitX] = T.FLOOR;
+    grid[exitY][exitX - 1] = T.FLOOR;
+
+    // BFS check connectivity between start and exit
+    const isReachable = () => {
+      const vis = new Set([`${startX},${startY}`]);
+      const q = [[startX, startY]];
+      while (q.length) {
+        const [x, y] = q.shift();
+        if (x === exitX && y === exitY) return true;
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const nx = x + dx, ny = y + dy, k = `${nx},${ny}`;
+          if (nx > 0 && ny > 0 && nx < cols - 1 && ny < rows - 1 && !vis.has(k) && grid[ny][nx] !== T.WALL) {
+            vis.add(k); q.push([nx, ny]);
+          }
+        }
+      }
+      return false;
+    };
+    if (!isReachable()) carvePath(grid, startX, startY, exitX, exitY, T.FLOOR);
+
+    grid[startY][startX] = T.START;
+    grid[exitY][exitX] = T.EXIT;
+
+    // Collect candidate floor tiles away from start & exit
+    const floors = [];
+    for (let y = 1; y < rows - 1; y++) {
+      for (let x = 1; x < cols - 1; x++) {
+        const dStart = Math.abs(x - startX) + Math.abs(y - startY);
+        const dExit = Math.abs(x - exitX) + Math.abs(y - exitY);
+        if (grid[y][x] === T.FLOOR && dStart > 2 && dExit > 1) floors.push([x, y]);
+      }
+    }
+    const shuffle = arr => {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    };
+    shuffle(floors);
+    const take = () => floors.pop();
+    const scale = Math.max(1, (cols * rows) / 360);
+
+    // Cracked breakable walls along interior single walls
+    const crackBudget = opts.cracks ?? Math.floor(5 * scale);
+    let placedCracks = 0;
+    for (let y = 2; y < rows - 2 && placedCracks < crackBudget; y++) {
+      for (let x = 2; x < cols - 2 && placedCracks < crackBudget; x++) {
+        if (grid[y][x] === T.WALL && rand() < 0.08) {
+          const h = grid[y][x - 1] === T.FLOOR && grid[y][x + 1] === T.FLOOR;
+          const v = grid[y - 1][x] === T.FLOOR && grid[y + 1][x] === T.FLOOR;
+          if (h || v) { grid[y][x] = T.CRACKED_WALL; placedCracks++; }
+        }
+      }
+    }
+
+    // Place Phase Gates in narrow corridors
+    const phaseBudget = opts.phaseGates ?? Math.floor(3 * scale);
+    let placedPhase = 0;
+    for (let i = floors.length - 1; i >= 0 && placedPhase < phaseBudget; i--) {
+      const [x, y] = floors[i];
+      const hCorridor = grid[y][x - 1] === T.FLOOR && grid[y][x + 1] === T.FLOOR && grid[y - 1][x] === T.WALL && grid[y + 1][x] === T.WALL;
+      const vCorridor = grid[y - 1][x] === T.FLOOR && grid[y + 1][x] === T.FLOOR && grid[y][x - 1] === T.WALL && grid[y][x + 1] === T.WALL;
+      if (hCorridor || vCorridor) {
+        grid[y][x] = T.PHASE_GATE;
+        floors.splice(i, 1);
+        placedPhase++;
+      }
+    }
+
+    // Place interactive entities
+    const placeN = (tile, n) => {
+      for (let i = 0; i < n; i++) {
+        const p = take();
+        if (p) grid[p[1]][p[0]] = tile;
+      }
+    };
+    placeN(T.GATE, opts.gates ?? Math.round(4 * scale));
+    placeN(T.CHEST, opts.chests ?? Math.round(3 * scale));
+    placeN(T.DECOY, opts.decoys ?? Math.round(2 * scale));
+    placeN(T.PATROLLER, opts.patrollers ?? Math.round(3 * scale));
+    placeN(T.CHASER, opts.chasers ?? Math.round(1.6 * scale));
+    placeN(T.BRAZIER_UNLIT, opts.braziers ?? 3);
+    placeN(T.TORCH, opts.torches ?? Math.round(5 * scale));
+    placeN(T.BOULDER, opts.boulders ?? 2);
+    placeN(T.PLATE, opts.plates ?? 2);
+    placeN(T.CRATE, opts.crates ?? Math.round(5 * scale));
+    placeN(T.COIN, opts.coins ?? Math.round(10 * scale));
+    placeN(T.SPRITE, opts.sprites ?? 2);
+    placeN(T.SPIKE, opts.spikes ?? Math.round(3 * scale));
+    placeN(T.POTION, opts.potions ?? Math.round(2 * scale));
+    placeN(T.CRYSTAL, opts.crystals ?? Math.round(3 * scale));
+    placeN(T.MERCHANT, 1);
+    placeN(T.SPEED_RUNE, Math.max(1, Math.round(1.5 * scale)));
+    placeN(T.WISP, Math.max(1, Math.round(1.2 * scale)));
+  }
+
+  const LEVEL_CONFIGS = [
+    { name: 'Emerald Ruins', biome: 'emerald', cols: 21, rows: 17, gen: 'labyrinth', seed: 1011, gates: 3, chests: 2, decoys: 1, patrollers: 2, chasers: 1, braziers: 3, crates: 5, sprites: 2, coins: 10, crystals: 3, spikes: 2, phaseGates: 2, cracks: 4 },
+    { name: 'Sunken Library', biome: 'library', cols: 27, rows: 21, gen: 'rooms', seed: 2027, gates: 4, chests: 3, decoys: 2, patrollers: 3, chasers: 2, braziers: 3, crates: 7, sprites: 2, coins: 14, crystals: 4, spikes: 4, phaseGates: 4, cracks: 6 },
+    { name: 'Volcanic Caverns', biome: 'volcanic', cols: 33, rows: 25, gen: 'cavern', seed: 3039, gates: 5, chests: 4, decoys: 2, patrollers: 4, chasers: 2, braziers: 4, crates: 8, sprites: 3, coins: 18, crystals: 6, spikes: 6, phaseGates: 4, cracks: 8 },
+    { name: 'Astral Citadel', biome: 'astral', cols: 39, rows: 29, gen: 'labyrinth', seed: 4049, gates: 6, chests: 5, decoys: 3, patrollers: 5, chasers: 3, braziers: 4, crates: 10, sprites: 3, coins: 24, crystals: 7, spikes: 8, phaseGates: 6, cracks: 10 }
+  ];
+
+  // --- 5. GLOBAL GAME STATE ---
+  const State = {
+    screen: 'title', // 'title' | 'play' | 'sandbox'
+    levelIdx: 0,
+    hero: 'wizard',
+    biome: 'emerald',
+    cols: 21,
+    rows: 17,
+    grid: [],
+    explored: [],
+    player: { x: 1.5, y: 1.5, dir: 'right', frame: 0, frameAcc: 0, moving: false, dashTimer: 0, dashCd: 0, dashVx: 0, dashVy: 0, stamina: 100, invuln: 0 },
+    enemies: [],
+    particles: [],
+    ambients: [],
+    popups: [],
+    meteors: [],
+    missions: [],
+    hearts: 3,
+    maxHearts: 4,
+    score: 0,
+    coins: 0,
+    streak: 0,
+    combo: 1,
+    momentum: 0, // 0..100
+    shield: false,
+    speedBootsTimer: 0,
+    gatesOpened: 0,
+    gatesTotal: 0,
+    fogEnabled: true,
+    enemiesEnabled: true,
+    hardMode: false,
+    challengeMode: 'dynamic',
+    mixCounter: 0,
+    intensity: 'dynamic',
+    enemySpeed: 2,
+    reviewQueue: [],
+    camera: { x: 0, y: 0, zoom: 2.5, targetZoom: 2.5 },
+    hitStop: 0,
+    shake: 0,
+    phaseOpen: false,
+    phaseTimer: 0,
+    spikeState: false,
+    spikeTimer: 0,
+    dayTime: 0.12, // 0..1 (Dawn -> Day -> Dusk -> Night)
+    event: null, // { id, title, desc, timer, dur }
+    eventCooldown: 24,
+    paused: false,
+    animTime: 0,
+    sandbox: {
+      tool: 'brush',
+      tile: T.WALL,
+      brushSize: 1,
+      undoStack: [],
+      redoStack: [],
+      isDrawing: false,
+      rectStart: null,
+      panLast: null
+    }
+  };
+
+  // --- 6. INPUT HANDLING (Keyboard + Touch) ---
+  const Keys = {};
+  const TouchDir = { up: false, down: false, left: false, right: false };
+
+  function showToast(msg, color = 'indigo') {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 border border-${color}-400/60 text-${color}-100 text-xs font-bold shadow-2xl pointer-events-none transition-opacity duration-200 text-center`;
+    el.style.opacity = '1';
+    clearTimeout(el._tid);
+    el._tid = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+  }
+
+  // --- 7. LEVEL LOADING, MISSIONS & HUD SYNC ---
+  function loadLevel(idx, customGrid = null, customBiome = null) {
+    State.levelIdx = idx;
+    const cfg = LEVEL_CONFIGS[idx] || LEVEL_CONFIGS[0];
+    if (customGrid) {
+      State.grid = customGrid.map(r => r.slice());
+      State.rows = State.grid.length;
+      State.cols = State.grid[0].length;
+      State.biome = customBiome || State.biome;
+    } else {
+      State.cols = cfg.cols;
+      State.rows = cfg.rows;
+      State.biome = cfg.biome;
+      State.grid = Generators[cfg.gen](cfg.cols, cfg.rows, cfg.seed, cfg);
+    }
+
+    State.explored = Array.from({ length: State.rows }, () => Array(State.cols).fill(false));
+    State.enemies = [];
+    State.particles = [];
+    State.popups = [];
+    State.meteors = [];
+    State.event = null;
+    State.eventCooldown = State.intensity === 'chaotic' ? 14 : (State.intensity === 'calm' ? 45 : 26);
+    State.hearts = 3;
+    State.shield = false;
+    State.speedBootsTimer = 0;
+    State.gatesOpened = 0;
+    State.gatesTotal = 0;
+    State.combo = 1;
+    State.momentum = 0;
+    State.streak = 0;
+    State.phaseOpen = false;
+    State.phaseTimer = 0;
+    State.spikeState = false;
+    State.spikeTimer = 0;
+    State.hitStop = 0;
+    State.shake = 0;
+    State.paused = false;
+
+    let sx = 1.5, sy = 1.5;
+    let braziers = 0, crates = 0, sprites = 0;
+
+    for (let y = 0; y < State.rows; y++) {
+      for (let x = 0; x < State.cols; x++) {
+        const t = State.grid[y][x];
+        if (t === T.START) { sx = x + 0.5; sy = y + 0.5; }
+        else if (t === T.GATE) State.gatesTotal++;
+        else if (t === T.BRAZIER_UNLIT) braziers++;
+        else if (t === T.CRATE) crates++;
+        else if (t === T.SPRITE) sprites++;
+        else if (t === T.PATROLLER || t === T.CHASER) {
+          State.enemies.push({
+            id: Math.random(),
+            type: t === T.PATROLLER ? 'patroller' : 'chaser',
+            x: x + 0.5, y: y + 0.5,
+            vx: 0, vy: 0,
+            dir: Math.floor(Math.random() * 4),
+            stepTimer: 0.4 + Math.random() * 0.6,
+            stunTimer: 0,
+            aggro: false
+          });
+          State.grid[y][x] = T.FLOOR; // Store enemies as live moving entities
+        }
+      }
+    }
+
+    State.player.x = sx;
+    State.player.y = sy;
+    State.player.dashTimer = 0;
+    State.player.dashCd = 0;
+    State.player.stamina = 100;
+    State.player.invuln = 0.8;
+    State.camera.x = sx * TILE_SIZE;
+    State.camera.y = sy * TILE_SIZE;
+
+    // Build 3 non-vocab adventure missions
+    State.missions = [];
+    if (braziers > 0) State.missions.push({ id: 'brazier', label: 'Ignite Braziers', cur: 0, goal: Math.min(3, braziers), done: false, reward: 120 });
+    if (crates > 0) State.missions.push({ id: 'crate', label: 'Smash Crates', cur: 0, goal: Math.min(4, crates), done: false, reward: 100 });
+    if (sprites > 0) State.missions.push({ id: 'sprite', label: 'Rescue Lost Sprites', cur: 0, goal: Math.min(2, sprites), done: false, reward: 160 });
+    if (State.missions.length < 3) State.missions.push({ id: 'coin', label: 'Gather Gold Coins', cur: 0, goal: 8, done: false, reward: 140 });
+
+    // Seed ambient floating weather motes
+    State.ambients = Array.from({ length: 34 }, () => ({
+      x: Math.random() * State.cols * TILE_SIZE,
+      y: Math.random() * State.rows * TILE_SIZE,
+      vx: (Math.random() - 0.5) * 14,
+      vy: (Math.random() - 0.5) * 10 - (State.biome === 'volcanic' ? 10 : 0),
+      size: Math.random() < 0.5 ? 2 : 3,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    revealFog(sx, sy, 4.5);
+    renderMissionsHUD();
+    syncHUD();
+    updateEventBanner();
+  }
+
+  function advanceMission(id, amount = 1) {
+    const m = State.missions.find(x => x.id === id);
+    if (!m || m.done) return;
+    m.cur = Math.min(m.goal, m.cur + amount);
+    if (m.cur >= m.goal) {
+      m.done = true;
+      State.coins += Math.floor(m.reward * 0.5);
+      addScore(m.reward);
+      spawnPopup(State.player.x * TILE_SIZE, State.player.y * TILE_SIZE - 16, `MISSION +${m.reward}!`, '#fde047');
+      showToast(`Mission Complete: ${m.label}! (+${m.reward}★)`, 'emerald');
+      AudioSFX.play('sprite');
+    }
+    renderMissionsHUD();
+  }
+
+  function renderMissionsHUD() {
+    const box = document.getElementById('missions-list');
+    if (!box) return;
+    if (!State.missions.length) {
+      box.innerHTML = `<div class="text-slate-400 text-[11px]">Free sandbox exploration!</div>`;
+      return;
+    }
+    box.innerHTML = State.missions.map(m => {
+      const pct = Math.round((m.cur / m.goal) * 100);
+      return `
+        <div class="${m.done ? 'opacity-65' : ''}">
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span class="${m.done ? 'text-emerald-400 line-through' : 'text-slate-200'}">${m.done ? '✓ ' : '• '}${m.label}</span>
+            <span class="font-mono text-amber-300">${m.cur}/${m.goal}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1">
+            <div class="h-full ${m.done ? 'bg-emerald-400' : 'bg-gradient-to-r from-indigo-400 to-amber-400'} transition-all duration-200" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function syncHUD() {
+    const heartsEl = document.getElementById('stat-hearts');
+    if (heartsEl) heartsEl.textContent = '♥'.repeat(Math.max(0, State.hearts)) + '♡'.repeat(Math.max(0, State.maxHearts - State.hearts));
+    document.getElementById('stat-shield')?.classList.toggle('hidden', !State.shield);
+    const coinsEl = document.getElementById('stat-coins');
+    if (coinsEl) coinsEl.textContent = State.coins;
+    const scoreEl = document.getElementById('stat-score');
+    if (scoreEl) scoreEl.textContent = State.score;
+    const comboEl = document.getElementById('stat-combo');
+    if (comboEl) comboEl.textContent = `x${State.combo}`;
+    const mBar = document.getElementById('momentum-bar');
+    if (mBar) mBar.style.width = `${Math.round(State.momentum)}%`;
+    const gEl = document.getElementById('stat-gates');
+    if (gEl) gEl.textContent = `${State.gatesOpened}/${State.gatesTotal}`;
+    const sBar = document.getElementById('stamina-bar');
+    if (sBar) sBar.style.width = `${Math.round(State.player.stamina)}%`;
+    const zLbl = document.getElementById('zoom-label');
+    if (zLbl) zLbl.textContent = `${State.camera.targetZoom.toFixed(1)}x`;
+  }
+
+  function addMomentum(amt = 25) {
+    State.momentum = Math.min(100, State.momentum + amt);
+    if (State.momentum >= 100 && State.combo < 5) {
+      State.combo++;
+      State.momentum = 35;
+      spawnPopup(State.player.x * TILE_SIZE, State.player.y * TILE_SIZE - 20, `COMBO x${State.combo}!`, '#fb923c');
+    }
+  }
+
+  function addScore(base) {
+    State.score += Math.round(base * State.combo);
+  }
+
+  // --- 8. PARTICLES, POPUPS, FOG & WORLD HELPERS ---
+  function spawnParticles(wx, wy, color, count = 10, speed = 75) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = (0.3 + Math.random() * 0.9) * speed;
+      State.particles.push({
+        x: wx, y: wy,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        life: 0.35 + Math.random() * 0.35, maxLife: 0.7,
+        size: 2 + Math.floor(Math.random() * 3),
+        color
+      });
+    }
+  }
+
+  function spawnPopup(wx, wy, text, color = '#fef08a') {
+    State.popups.push({ x: wx, y: wy, text, color, life: 1.0 });
+  }
+
+  function revealFog(tx, ty, radius = 4.5) {
+    const r2 = radius * radius;
+    const minX = Math.max(0, Math.floor(tx - radius));
+    const maxX = Math.min(State.cols - 1, Math.ceil(tx + radius));
+    const minY = Math.max(0, Math.floor(ty - radius));
+    const maxY = Math.min(State.rows - 1, Math.ceil(ty + radius));
+    for (let y = minY; y <= maxY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        if ((x - tx) ** 2 + (y - ty) ** 2 <= r2) State.explored[y][x] = true;
+      }
+    }
+  }
+
+  function isSolid(t) {
+    if (t === T.WALL || t === T.CRACKED_WALL || t === T.BOULDER || t === T.CRATE || t === T.GATE) return true;
+    if (t === T.PHASE_GATE && !State.phaseOpen) return true;
+    return false;
+  }
+
+  function inBounds(x, y) {
+    return x >= 0 && y >= 0 && x < State.cols && y < State.rows;
+  }
+
+  // --- 9. DYNAMIC WORLD EVENT DIRECTOR ---
+  const WORLD_EVENTS = {
+    surge: { title: 'ARCANE SURGE!', desc: 'Speed boosted & Speed Runes appeared!', dur: 14 },
+    eclipse: { title: 'SHADOW ECLIPSE!', desc: 'Darkness falls! Wraiths phase & Golden Wisps spawn!', dur: 13 },
+    shift: { title: 'LABYRINTH SHIFT!', desc: 'Phase Gates inverted & secret cracks shifted!', dur: 7 },
+    starfall: { title: 'STARFALL DROP!', desc: 'Watch for glowing impact circles!', dur: 12 },
+    frenzy: { title: 'MONSTER FRENZY!', desc: 'Foes surge faster — Double Score & Coin drops!', dur: 13 }
+  };
+
+  function triggerWorldEvent(id) {
+    const keys = Object.keys(WORLD_EVENTS);
+    const chosen = id && WORLD_EVENTS[id] ? id : keys[Math.floor(Math.random() * keys.length)];
+    const def = WORLD_EVENTS[chosen];
+    State.event = { id: chosen, title: def.title, desc: def.desc, timer: def.dur, dur: def.dur };
+    AudioSFX.play('event');
+    State.shake = Math.max(State.shake, 5);
+
+    if (chosen === 'surge') {
+      spawnRandomTiles(T.SPEED_RUNE, 3);
+    } else if (chosen === 'eclipse') {
+      spawnRandomTiles(T.WISP, 4);
+    } else if (chosen === 'shift') {
+      State.phaseOpen = !State.phaseOpen;
+      // Safely toggle a few floor/cracked wall pockets away from player
+      let changed = 0;
+      for (let i = 0; i < 60 && changed < 4; i++) {
+        const x = 2 + Math.floor(Math.random() * (State.cols - 4));
+        const y = 2 + Math.floor(Math.random() * (State.rows - 4));
+        if (Math.hypot(x + 0.5 - State.player.x, y + 0.5 - State.player.y) < 3) continue;
+        if (State.grid[y][x] === T.WALL && Math.random() < 0.5) {
+          State.grid[y][x] = T.CRACKED_WALL;
+          changed++;
+        } else if (State.grid[y][x] === T.CRACKED_WALL) {
+          State.grid[y][x] = T.FLOOR;
+          spawnParticles((x + 0.5) * TILE_SIZE, (y + 0.5) * TILE_SIZE, '#818cf8', 10);
+          changed++;
+        }
+      }
+    } else if (chosen === 'starfall') {
+      spawnMeteors(5);
+    } else if (chosen === 'frenzy') {
+      State.enemies.forEach(e => spawnParticles(e.x * TILE_SIZE, e.y * TILE_SIZE, '#f43f5e', 10));
+    }
+    updateEventBanner();
+  }
+
+  function spawnRandomTiles(tile, count) {
+    let placed = 0;
+    for (let tries = 0; tries < 200 && placed < count; tries++) {
+      const x = 1 + Math.floor(Math.random() * (State.cols - 2));
+      const y = 1 + Math.floor(Math.random() * (State.rows - 2));
+      if (State.grid[y][x] === T.FLOOR && Math.hypot(x + 0.5 - State.player.x, y + 0.5 - State.player.y) > 2.2) {
+        State.grid[y][x] = tile;
+        spawnParticles((x + 0.5) * TILE_SIZE, (y + 0.5) * TILE_SIZE, '#fde047', 8);
+        placed++;
+      }
+    }
+  }
+
+  function spawnMeteors(count) {
+    for (let i = 0; i < count; i++) {
+      const rx = Math.max(1, Math.min(State.cols - 2, Math.floor(State.player.x + (Math.random() - 0.5) * 10)));
+      const ry = Math.max(1, Math.min(State.rows - 2, Math.floor(State.player.y + (Math.random() - 0.5) * 10)));
+      if (State.grid[ry][rx] !== T.WALL) {
+        State.meteors.push({ tx: rx, ty: ry, timer: 1.5 + i * 0.35, maxTimer: 1.5 + i * 0.35 });
+      }
+    }
+  }
+
+  function updateEventBanner() {
+    const banner = document.getElementById('event-banner');
+    if (!banner) return;
+    if (!State.event || State.screen === 'title') {
+      banner.classList.add('hidden');
+      return;
+    }
+    banner.classList.remove('hidden');
+    document.getElementById('event-title').textContent = State.event.title;
+    document.getElementById('event-desc').textContent = State.event.desc;
+    const pct = Math.max(0, (State.event.timer / State.event.dur) * 100);
+    document.getElementById('event-bar').style.width = `${pct}%`;
+  }
+
+  // --- 10. EXPLOSIONS, INTERACTIONS & DAMAGE ---
+  function detonateCrystal(tx, ty, depth = 0) {
+    if (depth > 4 || !inBounds(tx, ty)) return;
+    if (State.grid[ty][tx] === T.CRYSTAL) State.grid[ty][tx] = T.FLOOR;
+    const wx = (tx + 0.5) * TILE_SIZE, wy = (ty + 0.5) * TILE_SIZE;
+    AudioSFX.play('explosion');
+    State.shake = Math.max(State.shake, 9);
+    State.hitStop = 0.045;
+    State.camera.zoom = Math.max(State.camera.zoom, State.camera.targetZoom + 0.14);
+    spawnParticles(wx, wy, '#fb7185', 20, 120);
+    spawnParticles(wx, wy, '#fde047', 14, 90);
+    spawnPopup(wx, wy - 8, 'BOOM!', '#fb7185');
+    addMomentum(30);
+
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = tx + dx, ny = ty + dy;
+        if (!inBounds(nx, ny)) continue;
+        const nt = State.grid[ny][nx];
+        if (nt === T.CRACKED_WALL) {
+          State.grid[ny][nx] = T.FLOOR;
+          addScore(40);
+          spawnParticles((nx + 0.5) * TILE_SIZE, (ny + 0.5) * TILE_SIZE, '#fb923c', 14);
+        } else if (nt === T.CRATE) {
+          smashCrate(nx, ny);
+        } else if (nt === T.CRYSTAL && (dx !== 0 || dy !== 0)) {
+          setTimeout(() => detonateCrystal(nx, ny, depth + 1), 90);
+        }
+      }
+    }
+    // Stun nearby enemies
+    State.enemies.forEach(e => {
+      if (Math.hypot(e.x - (tx + 0.5), e.y - (ty + 0.5)) <= 2.3) {
+        e.stunTimer = 8;
+        spawnPopup(e.x * TILE_SIZE, e.y * TILE_SIZE - 12, 'STUNNED!', '#38bdf8');
+        addScore(60);
+      }
+    });
+  }
+
+  function smashCrate(tx, ty) {
+    if (!inBounds(tx, ty) || State.grid[ty][tx] !== T.CRATE) return;
+    State.grid[ty][tx] = T.FLOOR;
+    const wx = (tx + 0.5) * TILE_SIZE, wy = (ty + 0.5) * TILE_SIZE;
+    AudioSFX.play('crate');
+    spawnParticles(wx, wy, '#b45309', 12, 85);
+    addMomentum(20);
+    advanceMission('crate', 1);
+    const roll = Math.random();
+    if (roll < 0.5) {
+      State.grid[ty][tx] = T.COIN;
+      spawnPopup(wx, wy - 6, 'COIN!', '#facc15');
+    } else if (roll < 0.72) {
+      State.grid[ty][tx] = T.POTION;
+      spawnPopup(wx, wy - 6, 'POTION!', '#fb7185');
+    } else {
+      addScore(35);
+      spawnPopup(wx, wy - 6, '+35', '#e2e8f0');
+    }
+  }
+
+  function damagePlayer(sourceText = 'OUCH!') {
+    if (State.player.invuln > 0) return;
+    if (State.shield) {
+      State.shield = false;
+      State.player.invuln = 1.2;
+      AudioSFX.play('shield');
+      spawnParticles(State.player.x * TILE_SIZE, State.player.y * TILE_SIZE, '#38bdf8', 18);
+      spawnPopup(State.player.x * TILE_SIZE, State.player.y * TILE_SIZE - 14, 'SHIELDED!', '#38bdf8');
+      syncHUD();
+      return;
+    }
+    State.hearts = Math.max(0, State.hearts - 1);
+    State.player.invuln = 1.4;
+    State.combo = 1;
+    State.momentum = 0;
+    State.shake = 10;
+    State.hitStop = 0.06;
+    AudioSFX.play('hurt');
+    spawnParticles(State.player.x * TILE_SIZE, State.player.y * TILE_SIZE, '#f43f5e', 16);
+    spawnPopup(State.player.x * TILE_SIZE, State.player.y * TILE_SIZE - 14, sourceText, '#fb7185');
+    syncHUD();
+    if (State.hearts <= 0) {
+      openEndModal(false);
+    }
+  }
+
+  function pushBoulder(tx, ty, dx, dy) {
+    const nx = tx + dx, ny = ty + dy;
+    if (!inBounds(nx, ny)) return false;
+    const target = State.grid[ny][nx];
+    if (target !== T.FLOOR && target !== T.PLATE) return false;
+    State.grid[ty][tx] = T.FLOOR;
+    if (target === T.PLATE) {
+      State.grid[ny][nx] = T.BOULDER;
+      State.phaseOpen = !State.phaseOpen; // Plates toggle ALL Phase Gates!
+      AudioSFX.play('plate');
+      showToast('Pressure Plate triggered! Phase Gates flipped!', 'cyan');
+      spawnParticles((nx + 0.5) * TILE_SIZE, (ny + 0.5) * TILE_SIZE, '#2dd4bf', 14);
+      addScore(75);
+      addMomentum(35);
+    } else {
+      State.grid[ny][nx] = T.BOULDER;
+      AudioSFX.play('boulder');
+    }
+    return true;
+  }
+
+  function interactAt(tx, ty, fromAction = false) {
+    if (!inBounds(tx, ty)) return false;
+    const t = State.grid[ty][tx];
+    const wx = (tx + 0.5) * TILE_SIZE, wy = (ty + 0.5) * TILE_SIZE;
+    const frenzyMul = State.event && State.event.id === 'frenzy' ? 2 : 1;
+
+    if (t === T.EXIT) {
+      AudioSFX.play('win');
+      openEndModal(true);
+      return true;
+    }
+    if (t === T.GATE) {
+      openQuiz('gate', tx, ty);
+      return true;
+    }
+    if (t === T.CHEST) {
+      openQuiz('chest', tx, ty);
+      return true;
+    }
+    if (t === T.DECOY) {
+      AudioSFX.play('decoy');
+      openQuiz('decoy', tx, ty);
+      return true;
+    }
+    if (t === T.BRAZIER_UNLIT) {
+      State.grid[ty][tx] = T.BRAZIER_LIT;
+      AudioSFX.play('brazier');
+      spawnParticles(wx, wy, '#fb923c', 16);
+      spawnPopup(wx, wy - 10, 'LIT! +50', '#fbbf24');
+      addScore(50 * frenzyMul);
+      addMomentum(30);
+      advanceMission('brazier', 1);
+      return true;
+    }
+    if (t === T.CRATE) {
+      smashCrate(tx, ty);
+      return true;
+    }
+    if (t === T.CRACKED_WALL && (fromAction || State.player.dashTimer > 0)) {
+      State.grid[ty][tx] = T.FLOOR;
+      AudioSFX.play('explosion');
+      State.shake = Math.max(State.shake, 5);
+      spawnParticles(wx, wy, '#fb923c', 16);
+      spawnPopup(wx, wy - 8, 'SMASHED!', '#fb923c');
+      addScore(40);
+      addMomentum(25);
+      return true;
+    }
+    if (t === T.CRYSTAL) {
+      detonateCrystal(tx, ty);
+      return true;
+    }
+    if (t === T.COIN) {
+      State.grid[ty][tx] = T.FLOOR;
+      State.coins += 20 * frenzyMul;
+      addScore(25 * frenzyMul);
+      addMomentum(18);
+      AudioSFX.play('coin');
+      spawnParticles(wx, wy, '#facc15', 8);
+      spawnPopup(wx, wy - 8, `+${20 * frenzyMul}g`, '#fde047');
+      advanceMission('coin', 1);
+      return true;
+    }
+    if (t === T.WISP) {
+      State.grid[ty][tx] = T.FLOOR;
+      State.coins += 50 * frenzyMul;
+      addScore(100 * frenzyMul);
+      addMomentum(40);
+      AudioSFX.play('sprite');
+      spawnParticles(wx, wy, '#fde047', 16);
+      spawnPopup(wx, wy - 10, `WISP +${50 * frenzyMul}g!`, '#fef08a');
+      return true;
+    }
+    if (t === T.SPEED_RUNE) {
+      State.grid[ty][tx] = T.FLOOR;
+      State.speedBootsTimer = Math.max(State.speedBootsTimer, 10);
+      State.player.stamina = 100;
+      AudioSFX.play('plate');
+      spawnParticles(wx, wy, '#22d3ee', 14);
+      spawnPopup(wx, wy - 10, 'SPEED BOOST!', '#22d3ee');
+      return true;
+    }
+    if (t === T.SPRITE) {
+      State.grid[ty][tx] = T.FLOOR;
+      AudioSFX.play('sprite');
+      spawnParticles(wx, wy, '#38bdf8', 18);
+      spawnPopup(wx, wy - 12, 'RESCUED! +80', '#7dd3fc');
+      addScore(80 * frenzyMul);
+      State.coins += 30;
+      addMomentum(35);
+      advanceMission('sprite', 1);
+      return true;
+    }
+    if (t === T.POTION) {
+      State.grid[ty][tx] = T.FLOOR;
+      State.hearts = Math.min(State.maxHearts, State.hearts + 1);
+      AudioSFX.play('sprite');
+      spawnParticles(wx, wy, '#fb7185', 14);
+      spawnPopup(wx, wy - 10, '+1 HEART', '#fda4af');
+      syncHUD();
+      return true;
+    }
+    if (t === T.MERCHANT) {
+      openMerchantShop();
+      return true;
+    }
+    return false;
+  }
+
+  function performAction() {
+    if (State.paused || State.screen !== 'play') return;
+    const px0 = Math.floor(State.player.x);
+    const py0 = Math.floor(State.player.y);
+    const dirs = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (const [dx, dy] of dirs) {
+      const t = inBounds(px0 + dx, py0 + dy) ? State.grid[py0 + dy][px0 + dx] : T.WALL;
+      if ([T.CRATE, T.CRACKED_WALL, T.BRAZIER_UNLIT, T.CRYSTAL, T.SPRITE, T.MERCHANT, T.GATE, T.CHEST, T.DECOY].includes(t)) {
+        if (interactAt(px0 + dx, py0 + dy, true)) { syncHUD(); return; }
+      }
+    }
+  }
+
+  function tryDash() {
+    if (State.paused || State.screen !== 'play') return;
+    if (State.player.stamina < 35 || State.player.dashCd > 0) return;
+
+    let dx = (Keys.ArrowRight || Keys.KeyD || TouchDir.right ? 1 : 0) - (Keys.ArrowLeft || Keys.KeyA || TouchDir.left ? 1 : 0);
+    let dy = (Keys.ArrowDown || Keys.KeyS || TouchDir.down ? 1 : 0) - (Keys.ArrowUp || Keys.KeyW || TouchDir.up ? 1 : 0);
+    if (dx === 0 && dy === 0) dx = State.player.dir === 'right' ? 1 : -1;
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+
+    State.player.stamina = Math.max(0, State.player.stamina - (State.hero === 'ranger' ? 28 : 35));
+    State.player.dashTimer = 0.19;
+    State.player.dashCd = 0.35;
+    State.player.dashVx = dx * 12.5;
+    State.player.dashVy = dy * 12.5;
+    AudioSFX.play('dash');
+    spawnParticles(State.player.x * TILE_SIZE, State.player.y * TILE_SIZE, '#38bdf8', 12, 95);
+
+    // Hero Class Dash Perks!
+    if (State.hero === 'wizard') {
+      // Arcane Blink stuns adjacent enemies in a burst
+      State.player.invuln = Math.max(State.player.invuln, 0.35);
+      State.enemies.forEach(e => {
+        if (Math.hypot(e.x - State.player.x, e.y - State.player.y) < 2.2) {
+          e.stunTimer = Math.max(e.stunTimer, 3.5);
+          spawnPopup(e.x * TILE_SIZE, e.y * TILE_SIZE - 10, 'BLINK STUN!', '#818cf8');
+        }
+      });
+    } else if (State.hero === 'knight') {
+      // Shield Bash invulnerability + knockback nearby foes
+      State.player.invuln = Math.max(State.player.invuln, 0.45);
+      State.enemies.forEach(e => {
+        const d = Math.hypot(e.x - State.player.x, e.y - State.player.y);
+        if (d < 2.4 && d > 0.01) {
+          e.stunTimer = Math.max(e.stunTimer, 4);
+          e.x += ((e.x - State.player.x) / d) * 0.9;
+          e.y += ((e.y - State.player.y) / d) * 0.9;
+          spawnPopup(e.x * TILE_SIZE, e.y * TILE_SIZE - 10, 'BASH!', '#fbbf24');
+        }
+      });
+    } else if (State.hero === 'ranger') {
+      // Loot Magnet pulls nearby coins, wisps, runes & potions!
+      for (let y = Math.floor(State.player.y) - 3; y <= Math.floor(State.player.y) + 3; y++) {
+        for (let x = Math.floor(State.player.x) - 3; x <= Math.floor(State.player.x) + 3; x++) {
+          if (inBounds(x, y) && [T.COIN, T.WISP, T.SPEED_RUNE, T.POTION].includes(State.grid[y][x])) {
+            interactAt(x, y, false);
+          }
+        }
+      }
+    }
+  }
+
+  // --- 11. UPDATE LOOP ---
+  function update(dt) {
+    State.animTime += dt;
+
+    // Gentle camera pan on Title Screen
+    if (State.screen === 'title') {
+      State.camera.x = (State.cols * TILE_SIZE) / 2 + Math.sin(State.animTime * 0.25) * (State.cols * TILE_SIZE * 0.16);
+      State.camera.y = (State.rows * TILE_SIZE) / 2 + Math.cos(State.animTime * 0.2) * (State.rows * TILE_SIZE * 0.12);
+      updateAmbients(dt);
+      return;
+    }
+
+    if (State.paused) return;
+
+    // Adaptive BGM intensity
+    const chasing = State.enemies.some(e => e.aggro && e.stunTimer <= 0);
+    const bgmInt = (State.event ? 2 : 0) + (chasing ? 1 : 0) + (State.combo >= 3 ? 1 : 0);
+    AudioSFX.tickBGM(dt, Math.min(3, bgmInt));
+
+    // Smooth Zoom & Shake decay
+    State.camera.zoom += (State.camera.targetZoom - State.camera.zoom) * Math.min(1, dt * 8);
+    State.shake = Math.max(0, State.shake - dt * 24);
+    if (State.hitStop > 0) { State.hitStop -= dt; return; }
+
+    // Day/Night cycle
+    State.dayTime = (State.dayTime + dt * 0.0085) % 1;
+    const lbl = document.getElementById('minimap-time');
+    if (lbl) lbl.textContent = State.dayTime < 0.25 ? 'DAWN' : State.dayTime < 0.55 ? 'DAY' : State.dayTime < 0.8 ? 'DUSK' : 'NIGHT';
+
+    if (State.screen === 'sandbox') {
+      updateAmbients(dt);
+      updateParticles(dt);
+      return;
+    }
+
+    // Rhythmic Phase Gates & Spike Traps
+    State.phaseTimer += dt;
+    if (State.phaseTimer >= 4.5) {
+      State.phaseTimer = 0;
+      State.phaseOpen = !State.phaseOpen;
+    }
+    State.spikeTimer += dt;
+    if (State.spikeTimer >= 2.2) {
+      State.spikeTimer = 0;
+      State.spikeState = !State.spikeState;
+    }
+
+    // World Event Director
+    if (State.event) {
+      State.event.timer -= dt;
+      if (State.event.id === 'starfall' && Math.random() < dt * 0.85) spawnMeteors(1);
+      if (State.event.timer <= 0) {
+        State.event = null;
+        State.eventCooldown = State.intensity === 'chaotic' ? 14 : (State.intensity === 'calm' ? 42 : 26);
+      }
+      updateEventBanner();
+    } else {
+      State.eventCooldown -= dt;
+      if (State.eventCooldown <= 0) triggerWorldEvent();
+    }
+
+    // Update falling meteors
+    for (let i = State.meteors.length - 1; i >= 0; i--) {
+      const m = State.meteors[i];
+      m.timer -= dt;
+      if (m.timer <= 0) {
+        const wx = (m.tx + 0.5) * TILE_SIZE, wy = (m.ty + 0.5) * TILE_SIZE;
+        AudioSFX.play('explosion');
+        State.shake = Math.max(State.shake, 7);
+        spawnParticles(wx, wy, '#f97316', 18, 100);
+        if (Math.hypot(State.player.x - (m.tx + 0.5), State.player.y - (m.ty + 0.5)) < 0.95) {
+          damagePlayer('METEOR!');
+        }
+        State.enemies.forEach(e => {
+          if (Math.hypot(e.x - (m.tx + 0.5), e.y - (m.ty + 0.5)) < 1.6) {
+            e.stunTimer = 6;
+            spawnPopup(e.x * TILE_SIZE, e.y * TILE_SIZE - 10, 'STUNNED!', '#f59e0b');
+          }
+        });
+        if (State.grid[m.ty][m.tx] === T.FLOOR && Math.random() < 0.45) State.grid[m.ty][m.tx] = T.COIN;
+        State.meteors.splice(i, 1);
+      }
+    }
+
+    // Momentum decay
+    if (State.momentum > 0) {
+      State.momentum = Math.max(0, State.momentum - dt * 5.5);
+      if (State.momentum === 0 && State.combo > 1) {
+        State.combo--;
+        State.momentum = State.combo > 1 ? 65 : 0;
+      }
+    }
+    if (State.speedBootsTimer > 0) State.speedBootsTimer = Math.max(0, State.speedBootsTimer - dt);
+
+    updatePlayer(dt);
+    updateEnemies(dt);
+    updateParticles(dt);
+    updateAmbients(dt);
+    syncHUD();
+
+    // Update Minimap coords
+    const cEl = document.getElementById('minimap-coords');
+    if (cEl) cEl.textContent = `${Math.floor(State.player.x)},${Math.floor(State.player.y)}`;
+
+    // Camera Look-Ahead Smooth Follow
+    const lookX = (State.player.dir === 'right' ? 14 : -14);
+    const tx = State.player.x * TILE_SIZE + lookX;
+    const ty = State.player.y * TILE_SIZE;
+    State.camera.x += (tx - State.camera.x) * Math.min(1, dt * 7);
+    State.camera.y += (ty - State.camera.y) * Math.min(1, dt * 7);
+  }
+
+  function updatePlayer(dt) {
+    const p = State.player;
+    if (p.invuln > 0) p.invuln -= dt;
+    if (p.dashCd > 0) p.dashCd -= dt;
+    const stamRegen = (State.speedBootsTimer > 0 ? 36 : 25) * (State.event?.id === 'surge' ? 1.4 : 1);
+    p.stamina = Math.min(100, p.stamina + stamRegen * dt);
+
+    let vx = 0, vy = 0;
+    if (p.dashTimer > 0) {
+      p.dashTimer -= dt;
+      vx = p.dashVx;
+      vy = p.dashVy;
+      if (Math.random() < 0.7) spawnParticles(p.x * TILE_SIZE, p.y * TILE_SIZE, '#38bdf8', 1, 20);
+    } else {
+      const ix = (Keys.ArrowRight || Keys.KeyD || TouchDir.right ? 1 : 0) - (Keys.ArrowLeft || Keys.KeyA || TouchDir.left ? 1 : 0);
+      const iy = (Keys.ArrowDown || Keys.KeyS || TouchDir.down ? 1 : 0) - (Keys.ArrowUp || Keys.KeyW || TouchDir.up ? 1 : 0);
+      if (ix !== 0 || iy !== 0) {
+        const len = Math.hypot(ix, iy);
+        const speedMul = (State.speedBootsTimer > 0 ? 1.38 : 1) * (State.event?.id === 'surge' ? 1.25 : 1) * (State.hero === 'ranger' ? 1.08 : 1);
+        const baseSpeed = 5.4 * speedMul;
+        vx = (ix / len) * baseSpeed;
+        vy = (iy / len) * baseSpeed;
+        if (ix !== 0) p.dir = ix > 0 ? 'right' : 'left';
+        p.moving = true;
+      } else {
+        p.moving = false;
+      }
+    }
+
+    if (p.moving || p.dashTimer > 0) {
+      p.frameAcc += dt * (p.dashTimer > 0 ? 16 : 9);
+      if (p.frameAcc >= 1) { p.frameAcc = 0; p.frame = (p.frame + 1) % 4; }
+    } else {
+      p.frame = 0;
+    }
+
+    // Axis-separated movement with smooth collision & bump interaction
+    const rad = 0.28;
+    const tryMove = (nx, ny, dirX, dirY) => {
+      const checkPoints = [
+        [nx - rad, ny - rad], [nx + rad, ny - rad],
+        [nx - rad, ny + rad], [nx + rad, ny + rad]
+      ];
+      for (const [cx, cy] of checkPoints) {
+        const tx = Math.floor(cx), ty = Math.floor(cy);
+        if (!inBounds(tx, ty)) return false;
+        const t = State.grid[ty][tx];
+        if (t === T.BOULDER) {
+          pushBoulder(tx, ty, Math.sign(dirX), Math.sign(dirY));
+          return false;
+        }
+        if (t === T.CRATE && (p.dashTimer > 0 || Math.abs(dirX) + Math.abs(dirY) > 0)) {
+          smashCrate(tx, ty);
+          return false;
+        }
+        if (t === T.CRACKED_WALL && p.dashTimer > 0) {
+          interactAt(tx, ty, true);
+          return false;
+        }
+        if (t === T.GATE) {
+          openQuiz('gate', tx, ty);
+          return false;
+        }
+        if (isSolid(t)) return false;
+      }
+      return true;
+    };
+
+    if (vx !== 0 && tryMove(p.x + vx * dt, p.y, vx, 0)) p.x += vx * dt;
+    if (vy !== 0 && tryMove(p.x, p.y + vy * dt, 0, vy)) p.y += vy * dt;
+
+    // Check tile standing on
+    const curX = Math.floor(p.x), curY = Math.floor(p.y);
+    if (inBounds(curX, curY)) {
+      const t = State.grid[curY][curX];
+      if (t === T.SPIKE && State.spikeState && p.dashTimer <= 0) {
+        damagePlayer('SPIKES!');
+      } else if ([T.COIN, T.WISP, T.SPEED_RUNE, T.SPRITE, T.POTION, T.CHEST, T.DECOY, T.EXIT, T.BRAZIER_UNLIT, T.CRYSTAL, T.MERCHANT].includes(t)) {
+        interactAt(curX, curY, false);
+      }
+    }
+
+    revealFog(p.x, p.y, State.event?.id === 'eclipse' ? 3.2 : 4.8);
+  }
+
+  function updateEnemies(dt) {
+    if (!State.enemiesEnabled) return;
+    const speedBase = [1.4, 2.1, 2.9][State.enemySpeed - 1] || 2.1;
+    const frenzyMul = State.event?.id === 'frenzy' ? 1.45 : 1;
+    const phaseWalls = State.event?.id === 'eclipse';
+
+    State.enemies.forEach(e => {
+      if (e.stunTimer > 0) { e.stunTimer -= dt; e.aggro = false; return; }
+      const dx = State.player.x - e.x, dy = State.player.y - e.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (e.type === 'chaser') {
+        e.aggro = dist < (State.hardMode ? 7.5 : 5.5);
+        if (e.aggro && dist > 0.05) {
+          const spd = speedBase * 0.92 * frenzyMul;
+          const mx = (dx / dist) * spd * dt, my = (dy / dist) * spd * dt;
+          if (phaseWalls || !isSolid(State.grid[Math.floor(e.y)]?.[Math.floor(e.x + mx)])) e.x += mx;
+          if (phaseWalls || !isSolid(State.grid[Math.floor(e.y + my)]?.[Math.floor(e.x)])) e.y += my;
+        }
+      } else {
+        // Patroller roams corridors bouncing on walls
+        e.stepTimer -= dt;
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        const [ox, oy] = dirs[e.dir];
+        const spd = speedBase * 0.78 * frenzyMul;
+        const nx = e.x + ox * spd * dt, ny = e.y + oy * spd * dt;
+        const tx = Math.floor(nx + ox * 0.25), ty = Math.floor(ny + oy * 0.25);
+        if (!inBounds(tx, ty) || isSolid(State.grid[ty][tx]) || e.stepTimer <= 0) {
+          e.dir = Math.floor(Math.random() * 4);
+          e.stepTimer = 1.2 + Math.random() * 1.6;
+        } else {
+          e.x = nx; e.y = ny;
+        }
+      }
+
+      // Collision with player -> Vocab Ambush Challenge!
+      if (dist < 0.56 && State.player.invuln <= 0 && !State.paused) {
+        if (State.hero === 'wizard' && State.player.dashTimer > 0) return; // Arcane Blink hops cleanly!
+        AudioSFX.play('ambush');
+        openQuiz('ambush', -1, -1, e);
+      }
+    });
+  }
+
+  function updateParticles(dt) {
+    for (let i = State.particles.length - 1; i >= 0; i--) {
+      const pt = State.particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+      pt.vx *= 0.94; pt.vy *= 0.94;
+      pt.life -= dt;
+      if (pt.life <= 0) State.particles.splice(i, 1);
+    }
+    for (let i = State.popups.length - 1; i >= 0; i--) {
+      const pp = State.popups[i];
+      pp.y -= 26 * dt;
+      pp.life -= dt;
+      if (pp.life <= 0) State.popups.splice(i, 1);
+    }
+  }
+
+  function updateAmbients(dt) {
+    const mw = State.cols * TILE_SIZE, mh = State.rows * TILE_SIZE;
+    State.ambients.forEach(a => {
+      a.x += a.vx * dt; a.y += a.vy * dt; a.phase += dt * 2.5;
+      if (a.x < 0) a.x = mw; if (a.x > mw) a.x = 0;
+      if (a.y < 0) a.y = mh; if (a.y > mh) a.y = 0;
+    });
+  }
+
+  // --- 12. CANVAS RENDERER ---
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const miniCanvas = document.getElementById('minimap-canvas');
+  const miniCtx = miniCanvas.getContext('2d');
+
+  function resizeCanvas() {
+    const wrap = document.getElementById('canvas-wrap');
+    if (!wrap) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    canvas.width = Math.max(1, Math.floor(w * dpr));
+    canvas.height = Math.max(1, Math.floor(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+  }
+
+  function render() {
+    const wrap = document.getElementById('canvas-wrap');
+    const vw = wrap.clientWidth, vh = wrap.clientHeight;
+    const b = BIOMES[State.biome] || BIOMES.emerald;
+    const tileBank = Sprites.tiles[State.biome] || Sprites.tiles.emerald;
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = b.bg;
+    ctx.fillRect(0, 0, vw, vh);
+
+    const shakeX = State.shake > 0 ? (Math.random() - 0.5) * State.shake * 2 : 0;
+    const shakeY = State.shake > 0 ? (Math.random() - 0.5) * State.shake * 2 : 0;
+    const z = State.camera.zoom;
+
+    ctx.save();
+    ctx.translate(vw / 2 + shakeX, vh / 2 + shakeY);
+    ctx.scale(z, z);
+    ctx.translate(-Math.round(State.camera.x), -Math.round(State.camera.y));
+
+    const f2 = Math.floor(State.animTime * 4) % 2;
+    const minX = Math.max(0, Math.floor((State.camera.x - vw / (2 * z)) / TILE_SIZE) - 1);
+    const maxX = Math.min(State.cols - 1, Math.ceil((State.camera.x + vw / (2 * z)) / TILE_SIZE) + 1);
+    const minY = Math.max(0, Math.floor((State.camera.y - vh / (2 * z)) / TILE_SIZE) - 1);
+    const maxY = Math.min(State.rows - 1, Math.ceil((State.camera.y + vh / (2 * z)) / TILE_SIZE) + 1);
+
+    // Draw world tiles
+    for (let y = minY; y <= maxY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        const px0 = x * TILE_SIZE, py0 = y * TILE_SIZE;
+        if (State.screen === 'play' && State.fogEnabled && !State.explored[y][x]) {
+          ctx.fillStyle = '#050811';
+          ctx.fillRect(px0, py0, TILE_SIZE, TILE_SIZE);
+          continue;
+        }
+        const t = State.grid[y][x];
+        if (t === T.WALL) {
+          const southOpen = y + 1 < State.rows && State.grid[y + 1][x] !== T.WALL;
+          ctx.drawImage(southOpen ? tileBank.wallFront : tileBank.wallTop, px0, py0);
+        } else {
+          ctx.drawImage(tileBank.floor[(x + y) % 2], px0, py0);
+          // Cast drop shadow below northern walls
+          if (y > 0 && State.grid[y - 1][x] === T.WALL) {
+            ctx.fillStyle = 'rgba(0,0,0,0.32)';
+            ctx.fillRect(px0, py0, TILE_SIZE, 5);
+          }
+          // Draw objects & interactive props
+          if (t === T.EXIT) ctx.drawImage(Sprites.objects.exit[f2], px0, py0);
+          else if (t === T.GATE) ctx.drawImage(Sprites.objects.gate, px0, py0);
+          else if (t === T.CHEST) ctx.drawImage(Sprites.objects.chest, px0, py0);
+          else if (t === T.DECOY) ctx.drawImage(Sprites.objects.decoy[Math.floor(State.animTime * 1.4) % 4 === 3 ? 1 : 0], px0, py0);
+          else if (t === T.BRAZIER_UNLIT) ctx.drawImage(Sprites.objects.brazierUnlit, px0, py0);
+          else if (t === T.BRAZIER_LIT) ctx.drawImage(Sprites.objects.brazierLit[f2], px0, py0);
+          else if (t === T.TORCH) ctx.drawImage(Sprites.objects.torch[f2], px0, py0);
+          else if (t === T.BOULDER) ctx.drawImage(Sprites.objects.boulder, px0, py0);
+          else if (t === T.PLATE) ctx.drawImage(Sprites.objects.plate, px0, py0);
+          else if (t === T.CRATE) ctx.drawImage(Sprites.objects.crate, px0, py0);
+          else if (t === T.COIN) ctx.drawImage(Sprites.objects.coin[f2], px0, py0);
+          else if (t === T.SPRITE) ctx.drawImage(Sprites.objects.sprite[f2], px0, py0);
+          else if (t === T.SPIKE) ctx.drawImage(State.spikeState ? Sprites.objects.spikeOn : Sprites.objects.spikeOff, px0, py0);
+          else if (t === T.POTION) ctx.drawImage(Sprites.objects.potion, px0, py0);
+          else if (t === T.CRACKED_WALL) ctx.drawImage(Sprites.objects.crackedWall, px0, py0);
+          else if (t === T.PHASE_GATE) ctx.drawImage(State.phaseOpen ? Sprites.objects.phaseOpen : Sprites.objects.phaseClosed[f2], px0, py0);
+          else if (t === T.CRYSTAL) ctx.drawImage(Sprites.objects.crystal[f2], px0, py0);
+          else if (t === T.MERCHANT) ctx.drawImage(Sprites.objects.merchant, px0, py0);
+          else if (t === T.WISP) ctx.drawImage(Sprites.objects.wisp[f2], px0, py0);
+          else if (t === T.SPEED_RUNE) ctx.drawImage(Sprites.objects.speedRune, px0, py0);
+
+          // Warm flickering radial glow halos
+          if (t === T.TORCH || t === T.BRAZIER_LIT || t === T.EXIT || t === T.WISP || t === T.CRYSTAL) {
+            const rad = t === T.EXIT ? 38 : t === T.BRAZIER_LIT ? 44 : 28;
+            const gCol = t === T.EXIT ? 'rgba(129,140,248,0.28)' : t === T.CRYSTAL ? 'rgba(251,113,133,0.22)' : b.glow;
+            const grad = ctx.createRadialGradient(px0 + 12, py0 + 12, 2, px0 + 12, py0 + 12, rad + f2 * 3);
+            grad.addColorStop(0, gCol);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(px0 - rad, py0 - rad, rad * 2 + 24, rad * 2 + 24);
+          }
+        }
+      }
+    }
+
+    // Meteor warning reticles
+    State.meteors.forEach(m => {
+      const cx = (m.tx + 0.5) * TILE_SIZE, cy = (m.ty + 0.5) * TILE_SIZE;
+      const pct = 1 - Math.max(0, m.timer / m.maxTimer);
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(249,115,22,${0.18 + pct * 0.45})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 12 * pct, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Draw Enemies
+    State.enemies.forEach(e => {
+      const tx = Math.floor(e.x), ty = Math.floor(e.y);
+      if (State.screen === 'play' && State.fogEnabled && !State.explored[ty]?.[tx]) return;
+      const wx = e.x * TILE_SIZE - 12, wy = e.y * TILE_SIZE - 12;
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.ellipse(wx + 12, wy + 20, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = e.stunTimer > 0 ? 0.55 : (State.event?.id === 'eclipse' && e.type === 'chaser' ? 0.8 : 1);
+      ctx.drawImage(Sprites.enemies[e.type][f2], Math.round(wx), Math.round(wy));
+      ctx.globalAlpha = 1;
+      if (e.aggro && e.stunTimer <= 0) {
+        ctx.fillStyle = '#f43f5e';
+        ctx.font = 'bold 9px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('!', wx + 12, wy - 2);
+      }
+      if (e.stunTimer > 0) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 7px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('✦', wx + 12, wy - 2);
+      }
+    });
+
+    // Draw Player Hero
+    if (State.screen !== 'title') {
+      const p = State.player;
+      const px0 = p.x * TILE_SIZE - 12, py0 = p.y * TILE_SIZE - 14;
+      // Combo momentum aura
+      if (State.combo >= 2) {
+        const g = ctx.createRadialGradient(p.x * TILE_SIZE, p.y * TILE_SIZE, 2, p.x * TILE_SIZE, p.y * TILE_SIZE, 16 + State.combo * 2);
+        g.addColorStop(0, State.combo >= 4 ? 'rgba(249,115,22,0.38)' : 'rgba(99,102,241,0.3)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(p.x * TILE_SIZE, p.y * TILE_SIZE, 20, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath(); ctx.ellipse(p.x * TILE_SIZE, p.y * TILE_SIZE + 8, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
+      if (!(p.invuln > 0 && Math.floor(p.invuln * 14) % 2 === 0)) {
+        const hSet = Sprites.heroes[State.hero] || Sprites.heroes.wizard;
+        ctx.drawImage(hSet[p.dir][p.frame], Math.round(px0), Math.round(py0));
+      }
+      if (State.shield) {
+        ctx.strokeStyle = 'rgba(56,189,248,0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(p.x * TILE_SIZE, p.y * TILE_SIZE - 1, 13, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    // Particles & Ambient Motes
+    State.ambients.forEach(a => {
+      ctx.fillStyle = b.ambient;
+      ctx.globalAlpha = 0.25 + 0.35 * (Math.sin(a.phase) * 0.5 + 0.5);
+      ctx.fillRect(Math.round(a.x), Math.round(a.y), a.size, a.size);
+    });
+    ctx.globalAlpha = 1;
+
+    State.particles.forEach(pt => {
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+    });
+    ctx.globalAlpha = 1;
+
+    // Floating Popups
+    ctx.font = 'bold 7px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    State.popups.forEach(pp => {
+      ctx.globalAlpha = Math.min(1, pp.life * 1.4);
+      ctx.fillStyle = '#020617';
+      ctx.fillText(pp.text, pp.x + 1, pp.y + 1);
+      ctx.fillStyle = pp.color;
+      ctx.fillText(pp.text, pp.x, pp.y);
+    });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // Subtle Day/Night & Eclipse Screen Lighting Overlay
+    if (State.screen === 'play') {
+      let darkness = 0;
+      let tint = '10,14,35';
+      if (State.event?.id === 'eclipse') { darkness = 0.42; tint = '20,6,38'; }
+      else if (State.dayTime >= 0.65 && State.dayTime < 0.8) { darkness = 0.14; tint = '55,22,12'; }
+      else if (State.dayTime >= 0.8) { darkness = 0.24; tint = '10,14,42'; }
+      if (darkness > 0) {
+        ctx.fillStyle = `rgba(${tint},${darkness})`;
+        ctx.fillRect(0, 0, vw, vh);
+      }
+      renderMinimap();
+    } else if (State.screen === 'sandbox') {
+      renderMinimap();
+    }
+  }
+
+  function renderMinimap() {
+    const scale = State.cols > 34 ? 3 : 4;
+    if (miniCanvas.width !== State.cols * scale || miniCanvas.height !== State.rows * scale) {
+      miniCanvas.width = State.cols * scale;
+      miniCanvas.height = State.rows * scale;
+    }
+    miniCtx.fillStyle = '#050811';
+    miniCtx.fillRect(0, 0, miniCanvas.width, miniCanvas.height);
+
+    for (let y = 0; y < State.rows; y++) {
+      for (let x = 0; x < State.cols; x++) {
+        if (State.screen === 'play' && State.fogEnabled && !State.explored[y][x]) continue;
+        const t = State.grid[y][x];
+        if (t === T.WALL) miniCtx.fillStyle = '#334155';
+        else if (t === T.CRACKED_WALL) miniCtx.fillStyle = '#ea580c';
+        else if (t === T.EXIT) miniCtx.fillStyle = '#818cf8';
+        else if (t === T.GATE || t === T.PHASE_GATE) miniCtx.fillStyle = '#f59e0b';
+        else if (t === T.MERCHANT) miniCtx.fillStyle = '#facc15';
+        else if (t === T.CHEST || t === T.DECOY) miniCtx.fillStyle = '#d97706';
+        else if (t === T.BRAZIER_UNLIT) miniCtx.fillStyle = '#94a3b8';
+        else if (t === T.BRAZIER_LIT) miniCtx.fillStyle = '#fb923c';
+        else if (t === T.SPRITE) miniCtx.fillStyle = '#38bdf8';
+        else miniCtx.fillStyle = '#141e30';
+        miniCtx.fillRect(x * scale, y * scale, scale, scale);
+      }
+    }
+    if (State.screen === 'play') {
+      miniCtx.fillStyle = '#f43f5e';
+      State.enemies.forEach(e => {
+        if (!State.fogEnabled || State.explored[Math.floor(e.y)]?.[Math.floor(e.x)]) {
+          miniCtx.fillRect(Math.floor(e.x) * scale, Math.floor(e.y) * scale, scale, scale);
+        }
+      });
+      miniCtx.fillStyle = '#22c55e';
+      miniCtx.fillRect(Math.floor(State.player.x) * scale - 1, Math.floor(State.player.y) * scale - 1, scale + 2, scale + 2);
+    }
+  }
+
+  // --- 13. VOCABULARY QUIZ ENGINE (MC, Type-In, Vocab Match, Dynamic Mix) ---
+  let activeQuiz = null;
+
+  function levenshtein(a, b) {
+    a = a.toLowerCase(); b = b.toLowerCase();
+    const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    return dp[a.length][b.length];
+  }
+
+  function openQuiz(kind, tx, ty, enemyRef = null) {
+    if (activeQuiz) return;
+    State.paused = true;
+    const modePool = ['mc', 'type', 'match'];
+    const mode = State.challengeMode === 'dynamic' ? modePool[State.mixCounter++ % modePool.length] : State.challengeMode;
+    const word = VocabStore.pickWord();
+    activeQuiz = { kind, tx, ty, enemyRef, word, mode, resolved: false, hintShown: 0 };
+
+    const modal = document.getElementById('quiz-modal');
+    const badge = document.getElementById('quiz-badge');
+    const labels = {
+      gate: 'LOCKED WORD GATE',
+      chest: 'BONUS VOCAB CHEST',
+      decoy: 'MIMIC TRICK QUESTION!',
+      ambush: 'ENEMY AMBUSH!'
+    };
+    badge.textContent = labels[kind] || 'VOCAB CHALLENGE';
+    badge.className = `px-2.5 py-1 rounded-lg border font-pixel text-[9px] ${kind === 'decoy' || kind === 'ambush' ? 'bg-rose-950 border-rose-500/60 text-rose-300' : 'bg-indigo-950 border-indigo-500/50 text-indigo-300'}`;
+    document.getElementById('quiz-streak-info').textContent = `Streak: ${State.streak}`;
+    document.getElementById('quiz-feedback').textContent = '';
+
+    if (mode === 'match') renderMatchQuiz();
+    else if (mode === 'type') renderTypeQuiz();
+    else renderMCQuiz();
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function renderMCQuiz() {
+    const body = document.getElementById('quiz-body');
+    const optCount = (State.hardMode || activeQuiz.kind === 'decoy') ? 5 : 4;
+    const distractors = VocabStore.getSmartDistractors(activeQuiz.word, optCount - 1);
+    const options = [activeQuiz.word, ...distractors].sort(() => Math.random() - 0.5);
+
+    body.innerHTML = `
+      <div class="text-center py-2">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400">Choose the correct meaning of</div>
+        <div class="font-pixel text-base sm:text-lg text-amber-300 mt-2">${escapeHtml(activeQuiz.word.term)}</div>
+        ${activeQuiz.word.hint ? `<div class="text-[11px] italic text-slate-400 mt-1.5">"${escapeHtml(activeQuiz.word.hint)}"</div>` : ''}
+      </div>
+      <div class="flex flex-col gap-2">
+        ${options.map((opt, idx) => `
+          <button data-mc-correct="${opt.term === activeQuiz.word.term ? '1' : '0'}" class="mc-opt p-3 rounded-xl bg-slate-900 hover:bg-indigo-950/70 border border-slate-700 hover:border-indigo-400 text-left text-xs sm:text-sm font-semibold text-slate-100 transition">
+            <span class="text-indigo-400 font-mono mr-2">${idx + 1}.</span>${escapeHtml(opt.def)}
+          </button>
+        `).join('')}
+      </div>
+    `;
+    body.querySelectorAll('.mc-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (activeQuiz.resolved) return;
+        const ok = btn.dataset.mcCorrect === '1';
+        btn.classList.add(ok ? 'border-emerald-400' : 'border-rose-400', ok ? 'bg-emerald-950/70' : 'bg-rose-950/70');
+        finishQuiz(ok);
+      });
+    });
+  }
+
+  function renderTypeQuiz() {
+    const body = document.getElementById('quiz-body');
+    const ans = activeQuiz.word.term;
+    const renderMask = () => ans.split('').map((ch, i) => (i < activeQuiz.hintShown || ch === ' ' ? ch : '_')).join(' ');
+    body.innerHTML = `
+      <div class="text-center py-2">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400">Type the word matching this definition</div>
+        <div class="text-sm sm:text-base font-bold text-white mt-2">${escapeHtml(activeQuiz.word.def)}</div>
+        <div id="type-mask" class="font-mono text-lg tracking-widest text-amber-300 mt-3">${escapeHtml(renderMask())}</div>
+      </div>
+      <div class="flex gap-2">
+        <input id="type-answer-input" type="text" autocomplete="off" placeholder="Type answer..." class="flex-1 bg-slate-950 border border-slate-600 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-indigo-400" />
+        <button id="btn-type-hint" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300">Hint</button>
+      </div>
+      <button id="btn-type-submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-bold text-white btn-pixel">Check Answer</button>
+    `;
+    const input = document.getElementById('type-answer-input');
+    setTimeout(() => input?.focus(), 60);
+    const submit = () => {
+      if (activeQuiz.resolved) return;
+      const guess = input.value.trim();
+      if (!guess) return;
+      const dist = levenshtein(guess, ans);
+      if (dist === 0) finishQuiz(true);
+      else if (dist <= 2 && guess.length > 3) {
+        document.getElementById('quiz-feedback').innerHTML = `<span class="text-amber-300">So close! Check spelling (${escapeHtml(guess)}).</span>`;
+      } else finishQuiz(false);
+    };
+    document.getElementById('btn-type-submit').addEventListener('click', submit);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    document.getElementById('btn-type-hint').addEventListener('click', () => {
+      if (activeQuiz.hintShown < ans.length) {
+        activeQuiz.hintShown++;
+        document.getElementById('type-mask').textContent = renderMask();
+      }
+    });
+  }
+
+  function renderMatchQuiz() {
+    const body = document.getElementById('quiz-body');
+    const others = VocabStore.getSmartDistractors(activeQuiz.word, 3);
+    const pairs = [activeQuiz.word, ...others];
+    const terms = [...pairs].sort(() => Math.random() - 0.5);
+    const defs = [...pairs].sort(() => Math.random() - 0.5);
+    let selTerm = null, selDef = null, matched = 0, mistakes = 0;
+
+    body.innerHTML = `
+      <div class="text-center text-xs text-slate-300 mb-1">Match all <b>4 pairs</b> to clear the challenge!</div>
+      <div class="grid grid-cols-2 gap-2">
+        <div id="match-terms" class="flex flex-col gap-1.5">
+          ${terms.map(p => `<button data-term="${escapeAttr(p.term)}" class="m-term p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 text-left transition">${escapeHtml(p.term)}</button>`).join('')}
+        </div>
+        <div id="match-defs" class="flex flex-col gap-1.5">
+          ${defs.map(p => `<button data-def-term="${escapeAttr(p.term)}" class="m-def p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-slate-200 text-left transition">${escapeHtml(p.def)}</button>`).join('')}
+        </div>
+      </div>
+    `;
+
+    const checkPair = () => {
+      if (!selTerm || !selDef) return;
+      if (selTerm.dataset.term === selDef.dataset.defTerm) {
+        selTerm.className = 'm-term p-2 rounded-xl bg-emerald-950/70 border border-emerald-400 text-xs font-bold text-emerald-300 text-left opacity-65 pointer-events-none';
+        selDef.className = 'm-def p-2 rounded-xl bg-emerald-950/70 border border-emerald-400 text-[11px] text-emerald-200 text-left opacity-65 pointer-events-none';
+        AudioSFX.play('coin');
+        matched++;
+        selTerm = null; selDef = null;
+        if (matched === pairs.length) finishQuiz(mistakes <= 2);
+      } else {
+        AudioSFX.play('wrong');
+        mistakes++;
+        selTerm.classList.remove('border-indigo-400', 'bg-indigo-950/70');
+        selDef.classList.remove('border-indigo-400', 'bg-indigo-950/70');
+        document.getElementById('quiz-feedback').innerHTML = `<span class="text-rose-400">Not a match! Try again (${mistakes} miss${mistakes === 1 ? '' : 'es'}).</span>`;
+        selTerm = null; selDef = null;
+      }
+    };
+
+    body.querySelectorAll('.m-term').forEach(btn => btn.addEventListener('click', () => {
+      body.querySelectorAll('.m-term').forEach(b => b.classList.remove('border-indigo-400', 'bg-indigo-950/70'));
+      btn.classList.add('border-indigo-400', 'bg-indigo-950/70');
+      selTerm = btn; checkPair();
+    }));
+    body.querySelectorAll('.m-def').forEach(btn => btn.addEventListener('click', () => {
+      body.querySelectorAll('.m-def').forEach(b => b.classList.remove('border-indigo-400', 'bg-indigo-950/70'));
+      btn.classList.add('border-indigo-400', 'bg-indigo-950/70');
+      selDef = btn; checkPair();
+    }));
+  }
+
+  function finishQuiz(ok) {
+    if (!activeQuiz || activeQuiz.resolved) return;
+    activeQuiz.resolved = true;
+    const fb = document.getElementById('quiz-feedback');
+    const q = activeQuiz;
+
+    if (ok) {
+      q.word.mastered = true;
+      VocabStore.save();
+      State.streak++;
+      addMomentum(35);
+      AudioSFX.play(q.kind === 'ambush' ? 'banish' : 'correct');
+      fb.innerHTML = `<span class="text-emerald-400">✓ Correct! ${escapeHtml(q.word.term)} = ${escapeHtml(q.word.def)}</span>`;
+
+      if (q.kind === 'gate') {
+        State.grid[q.ty][q.tx] = T.FLOOR;
+        State.gatesOpened++;
+        addScore(100);
+        State.coins += 25;
+        spawnParticles((q.tx + 0.5) * TILE_SIZE, (q.ty + 0.5) * TILE_SIZE, '#4ade80', 16);
+      } else if (q.kind === 'chest' || q.kind === 'decoy') {
+        State.grid[q.ty][q.tx] = T.FLOOR;
+        addScore(q.kind === 'decoy' ? 120 : 90);
+        State.coins += 40;
+      } else if (q.kind === 'ambush' && q.enemyRef) {
+        q.enemyRef.stunTimer = 8;
+        addScore(110);
+        spawnPopup(q.enemyRef.x * TILE_SIZE, q.enemyRef.y * TILE_SIZE - 12, 'BANISHED!', '#4ade80');
+      }
+      if (State.streak > 0 && State.streak % 5 === 0 && State.hearts < State.maxHearts) {
+        State.hearts++;
+        showToast('5-Streak Bonus! +1 Pixel Heart!', 'rose');
+      }
+    } else {
+      State.streak = 0;
+      State.reviewQueue.push(q.word);
+      AudioSFX.play('wrong');
+      fb.innerHTML = `<span class="text-rose-400">✗ Answer: <b>${escapeHtml(q.word.term)}</b> — ${escapeHtml(q.word.def)}</span>`;
+      if (q.kind === 'decoy') {
+        State.grid[q.ty][q.tx] = T.FLOOR;
+        State.score = Math.max(0, State.score - 50);
+        damagePlayer('MIMIC -50!');
+      } else if (q.kind === 'ambush') {
+        if (q.enemyRef) q.enemyRef.stunTimer = 3;
+        damagePlayer('AMBUSHED!');
+      } else if (q.kind === 'chest') {
+        State.grid[q.ty][q.tx] = T.FLOOR;
+      }
+    }
+    syncHUD();
+
+    setTimeout(() => {
+      document.getElementById('quiz-modal').classList.add('hidden');
+      document.getElementById('quiz-modal').classList.remove('flex');
+      activeQuiz = null;
+      State.paused = false;
+    }, ok ? 850 : 1550);
+  }
+
+  // --- 14. WANDERING RELIC MERCHANT SHOP ---
+  function openMerchantShop() {
+    State.paused = true;
+    document.getElementById('shop-coins').textContent = State.coins;
+    const m = document.getElementById('merchant-modal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+    // Remove merchant tile after opening so bumping repeatedly won't lock movement
+    const tx = Math.floor(State.player.x), ty = Math.floor(State.player.y);
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (inBounds(tx + dx, ty + dy) && State.grid[ty + dy][tx + dx] === T.MERCHANT) {
+        State.grid[ty + dy][tx + dx] = T.FLOOR;
+      }
+    }
+  }
+
+  function closeMerchantShop() {
+    const m = document.getElementById('merchant-modal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+    State.paused = false;
+  }
+
+  // --- 15. SANDBOX BUILDER LOGIC ---
+  const PALETTE_ITEMS = [
+    { tile: T.FLOOR, name: 'Floor', spr: null, bg: '#1e293b' },
+    { tile: T.WALL, name: 'Wall', spr: null, bg: '#475569' },
+    { tile: T.CRACKED_WALL, name: 'Crack', spr: () => Sprites.objects.crackedWall },
+    { tile: T.START, name: 'Start', spr: () => Sprites.heroes.wizard.right[0] },
+    { tile: T.EXIT, name: 'Exit', spr: () => Sprites.objects.exit[0] },
+    { tile: T.GATE, name: 'Gate', spr: () => Sprites.objects.gate },
+    { tile: T.PHASE_GATE, name: 'Phase', spr: () => Sprites.objects.phaseClosed[0] },
+    { tile: T.CHEST, name: 'Chest', spr: () => Sprites.objects.chest },
+    { tile: T.DECOY, name: 'Mimic', spr: () => Sprites.objects.decoy[1] },
+    { tile: T.CRYSTAL, name: 'Crystal', spr: () => Sprites.objects.crystal[0] },
+    { tile: T.PATROLLER, name: 'Slime', spr: () => Sprites.enemies.patroller[0] },
+    { tile: T.CHASER, name: 'Wraith', spr: () => Sprites.enemies.chaser[0] },
+    { tile: T.BRAZIER_UNLIT, name: 'Brazier', spr: () => Sprites.objects.brazierUnlit },
+    { tile: T.TORCH, name: 'Torch', spr: () => Sprites.objects.torch[0] },
+    { tile: T.BOULDER, name: 'Boulder', spr: () => Sprites.objects.boulder },
+    { tile: T.PLATE, name: 'Plate', spr: () => Sprites.objects.plate },
+    { tile: T.CRATE, name: 'Crate', spr: () => Sprites.objects.crate },
+    { tile: T.COIN, name: 'Coin', spr: () => Sprites.objects.coin[0] },
+    { tile: T.SPRITE, name: 'Sprite', spr: () => Sprites.objects.sprite[0] },
+    { tile: T.SPIKE, name: 'Spikes', spr: () => Sprites.objects.spikeOn },
+    { tile: T.POTION, name: 'Potion', spr: () => Sprites.objects.potion },
+    { tile: T.MERCHANT, name: 'Shop', spr: () => Sprites.objects.merchant },
+    { tile: T.WISP, name: 'Wisp', spr: () => Sprites.objects.wisp[0] },
+    { tile: T.SPEED_RUNE, name: 'Rune', spr: () => Sprites.objects.speedRune }
+  ];
+
+  function buildSandboxPalette() {
+    const pal = document.getElementById('sb-palette');
+    pal.innerHTML = '';
+    PALETTE_ITEMS.forEach(item => {
+      const btn = document.createElement('button');
+      btn.dataset.tile = item.tile;
+      btn.className = `sb-tile flex flex-col items-center gap-0.5 p-1.5 rounded-lg border ${item.tile === State.sandbox.tile ? 'border-indigo-400 bg-indigo-950/80' : 'border-slate-700 bg-slate-900 hover:bg-slate-800'} transition`;
+      const icon = document.createElement('canvas');
+      icon.width = 24; icon.height = 24;
+      icon.className = 'w-6 h-6 pixelated rounded';
+      const ig = icon.getContext('2d');
+      ig.fillStyle = item.bg || '#141e30';
+      ig.fillRect(0, 0, 24, 24);
+      if (item.spr) ig.drawImage(item.spr(), 0, 0);
+      const lbl = document.createElement('span');
+      lbl.className = 'text-[9px] font-bold text-slate-300';
+      lbl.textContent = item.name;
+      btn.appendChild(icon);
+      btn.appendChild(lbl);
+      btn.addEventListener('click', () => {
+        State.sandbox.tile = item.tile;
+        State.sandbox.tool = 'brush';
+        syncSandboxUI();
+      });
+      pal.appendChild(btn);
+    });
+  }
+
+  function syncSandboxUI() {
+    document.querySelectorAll('.sb-tool').forEach(b => {
+      const act = b.dataset.tool === State.sandbox.tool;
+      b.className = `sb-tool py-1.5 rounded-lg border text-[11px] font-bold ${act ? 'border-indigo-400 bg-indigo-900/70' : 'border-slate-700 bg-slate-800'}`;
+    });
+    document.querySelectorAll('.sb-bsize').forEach(b => {
+      const act = Number(b.dataset.bsize) === State.sandbox.brushSize;
+      b.className = `sb-bsize px-2 py-0.5 rounded text-[10px] font-bold ${act ? 'bg-indigo-700' : 'bg-slate-800'}`;
+    });
+    document.querySelectorAll('.sb-tile').forEach(b => {
+      const act = Number(b.dataset.tile) === State.sandbox.tile;
+      b.className = `sb-tile flex flex-col items-center gap-0.5 p-1.5 rounded-lg border transition ${act ? 'border-indigo-400 bg-indigo-950/80' : 'border-slate-700 bg-slate-900 hover:bg-slate-800'}`;
+    });
+  }
+
+  function pushUndo() {
+    State.sandbox.undoStack.push(State.grid.map(r => r.slice()));
+    if (State.sandbox.undoStack.length > 30) State.sandbox.undoStack.shift();
+    State.sandbox.redoStack = [];
+  }
+
+  function screenToTile(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const sx = clientX - rect.left - rect.width / 2;
+    const sy = clientY - rect.top - rect.height / 2;
+    const wx = sx / State.camera.zoom + State.camera.x;
+    const wy = sy / State.camera.zoom + State.camera.y;
+    return [Math.floor(wx / TILE_SIZE), Math.floor(wy / TILE_SIZE)];
+  }
+
+  function paintTileAt(tx, ty, tile) {
+    const s = State.sandbox.brushSize;
+    for (let dy = 0; dy < s; dy++) {
+      for (let dx = 0; dx < s; dx++) {
+        const x = tx + dx, y = ty + dy;
+        if (!inBounds(x, y)) continue;
+        if (tile === T.START || tile === T.EXIT) {
+          for (let ry = 0; ry < State.rows; ry++) for (let rx = 0; rx < State.cols; rx++) {
+            if (State.grid[ry][rx] === tile) State.grid[ry][rx] = T.FLOOR;
+          }
+        }
+        State.grid[y][x] = tile;
+      }
+    }
+  }
+
+  function floodFill(sx, sy, newTile) {
+    if (!inBounds(sx, sy)) return;
+    const oldTile = State.grid[sy][sx];
+    if (oldTile === newTile) return;
+    const stack = [[sx, sy]];
+    let safety = 0;
+    while (stack.length && safety++ < 2500) {
+      const [x, y] = stack.pop();
+      if (!inBounds(x, y) || State.grid[y][x] !== oldTile) continue;
+      State.grid[y][x] = newTile;
+      stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+  }
+
+  function enterScreen(mode) {
+    State.screen = mode;
+    document.getElementById('title-screen').classList.toggle('hidden', mode !== 'title');
+    document.getElementById('top-hud').classList.toggle('hidden', mode === 'title');
+    document.getElementById('sandbox-panel').classList.toggle('hidden', mode !== 'sandbox');
+    document.getElementById('sandbox-panel').classList.toggle('flex', mode === 'sandbox');
+    document.getElementById('missions-hud').classList.toggle('hidden', mode !== 'play');
+    document.getElementById('minimap-container').classList.toggle('hidden', mode === 'title');
+    document.getElementById('controls-hint').classList.toggle('hidden', mode !== 'play');
+    document.getElementById('touch-controls').classList.toggle('hidden', mode !== 'play');
+    document.getElementById('touch-controls').classList.toggle('flex', mode === 'play');
+    document.getElementById('btn-sandbox-toggle').textContent = mode === 'sandbox' ? 'Play!' : 'Builder';
+    updateEventBanner();
+    setTimeout(resizeCanvas, 20);
+  }
+
+  // --- 16. END MODAL, VOCAB MANAGER & IMPORT MODAL ---
+  function openEndModal(won) {
+    State.paused = true;
+    const m = document.getElementById('end-modal');
+    document.getElementById('end-badge').textContent = won ? 'STAGE CLEARED!' : 'GAME OVER';
+    document.getElementById('end-badge').className = `font-pixel text-sm mb-2 ${won ? 'text-emerald-300' : 'text-rose-400'}`;
+    document.getElementById('end-subtitle').textContent = won
+      ? `You mastered ${LEVEL_CONFIGS[State.levelIdx]?.name || 'your custom dungeon'}!`
+      : 'Your hero ran out of pixel hearts. Try again!';
+    const doneM = State.missions.filter(x => x.done).length;
+    document.getElementById('end-stats').innerHTML = `
+      <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400 text-[10px]">SCORE</div><div class="font-bold text-indigo-300 text-sm">${State.score}</div></div>
+      <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400 text-[10px]">COINS</div><div class="font-bold text-amber-300 text-sm">${State.coins}</div></div>
+      <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400 text-[10px]">WORD GATES</div><div class="font-bold text-emerald-300 text-sm">${State.gatesOpened}/${State.gatesTotal}</div></div>
+      <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400 text-[10px]">MISSIONS</div><div class="font-bold text-cyan-300 text-sm">${doneM}/${State.missions.length}</div></div>
+    `;
+    document.getElementById('btn-end-next').classList.toggle('hidden', !won);
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+
+  function syncDeckSelects() {
+    const opts = VocabStore.decks.map(d => `<option value="${escapeAttr(d.id)}" ${d.id === VocabStore.activeDeckId ? 'selected' : ''}>${escapeHtml(d.name)} (${d.words.length})</option>`).join('');
+    ['title-deck-select', 'vm-deck-select'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = opts;
+    });
+  }
+
+  function renderVocabManagerList() {
+    const deck = VocabStore.getActiveDeck();
+    const list = document.getElementById('vm-word-list');
+    if (!deck || !list) return;
+    if (!deck.words.length) {
+      list.innerHTML = `<div class="text-center text-xs text-slate-500 py-6">No words in this deck yet. Add one above or import a list!</div>`;
+      return;
+    }
+    list.innerHTML = deck.words.map((w, idx) => `
+      <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-amber-300">${escapeHtml(w.term)}</span>
+            ${w.mastered ? '<span class="px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-500/40 text-[9px] text-emerald-300 font-bold">MASTERED</span>' : ''}
+          </div>
+          <div class="text-slate-300 truncate">${escapeHtml(w.def)}</div>
+        </div>
+        <button data-del-word="${idx}" class="px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-800 text-rose-300 text-[10px] font-bold">Del</button>
+      </div>
+    `).join('');
+    list.querySelectorAll('[data-del-word]').forEach(btn => btn.addEventListener('click', () => {
+      deck.words.splice(Number(btn.dataset.delWord), 1);
+      VocabStore.save();
+      syncDeckSelects();
+      renderVocabManagerList();
+    }));
+  }
+
+  function updateImportPreview() {
+    const words = parseImportedWords(document.getElementById('import-textarea').value);
+    const box = document.getElementById('import-preview');
+    if (!words.length) {
+      box.innerHTML = `<div class="text-slate-500 text-center py-2">Parsed preview will appear here (0 words detected)</div>`;
+      return;
+    }
+    box.innerHTML = `<div class="text-emerald-300 font-bold mb-1">✓ Detected ${words.length} words</div>` +
+      words.slice(0, 10).map(w => `<div class="flex justify-between gap-2 py-0.5 border-b border-slate-800/70"><b class="text-amber-300">${escapeHtml(w.term)}</b><span class="text-slate-300 truncate">${escapeHtml(w.def)}</span></div>`).join('') +
+      (words.length > 10 ? `<div class="text-slate-500 mt-1">...and ${words.length - 10} more</div>` : '');
+  }
+
+  function customPrompt(title, defaultVal = '') {
+    return new Promise(resolve => {
+      const m = document.getElementById('prompt-modal');
+      const inp = document.getElementById('prompt-input');
+      document.getElementById('prompt-title').textContent = title;
+      inp.value = defaultVal;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      setTimeout(() => inp.focus(), 40);
+      const done = val => {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        document.getElementById('prompt-ok').onclick = null;
+        document.getElementById('prompt-cancel').onclick = null;
+        resolve(val);
+      };
+      document.getElementById('prompt-ok').onclick = () => done(inp.value.trim());
+      document.getElementById('prompt-cancel').onclick = () => done(null);
+      inp.onkeydown = e => { if (e.key === 'Enter') done(inp.value.trim()); if (e.key === 'Escape') done(null); };
+    });
+  }
+
+  function downloadJSON(data, filename) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function escapeAttr(s) { return escapeHtml(s); }
+
+  function renderTitleHeroPreviews() {
+    ['wizard', 'knight', 'ranger'].forEach(h => {
+      const c = document.getElementById(`preview-${h}`);
+      if (!c) return;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      g.clearRect(0, 0, c.width, c.height);
+      g.drawImage(Sprites.heroes[h].right[0], 0, 0);
+    });
+  }
+
+  // --- 17. EVENT BINDINGS ---
+  function bindEvents() {
+    window.addEventListener('resize', resizeCanvas);
+
+    // Keyboard Controls
+    window.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      Keys[e.code] = true;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') tryDash();
+      if (e.code === 'Space' || e.code === 'KeyE') performAction();
+      if (e.code === 'Tab' && State.screen !== 'title') {
+        e.preventDefault();
+        toggleSandbox();
+      }
+      if (e.code === 'KeyM') toggleMusic();
+      if (e.code === 'KeyV' && State.screen !== 'title') openVocabManager();
+    });
+    window.addEventListener('keyup', e => { Keys[e.code] = false; });
+
+    // Touch D-Pad & Action Buttons
+    document.querySelectorAll('.touch-dir').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const set = val => { TouchDir[dir] = val; };
+      btn.addEventListener('touchstart', e => { e.preventDefault(); AudioSFX.init(); set(true); }, { passive: false });
+      btn.addEventListener('touchend', e => { e.preventDefault(); set(false); });
+      btn.addEventListener('mousedown', () => set(true));
+      btn.addEventListener('mouseup', () => set(false));
+      btn.addEventListener('mouseleave', () => set(false));
+    });
+    document.getElementById('touch-dash').addEventListener('click', () => { AudioSFX.init(); tryDash(); });
+    document.getElementById('touch-act').addEventListener('click', () => { AudioSFX.init(); performAction(); });
+
+    // Title Screen Selection & Buttons
+    document.querySelectorAll('.hero-card').forEach(btn => btn.addEventListener('click', () => {
+      State.hero = btn.dataset.hero;
+      document.querySelectorAll('.hero-card').forEach(c => {
+        const act = c.dataset.hero === State.hero;
+        c.className = `hero-card flex flex-col items-center p-2 rounded-xl transition ${act ? 'border-2 border-indigo-400 bg-indigo-950/70' : 'border border-slate-700 bg-slate-800/70 hover:bg-slate-700/70'}`;
+      });
+    }));
+
+    document.querySelectorAll('.stage-card').forEach(btn => btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.stage);
+      State.levelIdx = idx;
+      document.getElementById('hud-level-select').value = String(idx);
+      loadLevel(idx);
+      document.querySelectorAll('.stage-card').forEach(c => {
+        const act = Number(c.dataset.stage) === idx;
+        c.className = `stage-card p-2.5 rounded-xl text-left transition ${act ? 'border-2 border-emerald-400 bg-emerald-950/60' : 'border border-slate-700 bg-slate-900/70 hover:bg-slate-800'}`;
+      });
+    }));
+
+    document.getElementById('title-deck-select').addEventListener('change', e => {
+      VocabStore.activeDeckId = e.target.value; VocabStore.save(); syncDeckSelects();
+    });
+    document.getElementById('title-challenge-mode').addEventListener('change', e => {
+      State.challengeMode = e.target.value; document.getElementById('hud-challenge-mode').value = e.target.value;
+    });
+    document.getElementById('title-intensity').addEventListener('change', e => {
+      State.intensity = e.target.value; document.getElementById('hud-intensity').value = e.target.value;
+    });
+
+    document.getElementById('btn-title-play').addEventListener('click', () => {
+      AudioSFX.init();
+      loadLevel(State.levelIdx);
+      enterScreen('play');
+      showToast('Use WASD/Arrows to move, Shift to Dash, Space/E to act!', 'indigo');
+    });
+    document.getElementById('btn-title-sandbox').addEventListener('click', () => {
+      AudioSFX.init();
+      loadLevel(State.levelIdx);
+      enterScreen('sandbox');
+      document.getElementById('sb-biome').value = State.biome;
+    });
+    document.getElementById('btn-title-import').addEventListener('click', openImportModal);
+    document.getElementById('btn-title-vocab').addEventListener('click', openVocabManager);
+
+    // Top HUD Buttons
+    document.getElementById('btn-home').addEventListener('click', () => enterScreen('title'));
+    document.getElementById('hud-level-select').addEventListener('change', e => loadLevel(Number(e.target.value)));
+    document.getElementById('btn-sandbox-toggle').addEventListener('click', toggleSandbox);
+    document.getElementById('btn-vocab-open').addEventListener('click', openVocabManager);
+    document.getElementById('btn-restart').addEventListener('click', () => loadLevel(State.levelIdx));
+    document.getElementById('hud-challenge-mode').addEventListener('change', e => {
+      State.challengeMode = e.target.value; document.getElementById('title-challenge-mode').value = e.target.value;
+    });
+    document.getElementById('hud-intensity').addEventListener('change', e => {
+      State.intensity = e.target.value; document.getElementById('title-intensity').value = e.target.value;
+      State.eventCooldown = State.intensity === 'chaotic' ? 12 : (State.intensity === 'calm' ? 42 : 24);
+    });
+    document.getElementById('btn-zoom-in').addEventListener('click', () => { State.camera.targetZoom = Math.min(4.0, +(State.camera.targetZoom + 0.5).toFixed(1)); syncHUD(); });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => { State.camera.targetZoom = Math.max(1.0, +(State.camera.targetZoom - 0.5).toFixed(1)); syncHUD(); });
+
+    const toggleBtn = (id, flag, onCls, offCls) => {
+      const btn = document.getElementById(id);
+      btn.addEventListener('click', () => {
+        State[flag] = !State[flag];
+        btn.className = State[flag] ? onCls : offCls;
+      });
+    };
+    toggleBtn('btn-fog', 'fogEnabled',
+      'px-2 py-1 rounded-lg border border-indigo-400/60 bg-indigo-950/70 text-[11px] font-semibold text-indigo-200 transition',
+      'px-2 py-1 rounded-lg border border-slate-600 bg-slate-800 text-[11px] font-semibold text-slate-400 transition');
+    toggleBtn('btn-enemies', 'enemiesEnabled',
+      'px-2 py-1 rounded-lg border border-rose-500/50 bg-rose-950/60 text-[11px] font-semibold text-rose-200 transition',
+      'px-2 py-1 rounded-lg border border-slate-600 bg-slate-800 text-[11px] font-semibold text-slate-400 transition');
+    toggleBtn('btn-hard', 'hardMode',
+      'px-2 py-1 rounded-lg border border-amber-500/60 bg-amber-950/60 text-[11px] font-semibold text-amber-200 transition',
+      'px-2 py-1 rounded-lg border border-slate-600 bg-slate-800 text-[11px] font-semibold text-slate-300 transition');
+    document.getElementById('btn-music').addEventListener('click', toggleMusic);
+    document.getElementById('btn-sound').addEventListener('click', e => {
+      AudioSFX.enabled = !AudioSFX.enabled;
+      e.target.className = AudioSFX.enabled
+        ? 'px-2 py-1 rounded-lg border border-emerald-500/50 bg-emerald-950/60 text-[11px] font-semibold text-emerald-200 transition'
+        : 'px-2 py-1 rounded-lg border border-slate-600 bg-slate-800 text-[11px] font-semibold text-slate-400 transition';
+    });
+
+    // Collapsible Missions Tracker
+    document.getElementById('btn-toggle-missions').addEventListener('click', () => {
+      const list = document.getElementById('missions-list');
+      const chev = document.getElementById('missions-chevron');
+      const hidden = list.classList.toggle('hidden');
+      chev.textContent = hidden ? '▸' : '▾';
+    });
+
+    // Merchant Shop
+    document.getElementById('btn-close-merchant').addEventListener('click', closeMerchantShop);
+    document.querySelectorAll('.shop-item').forEach(btn => btn.addEventListener('click', () => {
+      const item = btn.dataset.buy;
+      const prices = { boots: 100, shield: 120, reveal: 80, heart: 90 };
+      const cost = prices[item];
+      if (State.coins < cost) { showToast('Not enough Gold Coins!', 'rose'); AudioSFX.play('wrong'); return; }
+      State.coins -= cost;
+      AudioSFX.play('shop');
+      if (item === 'boots') { State.speedBootsTimer = 25; showToast('Speed Boots active for 25s!', 'cyan'); }
+      else if (item === 'shield') { State.shield = true; showToast('Aegis Shield equipped!', 'indigo'); }
+      else if (item === 'reveal') {
+        for (let y = 0; y < State.rows; y++) for (let x = 0; x < State.cols; x++) State.explored[y][x] = true;
+        showToast('Entire dungeon revealed!', 'emerald');
+      } else if (item === 'heart') {
+        State.hearts = Math.min(State.maxHearts, State.hearts + 1);
+        showToast('+1 Pixel Heart restored!', 'rose');
+      }
+      document.getElementById('shop-coins').textContent = State.coins;
+      syncHUD();
+    }));
+
+    // Sandbox Controls
+    document.getElementById('btn-sb-play').addEventListener('click', toggleSandbox);
+    document.querySelectorAll('.sb-tool').forEach(b => b.addEventListener('click', () => { State.sandbox.tool = b.dataset.tool; syncSandboxUI(); }));
+    document.querySelectorAll('.sb-bsize').forEach(b => b.addEventListener('click', () => { State.sandbox.brushSize = Number(b.dataset.bsize); syncSandboxUI(); }));
+    document.getElementById('btn-sb-undo').addEventListener('click', () => {
+      if (!State.sandbox.undoStack.length) return;
+      State.sandbox.redoStack.push(State.grid.map(r => r.slice()));
+      State.grid = State.sandbox.undoStack.pop();
+    });
+    document.getElementById('btn-sb-redo').addEventListener('click', () => {
+      if (!State.sandbox.redoStack.length) return;
+      State.sandbox.undoStack.push(State.grid.map(r => r.slice()));
+      State.grid = State.sandbox.redoStack.pop();
+    });
+    document.getElementById('sb-biome').addEventListener('change', e => { State.biome = e.target.value; });
+    document.querySelectorAll('.sb-gen').forEach(b => b.addEventListener('click', () => {
+      pushUndo();
+      const [c, r] = document.getElementById('sb-size').value.split('x').map(Number);
+      State.cols = c; State.rows = r;
+      State.grid = Generators[b.dataset.gen](c, r, Math.floor(Math.random() * 999999));
+      State.explored = Array.from({ length: r }, () => Array(c).fill(true));
+      State.camera.x = (c * TILE_SIZE) / 2;
+      State.camera.y = (r * TILE_SIZE) / 2;
+      showToast(`Generated ${b.textContent} (${c}×${r})!`, 'indigo');
+    }));
+    document.getElementById('sb-enemy-speed').addEventListener('input', e => {
+      State.enemySpeed = Number(e.target.value);
+      document.getElementById('enemy-speed-label').textContent = ['Slow', 'Normal', 'Fast'][State.enemySpeed - 1];
+    });
+    document.querySelectorAll('.sb-ev-btn').forEach(b => b.addEventListener('click', () => {
+      triggerWorldEvent(b.dataset.ev);
+      showToast(`Triggered ${b.textContent}!`, 'purple');
+    }));
+    document.getElementById('btn-sb-save').addEventListener('click', () => {
+      try {
+        localStorage.setItem('leximaze_custom_world', JSON.stringify({ biome: State.biome, grid: State.grid }));
+        showToast('Saved custom world locally!', 'emerald');
+      } catch (e) { showToast('Save failed (storage limit).', 'rose'); }
+    });
+    document.getElementById('btn-sb-load').addEventListener('click', () => {
+      try {
+        const raw = localStorage.getItem('leximaze_custom_world');
+        if (!raw) { showToast('No saved custom world found.', 'amber'); return; }
+        const data = JSON.parse(raw);
+        loadLevel(State.levelIdx, data.grid, data.biome);
+        document.getElementById('sb-biome').value = data.biome;
+        enterScreen('sandbox');
+        showToast('Loaded saved custom world!', 'emerald');
+      } catch (e) { showToast('Could not load saved world.', 'rose'); }
+    });
+    document.getElementById('btn-sb-export').addEventListener('click', () => downloadJSON({ biome: State.biome, grid: State.grid }, 'leximaze_world.json'));
+    document.getElementById('btn-sb-import').addEventListener('click', () => document.getElementById('sb-import-file').click());
+    document.getElementById('sb-import-file').addEventListener('change', e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const data = JSON.parse(rd.result);
+          if (Array.isArray(data.grid) && data.grid.length > 5) {
+            loadLevel(State.levelIdx, data.grid, data.biome || State.biome);
+            enterScreen('sandbox');
+            showToast('Imported custom world JSON!', 'emerald');
+          }
+        } catch (err) { showToast('Invalid world JSON file.', 'rose'); }
+      };
+      rd.readAsText(f);
+      e.target.value = '';
+    });
+
+    // Canvas Pointer Drawing / Panning in Sandbox Mode
+    const startPointer = (cx, cy) => {
+      if (State.screen !== 'sandbox') return;
+      State.sandbox.isDrawing = true;
+      const [tx, ty] = screenToTile(cx, cy);
+      if (State.sandbox.tool === 'pan') {
+        State.sandbox.panLast = [cx, cy];
+      } else if (State.sandbox.tool === 'fill') {
+        pushUndo(); floodFill(tx, ty, State.sandbox.tile);
+      } else if (State.sandbox.tool === 'rect') {
+        pushUndo(); State.sandbox.rectStart = [tx, ty];
+      } else {
+        pushUndo(); paintTileAt(tx, ty, State.sandbox.tool === 'erase' ? T.FLOOR : State.sandbox.tile);
+      }
+    };
+    const movePointer = (cx, cy) => {
+      if (State.screen !== 'sandbox' || !State.sandbox.isDrawing) return;
+      if (State.sandbox.tool === 'pan' && State.sandbox.panLast) {
+        const dx = cx - State.sandbox.panLast[0], dy = cy - State.sandbox.panLast[1];
+        State.camera.x -= dx / State.camera.zoom;
+        State.camera.y -= dy / State.camera.zoom;
+        State.sandbox.panLast = [cx, cy];
+      } else if (State.sandbox.tool === 'brush' || State.sandbox.tool === 'erase') {
+        const [tx, ty] = screenToTile(cx, cy);
+        paintTileAt(tx, ty, State.sandbox.tool === 'erase' ? T.FLOOR : State.sandbox.tile);
+      }
+    };
+    const endPointer = (cx, cy) => {
+      if (State.screen !== 'sandbox' || !State.sandbox.isDrawing) return;
+      if (State.sandbox.tool === 'rect' && State.sandbox.rectStart) {
+        const [x0, y0] = State.sandbox.rectStart;
+        const [x1, y1] = screenToTile(cx, cy);
+        for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) {
+          for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) {
+            if (inBounds(x, y)) State.grid[y][x] = State.sandbox.tile;
+          }
+        }
+      }
+      State.sandbox.isDrawing = false;
+      State.sandbox.rectStart = null;
+      State.sandbox.panLast = null;
+    };
+
+    canvas.addEventListener('mousedown', e => startPointer(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => movePointer(e.clientX, e.clientY));
+    window.addEventListener('mouseup', e => endPointer(e.clientX, e.clientY));
+    canvas.addEventListener('touchstart', e => { if (e.touches[0]) startPointer(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    canvas.addEventListener('touchmove', e => { if (e.touches[0]) movePointer(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    canvas.addEventListener('touchend', e => { if (e.changedTouches[0]) endPointer(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
+
+    // Click Minimap to Pan Camera in Sandbox
+    miniCanvas.addEventListener('click', e => {
+      if (State.screen !== 'sandbox') return;
+      const rect = miniCanvas.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+      State.camera.x = nx * State.cols * TILE_SIZE;
+      State.camera.y = ny * State.rows * TILE_SIZE;
+    });
+
+    // End Modal Buttons
+    document.getElementById('btn-end-retry').addEventListener('click', () => {
+      document.getElementById('end-modal').classList.add('hidden');
+      document.getElementById('end-modal').classList.remove('flex');
+      loadLevel(State.levelIdx);
+    });
+    document.getElementById('btn-end-next').addEventListener('click', () => {
+      document.getElementById('end-modal').classList.add('hidden');
+      document.getElementById('end-modal').classList.remove('flex');
+      const next = (State.levelIdx + 1) % LEVEL_CONFIGS.length;
+      document.getElementById('hud-level-select').value = String(next);
+      loadLevel(next);
+    });
+    document.getElementById('btn-end-home').addEventListener('click', () => {
+      document.getElementById('end-modal').classList.add('hidden');
+      document.getElementById('end-modal').classList.remove('flex');
+      enterScreen('title');
+    });
+
+    // Import Word List Modal
+    document.getElementById('btn-close-import').addEventListener('click', closeImportModal);
+    document.getElementById('import-textarea').addEventListener('input', updateImportPreview);
+    document.getElementById('btn-import-sample').addEventListener('click', () => {
+      document.getElementById('import-deck-name').value = 'Adventure Starter List';
+      document.getElementById('import-textarea').value =
+        'tenacious - holding firm; persistent\nserendipity, finding valuable things by chance\nalacrity: brisk and cheerful readiness\nobscure\tnot clearly expressed or easily understood\nvivid - producing strong, clear images in the mind';
+      updateImportPreview();
+    });
+    const handleImportFile = file => {
+      if (!file) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        document.getElementById('import-textarea').value = String(rd.result || '');
+        if (!document.getElementById('import-deck-name').value.trim()) {
+          document.getElementById('import-deck-name').value = file.name.replace(/\.[^.]+$/, '');
+        }
+        updateImportPreview();
+      };
+      rd.readAsText(file);
+    };
+    document.getElementById('import-file-input').addEventListener('change', e => handleImportFile(e.target.files?.[0]));
+    const dz = document.getElementById('import-dropzone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('bg-amber-900/50'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('bg-amber-900/50'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault(); dz.classList.remove('bg-amber-900/50');
+      handleImportFile(e.dataTransfer.files?.[0]);
+    });
+    document.getElementById('btn-import-confirm').addEventListener('click', () => {
+      const words = parseImportedWords(document.getElementById('import-textarea').value);
+      if (!words.length) { showToast('Please paste or upload at least 1 valid word pair.', 'rose'); return; }
+      const name = document.getElementById('import-deck-name').value.trim() || `Imported Deck ${VocabStore.decks.length + 1}`;
+      const id = 'deck_' + Date.now();
+      VocabStore.decks.push({ id, name, words });
+      VocabStore.activeDeckId = id;
+      VocabStore.save();
+      syncDeckSelects();
+      renderVocabManagerList();
+      closeImportModal();
+      showToast(`Imported "${name}" (${words.length} words)!`, 'emerald');
+    });
+
+    // Vocab Manager Modal
+    document.getElementById('btn-close-vocab').addEventListener('click', closeVocabManager);
+    document.getElementById('btn-vocab-import-open').addEventListener('click', () => { closeVocabManager(); openImportModal(); });
+    document.getElementById('btn-vocab-export').addEventListener('click', () => downloadJSON({ decks: VocabStore.decks }, 'leximaze_vocab_decks.json'));
+    document.getElementById('vm-deck-select').addEventListener('change', e => {
+      VocabStore.activeDeckId = e.target.value; VocabStore.save(); syncDeckSelects(); renderVocabManagerList();
+    });
+    document.getElementById('btn-vm-new-deck').addEventListener('click', async () => {
+      const name = await customPrompt('New deck name:', 'Custom Deck');
+      if (!name) return;
+      const id = 'deck_' + Date.now();
+      VocabStore.decks.push({ id, name, words: [] });
+      VocabStore.activeDeckId = id;
+      VocabStore.save();
+      syncDeckSelects();
+      renderVocabManagerList();
+    });
+    document.getElementById('btn-vm-del-deck').addEventListener('click', () => {
+      if (VocabStore.decks.length <= 1) { showToast('Keep at least one vocabulary deck.', 'amber'); return; }
+      VocabStore.decks = VocabStore.decks.filter(d => d.id !== VocabStore.activeDeckId);
+      VocabStore.activeDeckId = VocabStore.decks[0].id;
+      VocabStore.save();
+      syncDeckSelects();
+      renderVocabManagerList();
+    });
+    document.getElementById('btn-vm-add-word').addEventListener('click', () => {
+      const term = document.getElementById('vm-term').value.trim();
+      const def = document.getElementById('vm-def').value.trim();
+      const hint = document.getElementById('vm-hint').value.trim();
+      if (!term || !def) { showToast('Enter both a word and its definition.', 'amber'); return; }
+      VocabStore.getActiveDeck().words.push({ term, def, hint, mastered: false });
+      document.getElementById('vm-term').value = '';
+      document.getElementById('vm-def').value = '';
+      document.getElementById('vm-hint').value = '';
+      VocabStore.save();
+      syncDeckSelects();
+      renderVocabManagerList();
+    });
+  }
+
+  function toggleSandbox() {
+    if (State.screen === 'sandbox') {
+      loadLevel(State.levelIdx, State.grid, State.biome);
+      enterScreen('play');
+      showToast('Play-testing your dungeon!', 'emerald');
+    } else {
+      enterScreen('sandbox');
+      document.getElementById('sb-biome').value = State.biome;
+      showToast('Sandbox Builder active — click tiles to paint!', 'indigo');
+    }
+  }
+
+  function toggleMusic() {
+    AudioSFX.musicEnabled = !AudioSFX.musicEnabled;
+    const btn = document.getElementById('btn-music');
+    btn.className = AudioSFX.musicEnabled
+      ? 'px-2 py-1 rounded-lg border border-indigo-500/50 bg-indigo-950/60 text-[11px] font-semibold text-indigo-200 transition'
+      : 'px-2 py-1 rounded-lg border border-slate-600 bg-slate-800 text-[11px] font-semibold text-slate-400 transition';
+    showToast(`Adaptive BGM ${AudioSFX.musicEnabled ? 'ON' : 'OFF'}`, 'indigo');
+  }
+
+  function openImportModal() {
+    State.paused = true;
+    updateImportPreview();
+    document.getElementById('import-modal').classList.remove('hidden');
+    document.getElementById('import-modal').classList.add('flex');
+  }
+  function closeImportModal() {
+    document.getElementById('import-modal').classList.add('hidden');
+    document.getElementById('import-modal').classList.remove('flex');
+    if (State.screen === 'play') State.paused = false;
+  }
+  function openVocabManager() {
+    State.paused = true;
+    syncDeckSelects();
+    renderVocabManagerList();
+    document.getElementById('vocab-modal').classList.remove('hidden');
+    document.getElementById('vocab-modal').classList.add('flex');
+  }
+  function closeVocabManager() {
+    document.getElementById('vocab-modal').classList.add('hidden');
+    document.getElementById('vocab-modal').classList.remove('flex');
+    if (State.screen === 'play') State.paused = false;
+  }
+
+  // --- 18. MAIN GAME LOOP ---
+  let lastTs = 0;
+  function gameLoop(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000 || 0.016));
+    lastTs = ts;
+    update(dt);
+    render();
+    requestAnimationFrame(gameLoop);
+  }
+
+  window.addEventListener('load', () => {
+    try {
+      initSprites();
+      VocabStore.load();
+      importLingoSparkList();
+      syncDeckSelects();
+      buildSandboxPalette();
+      renderTitleHeroPreviews();
+      loadLevel(0);
+      resizeCanvas();
+      bindEvents();
+      enterScreen('title');
+      requestAnimationFrame(gameLoop);
+    } catch (err) {
+      console.error('LexiMaze initialization error:', err);
+    }
+  });
+  </script>
+</body>
+</html>

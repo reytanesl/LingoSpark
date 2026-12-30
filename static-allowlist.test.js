@@ -25,7 +25,7 @@ export const BLOCKED = [
 
 export const ALLOWED = [
     '/', '/index.html', '/admin.html', '/shop.html', '/penalty-match.html', '/vocab-auction.html',
-    '/board-game-challenge.html', '/esl-millionaire.html', '/vocab-scenes.html',
+    '/board-game-challenge.html', '/esl-millionaire.html', '/leximaze.html', '/vocab-scenes.html',
     '/site-design.css', '/live-room.css', '/penalty-match.css', '/vocab-auction.css',
     '/live-game-client.js', '/live-entry.js', '/word-cannon-client.js', '/lucky-lanterns-fx.js',
     '/penalty-match-core.js', '/vocab-auction-bank.js', '/vocab-auction-chips.js', '/demo-sets.js',
