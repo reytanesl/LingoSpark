@@ -316,14 +316,15 @@ body.ls-editorial.wp-active .container {
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 0.75rem;
     align-items: start;
-    background: var(--ls-card);
-    border: 1px solid var(--ls-line);
+    background: #D12F78;
+    border: 0;
+    color: #fff;
     border-radius: 16px;
     overflow: hidden;
     text-decoration: none;
-    color: inherit;
+    min-width: 0;
     min-height: 100%;
-    padding: 1.05rem 1.05rem 1.1rem;
+    padding: 1.1rem 1.15rem 1.15rem;
     box-shadow: var(--ls-shade);
 }
 .ls-game-icon {
@@ -332,24 +333,50 @@ body.ls-editorial.wp-active .container {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--ls-navy);
+    color: #fff;
     font-size: 1.9rem;
     line-height: 1;
 }
-.ls-game:hover .ls-game-icon { color: var(--ls-crimson); }
 .ls-game-body { display: contents; }
 .ls-game h2 {
     grid-column: 1;
     grid-row: 1;
     margin: 0;
     align-self: center;
+    min-width: 0;
     font-size: 1.12rem;
-    color: var(--ls-navy);
+    line-height: 1.2;
+    color: #fff;
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
-.ls-game p { grid-column: 1 / -1; margin: 0.55rem 0 0; color: var(--ls-muted); font-size: 0.92rem; line-height: 1.4; }
-.ls-game .ls-go { grid-column: 1 / -1; margin-top: 0.55rem; color: var(--ls-crimson); font-weight: 700; font-size: 0.92rem; }
-.ls-game:hover { border-color: #d9d1c3; box-shadow: var(--ls-shade-hover); }
+.ls-game p {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0.55rem 0 0;
+    color: #fff;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.ls-game .ls-go { grid-column: 1 / -1; margin-top: 0.65rem; color: #fff; font-weight: 700; font-size: 0.92rem; }
+.ls-game:hover { box-shadow: var(--ls-shade-hover); }
+.ls-games .ls-game:nth-child(6n+1),
+.ls-games .ls-game:nth-child(6n+5) {
+    background: #1F6FBF;
+}
+.ls-games .ls-game:nth-child(6n+2),
+.ls-games .ls-game:nth-child(6n+6) {
+    background: #D12F78;
+}
+.ls-games .ls-game:nth-child(6n+3),
+.ls-games .ls-game:nth-child(6n+4) {
+    background: #1C8544;
+}
+.ls-games .ls-game:hover .ls-game-icon,
+.ls-games .ls-game:hover h2,
+.ls-games .ls-game:hover p,
+.ls-games .ls-game:hover .ls-go { color: #fff; }
 
 .ls-list {
     display: grid;
