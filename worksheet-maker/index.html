@@ -6,29 +6,29 @@
   <title>Lesson Creator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Barlow:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     :root {
       /* LingoSpark site-design tokens */
-      --sd-red: #C8102E;
-      --sd-red-hi: #E23A52;
-      --sd-red-deep: #8E0B22;
-      --sd-burgundy: #6E0F27;
-      --sd-navy: #012169;
-      --sd-navy-deep: #00133F;
-      --sd-cream: #FFF4E8;
-      --sd-bg-top: #FFF7F6;
-      --sd-bg-bottom: #FBE6E4;
-      --sd-blush: #FBE6E4;
-      --sd-chip: #FFF0EE;
-      --sd-chip-border: #F3CFCB;
-      --sd-line: #F0D5D2;
-      --sd-muted: #5B5566;
-      --sd-card-shadow: 0 0 0 4px rgba(200, 16, 46, 0.06), 0 14px 30px rgba(78, 10, 30, 0.10);
-      --sd-radius: 22px;
-      --font-primary: 'Poppins', system-ui, sans-serif;
-      --font-body: 'Nunito', system-ui, sans-serif;
+      --sd-red: #C81B38;
+      --sd-red-hi: #C81B38;
+      --sd-red-deep: #A8142D;
+      --sd-burgundy: #0E1E4A;
+      --sd-navy: #0E1E4A;
+      --sd-navy-deep: #193170;
+      --sd-cream: #FAF8F4;
+      --sd-bg-top: #FAF8F4;
+      --sd-bg-bottom: #FAF8F4;
+      --sd-blush: #FAF8F4;
+      --sd-chip: #FAF8F4;
+      --sd-chip-border: #E8E3D9;
+      --sd-line: #E8E3D9;
+      --sd-muted: #565E70;
+      --sd-card-shadow: 0 1px 2px rgba(14, 30, 74, 0.04), 0 8px 18px rgba(14, 30, 74, 0.05);
+      --sd-radius: 16px;
+      --font-primary: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
       --font: var(--font-body);
       --slide-font: 'Inter', 'Segoe UI', Arial, sans-serif;
       --royal-blue: var(--sd-navy);
@@ -53,7 +53,7 @@
     html { font-size: 90%; }
     body {
       font-family: var(--font-body);
-      background: var(--sd-bg-top) linear-gradient(180deg, var(--sd-bg-top) 0%, var(--sd-bg-bottom) 100%) fixed;
+      background: #FAF8F4;
       color: var(--text-dark);
       line-height: 1.6;
       min-height: 100vh;
@@ -2050,6 +2050,28 @@
     }
     .pdf-print-root.student .transcript-print { display:none !important; }
     .pdf-print-root .transcript-print.tp-page { display:block !important; }
+
+    header.site-header {
+      border-bottom: 1px solid #E8E3D9;
+      box-shadow: 0 6px 16px rgba(14, 30, 74, 0.04);
+    }
+    .lang-tabs { background: #FAF8F4; border-color: #E8E3D9; }
+    .lang-tabs button.active {
+      background: #0E1E4A;
+      box-shadow: none;
+    }
+    .panel {
+      border: 1px solid #E8E3D9;
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(14, 30, 74, 0.04), 0 8px 18px rgba(14, 30, 74, 0.05);
+    }
+    .step-num { background: #0E1E4A; box-shadow: none; }
+    .btn-primary, .btn-red {
+      background: #C81B38;
+      box-shadow: 0 1px 2px rgba(14, 30, 74, 0.04), 0 8px 18px rgba(14, 30, 74, 0.05);
+    }
+    .btn-outline { border: 1px solid #0E1E4A; }
+    .pl-class-row label.is-selected { background: #0E1E4A; border-color: #0E1E4A; box-shadow: none; }
   </style>
 </head>
 <body class="student">

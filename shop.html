@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -373,22 +373,48 @@
         }
     </style>
     <link rel="stylesheet" href="site-design.css">
+    <link rel="stylesheet" href="site-editorial.css">
+    <script src="site-chrome.js" defer></script>
 </head>
-<body class="sd-page-shop">
-    <header>
-        <div class="header-inner">
-            <div class="main-logo-container">
-                <a href="/"><img class="main-logo-img" src="assets/brand/lingospark-logo-red.svg" alt="LingoSpark — Gamify Your Words" width="604" height="223"></a>
-            </div>
-            <div class="auth-bar">
-                <div class="auth-bar-left">
-                    <a href="/" class="auth-nav-btn"><i class="fa-solid fa-house"></i> Gry</a>
-                    <a href="/shop.html" class="auth-nav-btn active"><i class="fa-solid fa-bag-shopping"></i> Shop</a>
-                    <a href="https://buymeacoffee.com/lingospark/extras" class="auth-nav-btn auth-premium-btn" target="_blank" rel="noopener"><i class="fa-solid fa-crown"></i> Buy Me a Coffee</a>
+<body class="sd-page-shop ls-editorial">
+    <header class="ls-header">
+        <div class="ls-header-inner">
+            <a class="ls-wordmark" href="/#/home" aria-label="LingoSpark">
+                <span class="ls-wordmark-lingo">Lingo</span><span class="ls-wordmark-spark">Spark</span>
+                <svg class="ls-spark" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0.6 9.15 6.1 14.8 8 9.15 9.9 8 15.4 6.85 9.9 1.2 8 6.85 6.1Z"/></svg>
+            </a>
+            <nav class="ls-nav" aria-label="Główne">
+                <a href="/#/home" data-ls-i18n="games">Gry i słownictwo</a>
+                <a href="/#/writing" data-ls-i18n="exams">Egzaminy AI</a>
+                <a href="/shop.html" data-ls-i18n="shop">Sklep PDF</a>
+                <a href="/#/home" data-ls-i18n="pricing">Cennik</a>
+            </nav>
+            <div class="ls-header-actions">
+                <div class="ls-lang" role="group" aria-label="Język">
+                    <button type="button" data-lang="pl" aria-pressed="true">PL</button>
+                    <button type="button" data-lang="en" aria-pressed="false">EN</button>
                 </div>
+                <a class="ls-login" id="ls-login-btn" href="/#/home" data-ls-i18n="login">Zaloguj</a>
+                <a class="ls-admin" id="ls-admin-link" href="/admin.html" hidden data-ls-i18n="admin">Admin</a>
+                <a class="ls-live-pill" href="/#/live/host">Live Spark ✦</a>
+                <button type="button" class="ls-burger" id="ls-burger" aria-label="Menu" aria-expanded="false" aria-controls="ls-drawer"><span></span><span></span><span></span></button>
             </div>
         </div>
     </header>
+    <div class="ls-drawer" id="ls-drawer">
+        <div class="ls-drawer-panel">
+            <a href="/#/home" data-ls-close data-ls-i18n="games">Gry i słownictwo</a>
+            <a href="/#/writing" data-ls-close data-ls-i18n="exams">Egzaminy AI</a>
+            <a href="/shop.html" data-ls-i18n="shop">Sklep PDF</a>
+            <a href="/#/home" data-ls-close data-ls-i18n="pricing">Cennik</a>
+            <a class="ls-drawer-link" href="/#/home" data-ls-i18n="login">Zaloguj</a>
+            <a class="ls-drawer-link" id="ls-admin-drawer" href="/admin.html" hidden data-ls-i18n="admin">Admin</a>
+            <div class="ls-lang" role="group" aria-label="Język">
+                <button type="button" data-lang="pl" aria-pressed="true">PL</button>
+                <button type="button" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+        </div>
+    </div>
 
     <main class="wrap">
         <section class="hero">
@@ -397,7 +423,7 @@
                     <h1 id="shop-title">Sklep dla nauczyciela i ucznia</h1>
                     <p id="shop-intro"></p>
                 </div>
-                <div class="lang-switch" role="group" id="lang-switch" aria-label="Language">
+                <div class="lang-switch" role="group" id="lang-switch" aria-label="Language" hidden>
                     <button type="button" data-lang="pl" class="active">PL</button>
                     <button type="button" data-lang="en">EN</button>
                 </div>
@@ -431,14 +457,14 @@
         <p class="note" id="shop-note"></p>
     </main>
 
-    <p class="site-copyright">© <span id="year"></span> Karol Senk, LingoSpark</p>
+    <footer class="ls-footer site-copyright">© <span id="year"></span> Karol Sęk · LingoSpark <a href="mailto:karolsenk@gmail.com">karolsenk@gmail.com</a></footer>
 
     <script src="shop/catalog.js"></script>
     <script>
         const shop = window.LS_SHOP || { products: [], bmcShop: 'https://buymeacoffee.com/lingospark/extras' };
         const bmc = shop.bmcShop || 'https://buymeacoffee.com/lingospark/extras';
-        const LANG_KEY = 'ls_shop_lang';
-        let lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'pl';
+        const LANG_KEY = 'ls_lang';
+        let lang = (localStorage.getItem(LANG_KEY) || localStorage.getItem('ls_shop_lang')) === 'en' ? 'en' : 'pl';
         let categoryFilter = 'all';
         let examFilter = 'all';
 
@@ -627,9 +653,20 @@
                 const next = btn.dataset.lang === 'en' ? 'en' : 'pl';
                 if (next === lang) return;
                 lang = next;
-                localStorage.setItem(LANG_KEY, lang);
+                if (window.lsSetLang) window.lsSetLang(next);
+                else {
+                    localStorage.setItem(LANG_KEY, lang);
+                    localStorage.setItem('ls_shop_lang', lang);
+                }
                 applyLanguage();
             });
+        });
+
+        window.addEventListener('ls-lang', (ev) => {
+            const next = ev.detail === 'en' ? 'en' : 'pl';
+            if (next === lang) return;
+            lang = next;
+            applyLanguage();
         });
 
         applyLanguage();

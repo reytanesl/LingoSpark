@@ -94,12 +94,15 @@
         ['learn', 'clone', '#2f6fde', ['Ucz się słówek', 'Learn words'], ['Fiszki, Memory Flip, Word Repair, sceny', 'Flashcards, Memory Flip, Word Repair, scenes'], ''],
         ['games', 'gamepad', '#0e8a8a', ['Szybkie gry', 'Quick games'], ['Speed Match, Penalty Match, Wordpost Ollie, Bomb, Grid, Auction', 'Speed Match, Penalty Match, Wordpost Ollie, Bomb, Grid, Auction'], ''],
         ['primary', 'children', '#f2a900', ['Szkoła podstawowa', 'Primary school'], ['Dyktando, klocki, sceny i więcej', 'Dictation, blocks, scenes and more'], 'A1–A2'],
-        ['sets', 'folder-open', '#1B2A4A', ['Moje zestawy słówek', 'My word sets'], ['Utwórz, wczytaj, udostępnij', 'Create, load, share'], ''],
+        ['sets', 'folder-open', '#1B2A4A', ['Twoje zestawy', 'Your sets'], ['Utwórz, wczytaj, udostępnij', 'Create, load, share'], ''],
     ];
     function vpHomeAction(id) {
         if (VP_PICKERS[id]) return { kind: 'sub', sub: id };
         if (id === 'sets') return { kind: 'fn', fn: 'openWordSets' };
         if (id === 'te') return { kind: 'hash', hash: '#/writing' };
+        if (id === 'bomb') return { kind: 'hash', hash: '#/setup/bomb?level=' + currentLevel() };
+        if (id === 'worksheets') return { kind: 'hash', hash: '#/worksheets' };
+        if (id === 'team') return { kind: 'hash', hash: '#/team' };
         return null;
     }
     /** Old Tests & Exams sub-routes that moved to Vocab practice. */
@@ -143,59 +146,102 @@
     // ---------------- browser ----------------
     const LS_KEY = 'ls_te_lang';
     let current = '';
-    function lang() { try { return localStorage.getItem(LS_KEY) === 'pl' ? 'pl' : 'en'; } catch { return 'en'; } }
+    function lang() {
+        try {
+            const g = localStorage.getItem('ls_lang');
+            if (g === 'en' || g === 'pl') return g;
+            return localStorage.getItem(LS_KEY) === 'en' ? 'en' : 'pl';
+        } catch { return 'pl'; }
+    }
     function L(pair) { return pair ? (lang() === 'pl' ? pair[0] : pair[1]) : ''; }
     function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
     const SOON = ['wkrótce', 'soon'];
 
     function hasAccess() { const a = root.authState; return !!(a && a.hasAccess); }
-    function lockHtml(gated) { return gated && !hasAccess() ? `<span class="te-lock" title="${esc(L(['Wymaga planu Premium lub zgody nauczyciela', 'Needs a Premium plan or teacher approval']))}"><i class="fa-solid fa-lock"></i> Premium</span>` : ''; }
-    function card(id, icon, color, name, sub, tag, extra = '', gated = false) {
-        return `<button type="button" class="te-card${extra}" data-te="${esc(id)}"${gated && !hasAccess() ? ' data-te-locked="1"' : ''}><span class="te-ic" style="background:${color}"><i class="fa-solid fa-${icon}"></i></span><span class="te-txt"><b>${esc(L(name))}${tag ? ` <span class="te-tag">${esc(tag)}</span>` : ''}${lockHtml(gated)}</b><small>${esc(L(sub))}</small></span></button>`;
+    function lockHtml(gated) { return gated && !hasAccess() ? `<span class="te-lock" title="${esc(L(['Wymaga planu Premium lub zgody nauczyciela', 'Needs a Premium plan or teacher approval']))}">Premium</span>` : ''; }
+    function currentLevel() {
+        try { const v = sessionStorage.getItem('ls_home_level'); return v === 'b1' || v === 'b2' || v === 'primary' ? v : 'e8'; } catch { return 'e8'; }
+    }
+    function card(id, icon, color, name, sub, tag, extra = '', gated = false, go) {
+        const soon = extra.includes('is-soon');
+        const action = soon ? L(SOON) : (go || L(['Otwórz →', 'Open →']));
+        const kicker = tag || (gated && !hasAccess() ? 'Premium' : '');
+        return `<button type="button" class="te-card${extra}" data-te="${esc(id)}"${gated && !hasAccess() ? ' data-te-locked="1"' : ''}>${kicker ? `<span class="ls-kicker">${esc(kicker)}</span>` : ''}<b>${esc(L(name))}</b><small>${esc(L(sub))}</small><span class="ls-go">${esc(action)}</span></button>`;
     }
     function top(back, icon, color, title) {
-        return `<div class="te-top"><button type="button" class="te-back" data-te-back="${esc(back ? 'home' : '')}" aria-label="${esc(L(['Wróć', 'Back']))}">←<span class="te-back-l"> ${esc(back ? L(back) : L(['Wróć', 'Back']))}</span></button><h2><span class="te-ic te-ic--sm" style="background:${color}"><i class="fa-solid fa-${icon}"></i></span>${esc(title)}</h2>
-            <div class="te-lang" role="group" aria-label="Language"><button type="button" data-te-lang="en" class="${lang() === 'en' ? 'on' : ''}" aria-pressed="${lang() === 'en'}">EN</button><button type="button" data-te-lang="pl" class="${lang() === 'pl' ? 'on' : ''}" aria-pressed="${lang() === 'pl'}">PL</button></div></div>`;
+        return `<div class="te-top"><button type="button" class="te-back" data-te-back="${esc(back ? 'home' : '')}">← ${esc(back ? L(back) : L(['Wróć', 'Back']))}</button><h2>${esc(title)}</h2></div>`;
     }
     function crumbs(list) { return `<div class="te-crumbs">${list.map((c, i) => `<span class="te-crumb${i ? '' : ' on'}">${esc(c)}</span>`).join('')}</div>`; }
+    function head(title, linkId, linkLabel) {
+        return `<div class="ls-section-head"><h2>${esc(title)}</h2>${linkId ? `<button type="button" class="te-link" data-te="${esc(linkId)}">${esc(linkLabel)}</button>` : ''}</div>`;
+    }
+    function pickerCards(pickers, id, go) {
+        let i = 0;
+        return pickers[id].groups.map(([g, games]) => (g ? `<p class="te-sec">${esc(L(g))}</p>` : '') + `<div class="te-grid">${games.map((x) => card(`game:${id}:${i++}`, x[0], x[1], x[2], x[3], '', '', isGated(x[4]), go)).join('')}</div>`).join('');
+    }
+    function levelBar() {
+        const cur = currentLevel();
+        const pills = [
+            ['e8', ['E8 · Ósmoklasista (A2)', 'E8 · Grade 8 (A2)']],
+            ['b1', ['Matura podstawowa (B1)', 'Matura basic (B1)']],
+            ['b2', ['Matura rozszerzona (B2+)', 'Matura extended (B2+)']],
+            ['primary', ['Klasy 1–6', 'Grades 1–6']],
+        ];
+        return `<div class="te-level"><div class="ls-pills" role="group" aria-label="${esc(L(['Poziom', 'Level']))}">${pills.map(([id, n]) => `<button type="button" class="ls-pill" data-ls-level="${id}" aria-pressed="${id === cur}">${esc(L(n))}</button>`).join('')}</div><button type="button" class="ls-paste te-paste" data-te="sets">${esc(L(['Wklej własną listę EN = PL →', 'Paste your own EN = PL list →']))}</button></div>`;
+    }
 
     const TE_NAME = ['Testy i egzaminy', 'Tests & Exams'];
     const VP_NAME = ['Ćwiczenia ze słówek', 'Vocab practice'];
     function teHomeHtml() {
+        const exams = HOME.filter(([id]) => EXAMS[id]);
+        const more = HOME.filter(([id]) => !EXAMS[id]);
         return top('', 'graduation-cap', '#C8102E', L(TE_NAME))
-            + `<p class="te-lead">${esc(L(['Do czego się przygotowujesz?', 'What are you preparing for?']))}</p>`
-            + `<div class="te-grid">${HOME.map(([id, ic, c, n, s, tag]) => card(id, ic, c, n, s, tag, '', homeGated(id))).join('')}</div>`
-            + `<button type="button" class="te-ai" data-te="ai"><span class="te-bot"><i class="fa-solid fa-robot"></i><i class="fa-solid fa-star te-spark"></i></span><span class="te-bubble">${esc(L(['Porozmawiaj z AI', 'Talk with AI']))}${lockHtml(homeGated('ai'))}</span></button>`
-            + `<p class="te-cross"><button type="button" data-te="vp">${esc(L(['Darmowe gry i ćwiczenia ze słówek → Ćwiczenia ze słówek', 'Free word games & practice → Vocab practice']))}</button></p>`;
+            + `<p class="te-lead">${esc(L(['Wybierz egzamin albo krótsze ćwiczenie.', 'Pick an exam or a shorter practice set.']))}</p>`
+            + head(L(['Egzaminy', 'Exams']))
+            + `<div class="te-grid te-grid--4">${exams.map(([id, ic, c, n, s, tag]) => card(id, ic, c, n, s, tag, '', homeGated(id))).join('')}</div>`
+            + head(L(['Ćwiczenia i AI', 'Practice and AI']), 'ai', L(['Porozmawiaj z AI →', 'Talk with AI →']))
+            + `<div class="te-grid">${more.map(([id, ic, c, n, s, tag]) => card(id, ic, c, n, s, tag, '', homeGated(id))).join('')}${card('ai', 'robot', '#6b2bbf', ['Porozmawiaj z AI', 'Talk with AI'], ['Mówienie i scenki egzaminacyjne', 'Speaking and exam role-plays'], '', '', homeGated('ai'))}</div>`
+            + `<p class="te-cross"><button type="button" data-te="vp">${esc(L(['Gry i słownictwo →', 'Games and vocabulary →']))}</button><button type="button" data-te="primary">${esc(L(['Klasy 1–6 →', 'Grades 1–6 →']))}</button><button type="button" data-te="worksheets">${esc(L(['Karty pracy →', 'Worksheets →']))}</button></p>`;
     }
     function vpHomeHtml() {
+        const primary = currentLevel() === 'primary';
+        const play = L(['Zagraj →', 'Play →']);
+        const practise = L(['Ćwicz →', 'Practise →']);
+        const games = primary
+            ? head(L(['Klasy 1–6', 'Grades 1–6']), 'primary', L(['Wszystkie gry →', 'All games →'])) + pickerCards(VP_PICKERS, 'primary', play)
+            : head(L(['Gry i słownictwo', 'Games and vocabulary']))
+                + `<div class="te-grid te-grid--4">${card('bomb', 'bomb', '#1B2A4A', ['Bomb Defusal', 'Bomb Defusal'], ['Rozbrój bombę słówkami zanim skończy się czas', 'Defuse the bomb with vocabulary before time runs out'], '', '', false, play)}${card('games', 'gavel', '#e07a1f', ['Vocab Auction', 'Vocab Auction'], ['Licytuj poprawne pary i zdania ze słówek', 'Bid on the correct word pairs and sentences'], '', '', false, play)}${card('games', 'gamepad', '#0e8a8a', ['Speed & Penalty Match', 'Speed & Penalty Match'], ['Szybki mecz językowy, rzuty karne i Grid Territory', 'A fast language match, penalties and Grid Territory'], '', '', false, play)}${card('learn', 'clone', '#2f6fde', ['Fiszki i powtórki', 'Flashcards and review'], ['Flashcards, Memory Flip, Word Repair i Vocab Scenes', 'Flashcards, Memory Flip, Word Repair and Vocab Scenes'], '', '', false, practise)}</div>`;
         return top('', 'spell-check', '#2f6fde', L(VP_NAME))
-            + `<p class="te-lead">${esc(L(['Ucz się i graj słówkami — za darmo.', 'Learn and play with words — free.']))}</p>`
-            + `<div class="te-grid te-grid--2">${VP_HOME.map(([id, ic, c, n, s, tag]) => card(id, ic, c, n, s, tag, '', vpHomeGated(id))).join('')}</div>`
-            + `<p class="te-cross"><button type="button" data-te="te"><i class="fa-solid fa-graduation-cap"></i> ${esc(L(['Przygotowanie do egzaminów → Testy i egzaminy', 'Exam preparation → Tests & Exams']))}</button></p>`;
+            + `<p class="te-lead">${esc(L(['Wybierz poziom albo wklej listę z lekcji — grasz od razu.', 'Pick a level or paste a lesson list — play at once.']))}</p>`
+            + levelBar()
+            + games
+            + head(L(['Listy, klasy i tablica', 'Lists, grades and the board']))
+            + `<div class="te-grid te-grid--4">${VP_HOME.filter(([id]) => id === 'primary' || id === 'sets').map(([id, ic, c, n, s, tag]) => card(id, ic, c, n, s, tag || L(['Za darmo', 'Free']), '', vpHomeGated(id))).join('')}${card('worksheets', 'file-lines', '#1B2A4A', ['Worksheet Maker', 'Worksheet Maker'], ['Karty pracy z listy słówek', 'Worksheets from a word list'], 'Premium · 5 zł', '', true)}${card('team', 'users', '#1B2A4A', ['Team Challenge', 'Team Challenge'], ['Tryb drużynowy na tablicę', 'Team mode for the classroom board'], L(['Za darmo', 'Free']))}</div>`
+            + `<p class="te-cross"><button type="button" data-te="te">${esc(L(['Testy i egzaminy →', 'Tests and exams →']))}</button></p>`;
     }
     function examHtml(exam) {
         const e = EXAMS[exam];
         const tiles = SKILLS.map(([sk, ic, c, n, s]) => {
             const a = skillAction(exam, sk);
             const soon = a.kind === 'soon';
-            return card(`skill:${exam}:${sk}`, ic, c, n, soon ? SOON : s, soon ? L(SOON) : '', soon ? ' is-soon' : '', isGated(a));
+            return card(`skill:${exam}:${sk}`, ic, c, n, s, e.level, soon ? ' is-soon' : '', isGated(a), soon ? L(SOON) : L(['Ćwicz →', 'Practise →']));
         }).join('');
         return top(TE_NAME, e.icon, e.color, L(e.name)) + crumbs([e.level, L(['Co ćwiczysz?', 'What do you want to practise?'])])
-            + `<div class="te-grid">${tiles}</div><p class="te-sec">${esc(L(['Pełny egzamin', 'Full exam']))}</p>`
-            + `<div class="te-mini"><button type="button" class="is-soon" data-te="skill:${exam}:mock"><i class="fa-solid fa-stopwatch"></i> ${esc(L(e.mock))} (${esc(L(SOON))})</button><button type="button" data-te="skill:${exam}:results">${esc(L(['Moje wyniki i błędy', 'My results & mistakes']))}</button></div>`;
+            + head(L(['Umiejętności', 'Skills']))
+            + `<div class="te-grid">${tiles}</div>`
+            + head(L(['Pełny egzamin', 'Full exam']))
+            + `<div class="te-mini"><button type="button" class="is-soon" data-te="skill:${exam}:mock">${esc(L(e.mock))} · ${esc(L(SOON))}</button><button type="button" data-te="skill:${exam}:results">${esc(L(['Moje wyniki i błędy →', 'My results and mistakes →']))}</button></div>`;
     }
     function pickerHtml(pickers, id, backName) {
         const p = pickers[id];
-        let i = 0;
-        const groups = p.groups.map(([g, games]) => (g ? `<p class="te-sec">${esc(L(g))}</p>` : '') + `<div class="te-grid">${games.map((x) => card(`game:${id}:${i++}`, x[0], x[1], x[2], x[3], '', '', isGated(x[4]))).join('')}</div>`).join('');
-        return top(backName, p.icon, p.color, L(p.title)) + crumbs(p.crumbs.map(L)) + groups + (p.note ? `<p class="te-lead" style="margin-top:12px">${esc(L(p.note))}</p>` : '');
+        const go = id === 'learn' ? L(['Ćwicz →', 'Practise →']) : L(['Zagraj →', 'Play →']);
+        return top(backName, p.icon, p.color, L(p.title)) + crumbs(p.crumbs.map(L)) + pickerCards(pickers, id, go) + (p.note ? `<p class="te-lead">${esc(L(p.note))}</p>` : '');
     }
 
     const SUITES = {
         te: { section: 'section-writing', elId: 'te-suite', base: '#/writing', pickers: PICKERS, valid: (sub) => !!(EXAMS[sub] || PICKERS[sub]),
             html: (cur) => (EXAMS[cur] ? examHtml(cur) : PICKERS[cur] ? pickerHtml(PICKERS, cur, TE_NAME) : teHomeHtml()),
-            homeAct: (key) => homeAction(key) || (key === 'ai' ? { kind: 'sub', sub: 'ai' } : key === 'vp' ? { kind: 'hash', hash: '#/vocab' } : null) },
+            homeAct: (key) => homeAction(key) || (key === 'ai' ? { kind: 'sub', sub: 'ai' } : key === 'vp' ? { kind: 'hash', hash: '#/vocab' } : key === 'primary' ? { kind: 'hash', hash: '#/vocab/primary' } : key === 'worksheets' ? { kind: 'hash', hash: '#/worksheets' } : null) },
         vp: { section: 'section-vocab', elId: 'vp-suite', base: '#/vocab', pickers: VP_PICKERS, valid: (sub) => !!VP_PICKERS[sub],
             html: (cur) => (VP_PICKERS[cur] ? pickerHtml(VP_PICKERS, cur, VP_NAME) : vpHomeHtml()),
             homeAct: (key) => vpHomeAction(key) },
@@ -269,11 +315,23 @@
     function bind(el, k) {
         el.addEventListener('click', (ev) => {
             const langBtn = ev.target.closest('[data-te-lang]');
-            if (langBtn) { try { localStorage.setItem(LS_KEY, langBtn.dataset.teLang); } catch { /* ignore */ } render('te'); render('vp'); return; }
+            if (langBtn) { try { localStorage.setItem(LS_KEY, langBtn.dataset.teLang); localStorage.setItem('ls_lang', langBtn.dataset.teLang); } catch { /* ignore */ } render('te'); render('vp'); return; }
+            const levelBtn = ev.target.closest('[data-ls-level]');
+            if (levelBtn) {
+                if (typeof root.openHomeLevel === 'function') root.openHomeLevel(levelBtn.dataset.lsLevel);
+                else if (typeof root.applyHomeLevel === 'function') { root.applyHomeLevel(levelBtn.dataset.lsLevel); render(k); }
+                return;
+            }
             const back = ev.target.closest('[data-te-back]');
             if (back) { if (back.dataset.teBack === 'home') go(k, ''); else if (typeof root.goBack === 'function') root.goBack(); else location.hash = '#/home'; return; }
             const t = ev.target.closest('[data-te]');
             if (t) run(k, actionFor(t.dataset.te, k));
+        });
+    }
+    if (typeof window !== 'undefined') {
+        window.addEventListener('ls-lang', () => {
+            if (document.getElementById('te-suite')) render('te');
+            if (document.getElementById('vp-suite')) render('vp');
         });
     }
     root.TestsExams = { ...api, show, showVocab, lang, actionFor };

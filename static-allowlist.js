@@ -29,7 +29,6 @@ export const PUBLIC_SCRIPTS = new Set([
     'demo-sets.js',
     'frank-paragraphs.js',
     'frank-options.js',
-    'home-redesign.js',
     'wordset-import-core.js',
     'wordset-import-ui.js',
     'live-entry.js',
@@ -59,6 +58,7 @@ export const PUBLIC_SCRIPTS = new Set([
     'word-cannon-client.js',
     'word-cannon-fx.js',
     'word-board-engine.js',
+    'site-chrome.js',
 ]);
 
 /**

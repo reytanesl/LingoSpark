@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +11,7 @@
     <!-- Google Fonts Import -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Poppins:wght@700;800&family=Luckiest+Guy&family=Fredoka:wght@500;600&family=Oswald:wght@500;600;700&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;700&family=Poppins:wght@700;800&family=Luckiest+Guy&family=Fredoka:wght@500;600&family=Oswald:wght@500;600;700&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     
     <!-- FontAwesome for sleek icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -22,7 +22,6 @@
     <link rel="stylesheet" href="live-entry.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js" defer></script>
     <script src="demo-sets.js"></script>
-    <script src="home-redesign.js"></script>
     <script src="matura-mistakes.js"></script>
     <link rel="stylesheet" href="tests-exams.css">
     <script src="tests-exams.js"></script>
@@ -4295,40 +4294,67 @@
         /* Lucky Lanterns styles live in lucky-lanterns.css */
     </style>
     <link rel="stylesheet" href="site-design.css">
-    <link rel="stylesheet" href="site-design-home-flat.css">
     <link rel="stylesheet" href="live-room.css">
+    <link rel="stylesheet" href="site-editorial.css">
+    <script src="site-chrome.js" defer></script>
 </head>
-<body>
+<body class="ls-editorial ls-home-landing">
 
-    <header>
-        <div class="header-inner">
-            <div class="header-side header-side--left">
-                <a href="#/live/host" class="hub-live-quiz-circle" aria-label="Live Spark" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true">
-                    <span class="hub-live-quiz-text">Live Spark</span>
-                </a>
-            </div>
-            <div class="main-logo-container">
-                <a href="#/home" class="main-logo-link" onclick="return goHome(event)" aria-label="LingoSpark home">
-                    <img class="main-logo-img" src="assets/brand/lingospark-logo-red.svg" alt="LingoSpark — Gamify Your Words" width="604" height="223">
-                </a>
-            </div>
-            <div class="header-side header-side--right" aria-hidden="true"></div>
-            <div class="auth-bar" id="auth-bar">
-                <div class="auth-bar-left" id="auth-bar-left">
-                    <a href="/shop.html" class="auth-nav-btn" id="auth-nav-shop"><i class="fa-solid fa-bag-shopping"></i> Shop</a>
-                    <a href="https://buymeacoffee.com/lingospark/extras" id="auth-nav-premium" class="auth-nav-btn auth-premium-btn" target="_blank" rel="noopener" style="display:none;"><i class="fa-solid fa-crown"></i> Go Premium</a>
-                    <button type="button" class="auth-nav-btn" id="auth-nav-mysets" onclick="openWordSets()" style="display:none;"><i class="fa-solid fa-book"></i> Word Sets</button>
-                    <button type="button" class="auth-nav-btn" id="auth-nav-progress" onclick="openMyProgress()" style="display:none;"><i class="fa-solid fa-chart-line"></i> My Progress</button>
+    <header class="ls-header">
+        <div class="ls-header-inner">
+            <a class="ls-wordmark" href="#/home" onclick="return goHome(event)" aria-label="LingoSpark">
+                <span class="ls-wordmark-lingo">Lingo</span><span class="ls-wordmark-spark">Spark</span>
+                <svg class="ls-spark" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0.6 9.15 6.1 14.8 8 9.15 9.9 8 15.4 6.85 9.9 1.2 8 6.85 6.1Z"/></svg>
+            </a>
+            <nav class="ls-nav" aria-label="Główne">
+                <a href="#/home" data-ls-scroll="ls-games" data-ls-i18n="games">Gry i słownictwo</a>
+                <a href="#/writing" data-ls-i18n="exams">Egzaminy AI</a>
+                <a href="/shop.html" data-ls-i18n="shop">Sklep PDF</a>
+                <a href="#/home" data-ls-scroll="ls-pricing" data-ls-i18n="pricing">Cennik</a>
+            </nav>
+            <div class="ls-header-actions">
+                <div class="ls-lang" role="group" aria-label="Język">
+                    <button type="button" data-lang="pl" aria-pressed="true">PL</button>
+                    <button type="button" data-lang="en" aria-pressed="false">EN</button>
                 </div>
-                <div class="auth-bar-right" id="auth-bar-right"></div>
+                <button type="button" class="ls-login" id="ls-login-btn" data-ls-i18n="login" onclick="openAuthModal('login')">Zaloguj</button>
+                <a class="ls-admin" id="ls-admin-link" href="/admin.html" hidden data-ls-i18n="admin">Admin</a>
+                <a class="ls-live-pill" href="#/live/host" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true">Live Spark ✦</a>
+                <button type="button" class="ls-menu-btn" id="about-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="about-panel" onclick="toggleAboutPanel()"><span></span><span></span><span></span></button>
+                <button type="button" class="ls-burger" id="ls-burger" aria-label="Menu" aria-expanded="false" aria-controls="ls-drawer"><span></span><span></span><span></span></button>
             </div>
         </div>
+        <div class="auth-bar" id="auth-bar" hidden>
+            <div class="auth-bar-left" id="auth-bar-left">
+                <a href="/shop.html" id="auth-nav-shop">Sklep</a>
+                <a href="https://buymeacoffee.com/lingospark/extras" id="auth-nav-premium" style="display:none;">Premium</a>
+                <button type="button" id="auth-nav-mysets" onclick="openWordSets()" style="display:none;">Zestawy</button>
+                <button type="button" id="auth-nav-progress" onclick="openMyProgress()" style="display:none;">Postępy</button>
+            </div>
+            <div class="auth-bar-right" id="auth-bar-right"></div>
+        </div>
     </header>
+    <div class="ls-drawer" id="ls-drawer">
+        <div class="ls-drawer-panel">
+            <a href="#/home" data-ls-scroll="ls-games" data-ls-close data-ls-i18n="games">Gry i słownictwo</a>
+            <a href="#/writing" data-ls-close data-ls-i18n="exams">Egzaminy AI</a>
+            <a href="/shop.html" data-ls-i18n="shop">Sklep PDF</a>
+            <a href="#/home" data-ls-scroll="ls-pricing" data-ls-close data-ls-i18n="pricing">Cennik</a>
+            <button type="button" class="ls-drawer-link" data-ls-close onclick="openAuthModal('login')" data-ls-i18n="login">Zaloguj</button>
+            <button type="button" class="ls-drawer-link" data-ls-close onclick="toggleAboutPanel(); showMenuView('about')" data-ls-i18n="about">O serwisie</button>
+            <button type="button" class="ls-drawer-link" data-ls-close onclick="toggleAboutPanel(); showMenuView('howto')" data-ls-i18n="howto">Jak grać</button>
+            <a class="ls-drawer-link" id="ls-admin-drawer" href="/admin.html" hidden data-ls-i18n="admin">Admin</a>
+            <div class="ls-lang" role="group" aria-label="Język">
+                <button type="button" data-lang="pl" aria-pressed="true">PL</button>
+                <button type="button" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+        </div>
+    </div>
 
     <div class="about-panel" id="about-panel" aria-hidden="true">
         <div class="menu-nav" role="tablist" aria-label="Menu sections">
-            <button type="button" class="menu-nav-btn active" id="menu-btn-about" role="tab" aria-selected="true" aria-controls="menu-view-about" onclick="showMenuView('about')">About</button>
-            <button type="button" class="menu-nav-btn" id="menu-btn-howto" role="tab" aria-selected="false" aria-controls="menu-view-howto" onclick="showMenuView('howto')">How to play</button>
+            <button type="button" class="menu-nav-btn active" id="menu-btn-about" role="tab" aria-selected="true" aria-controls="menu-view-about" onclick="showMenuView('about')" data-ls-i18n="about">O serwisie</button>
+            <button type="button" class="menu-nav-btn" id="menu-btn-howto" role="tab" aria-selected="false" aria-controls="menu-view-howto" onclick="showMenuView('howto')" data-ls-i18n="howto">Jak grać</button>
         </div>
 
         <div id="menu-view-about" class="menu-view active" role="tabpanel" aria-labelledby="menu-btn-about">
@@ -4351,60 +4377,60 @@
 
         <div id="menu-view-howto" class="menu-view" role="tabpanel" aria-labelledby="menu-btn-howto">
             <div class="about-guide">
-                <h2>How to play — short guide</h2>
-                <p>Open a section from the home squares, pick a game, then follow the setup screen if it asks for a word list.</p>
+                <h2>Jak grać — krótki przewodnik</h2>
+                <p>Na stronie głównej wybierz poziom albo wklej listę z lekcji, potem otwórz grę. Jeśli ekran konfiguracji o to poprosi, wklej słownik.</p>
 
-                <h3>Vocab Review</h3>
-                <div class="guide-item"><strong>Classic Flashcards</strong><p>Paste a glossary, flip each card, then mark Know / Don’t know. Unknown cards stay in the deck until you master them.</p></div>
-                <div class="guide-item"><strong>Memory Flip</strong><p>Find matching term-definition pairs by flipping two cards at a time. Clear the board in as few attempts as possible.</p></div>
-                <div class="guide-item"><strong>Word Repair</strong><p>You get a definition plus a broken spelling. Type the correct term to repair it and build a streak.</p></div>
-                <div class="guide-item"><strong>Speed Match Sprint</strong><p>Race the clock: tap the term that matches each definition. Correct answers add time and streak points; mistakes cost seconds.</p></div>
-                <div class="guide-item"><strong>Vocabulary Bomb Defusal</strong><p>Race the timer: type the matching word. Correct answers add time; mistakes take time away. Don’t let the bomb explode!</p></div>
-                <div class="guide-item"><strong>Grid Territory</strong><p>Tic-tac-toe with vocab. Claim a square by answering correctly. Play solo vs a bot (bot skips questions) or two players/teams.</p></div>
-                <div class="guide-item"><strong>Vocab Auction</strong><p>Bet chips on the word or phrase that matches the definition. Higher confidence can win more — wrong bids cost chips. Use a built-in level or your own list. Play solo or as 2 players. When you are logged in, every term and definition you play is added to your “Vocab Auction” set.</p></div>
-                <div class="guide-item"><strong>Penalty Match</strong><p>A word and a meaning flash up together. Tap <strong>MATCH</strong> (or press Space) when they are a real pair: +10. Tapping a wrong pair costs 5, letting a real pair slip by costs 2, and letting a wrong pair pass is the right call. First to 100 wins. Pick a built-in level, a demo set, one of your word sets or the list you loaded in LingoSpark; choose Slow, Medium or Fast.</p></div>
-                <div class="guide-item"><strong>Wordpost Ollie</strong><p>A London platformer. Ollie or Maya runs, jumps and delivers letters while catching the English or Polish word that matches the clue. Six districts are open. If you loaded a glossary in LingoSpark (<code>Term = Definition</code>), the game uses that list.</p></div>
-                <div class="guide-item"><strong>Share or export a word list</strong><p>In Word Sets, use <strong>Share</strong> to copy a student link, or <strong>Export</strong> to download a clean glossary (<code>Term = Definition</code>, one per line). Students open a share link without signing in — the glossary loads into Vocab Review. Use the unlink button to turn sharing off.</p></div>
+                <h3>Ćwiczenia ze słówek</h3>
+                <div class="guide-item"><strong>Klasyczne fiszki</strong><p>Wklej słownik, odwracaj karty i oznacz Znam / Nie znam. Nieznane karty wracają, aż je opanujesz.</p></div>
+                <div class="guide-item"><strong>Memory Flip</strong><p>Znajdź pary termin–definicja, odwracając dwie karty naraz. Wyczyść planszę w jak najmniejszej liczbie prób.</p></div>
+                <div class="guide-item"><strong>Word Repair</strong><p>Dostajesz definicję i zepsutą pisownię. Wpisz poprawne słowo i buduj serię.</p></div>
+                <div class="guide-item"><strong>Speed Match Sprint</strong><p>Wyścig z czasem: stuknij termin pasujący do definicji. Dobra odpowiedź dodaje czas, błąd go zabiera.</p></div>
+                <div class="guide-item"><strong>Vocabulary Bomb Defusal</strong><p>Wyścig z zegarem: wpisz pasujące słowo. Dobra odpowiedź dodaje czas, błąd go zabiera. Nie pozwól, by bomba wybuchła.</p></div>
+                <div class="guide-item"><strong>Grid Territory</strong><p>Kółko i krzyżyk ze słówek. Zajmij pole, odpowiadając poprawnie. Graj sam z botem albo w dwie osoby lub drużyny.</p></div>
+                <div class="guide-item"><strong>Vocab Auction</strong><p>Licytuj żetonami słowo lub frazę pasującą do definicji. Wyższa pewność może dać więcej — zła licytacja kosztuje żetony. Wybierz wbudowany poziom albo własną listę. Graj solo albo we dwoje. Po zalogowaniu każde zagrane hasło trafia do zestawu „Vocab Auction”.</p></div>
+                <div class="guide-item"><strong>Penalty Match</strong><p>Słowo i znaczenie pojawiają się razem. Stuknij <strong>MATCH</strong> (albo spację), gdy to prawdziwa para: +10. Zła para kosztuje 5, przepuszczona prawdziwa para 2, a przepuszczenie złej pary jest poprawne. Wygrywa pierwszy do 100. Wybierz poziom, zestaw demo, swój zestaw albo listę z LingoSpark oraz tempo Wolno, Średnio lub Szybko.</p></div>
+                <div class="guide-item"><strong>Wordpost Ollie</strong><p>Platformówka po Londynie. Ollie albo Maya biegnie, skacze i dostarcza listy, łapiąc angielskie albo polskie słowo pasujące do podpowiedzi. Otwartych jest sześć dzielnic. Jeśli w LingoSpark wczytasz słownik (<code>Termin = Definicja</code>), gra użyje tej listy.</p></div>
+                <div class="guide-item"><strong>Udostępnianie i eksport listy</strong><p>W Twoich zestawach użyj <strong>Udostępnij</strong>, by skopiować link dla ucznia, albo <strong>Eksportuj</strong>, by pobrać słownik (<code>Termin = Definicja</code>, jedno w wierszu). Uczeń otwiera link bez logowania. Przycisk odłączenia wyłącza udostępnianie.</p></div>
 
                 <h3>Live Spark</h3>
-                <div class="guide-item"><strong>Live Spark</strong><p>Teachers sign in and host a live classroom race. Choose Solo Race, Captain &amp; Crew, Hot Spark Relay, Lucky Lanterns, Word Cannon, or Stamp Rush. At least 2 players join with a room code and nickname (4+ for team race modes; Stamp Rush allows 1+).</p></div>
-                <div class="guide-item"><strong>Stamp Rush</strong><p>Post-office race: the host pastes 12+ lines in the lobby — <code>answer + question</code>, or <code>cue + answer + question</code> for word formation. Everyone shares the same 12-stamp tray; each player gets a unique order. Recognise = tap the stamp; Realise = type the answer (or a changed form of the cue). Faster stamps score bonus points.</p></div>
+                <div class="guide-item"><strong>Live Spark</strong><p>Nauczyciel loguje się i prowadzi grę na żywo. Wybierz Solo Race, Captain &amp; Crew, Hot Spark Relay, Lucky Lanterns, Word Cannon albo Stamp Rush. Co najmniej 2 graczy dołącza kodem pokoju i nickiem (4+ w trybach drużynowych; Stamp Rush od 1 gracza). Interfejs Live Spark zostaje po angielsku.</p></div>
+                <div class="guide-item"><strong>Stamp Rush</strong><p>Wyścig pocztowy: prowadzący wkleja w lobby co najmniej 12 wierszy — <code>odpowiedź + pytanie</code> albo <code>podpowiedź + odpowiedź + pytanie</code> przy słowotwórstwie. Wszyscy mają tę samą tacę 12 znaczków, każdy w innej kolejności. Recognise = stuknij znaczek; Realise = wpisz odpowiedź. Szybsze znaczki dają bonus.</p></div>
 
                 <h3>Team Challenge</h3>
-                <div class="guide-item"><strong>Board Game Challenge</strong><p>2–4 players on a shared board: choose a theme, roll the dice, answer tasks (customisable), survive bonus/trap squares, and hit Finish with an exact roll. Best on a classroom screen.</p></div>
-                <div class="guide-item"><strong>ESL Millionaire</strong><p>Quiz-show style: climb 15 money levels with 50:50, Phone a Friend, and Ask the Audience. Save a question bank, or paste a set for one session only (level | question | correct | wrong ×3). Great on a classroom projector.</p></div>
-                <div class="guide-item"><strong>Sentence Scramble</strong><p>Race to rebuild correct sentences from scrambled words. Great on a classroom projector.</p></div>
-                <div class="guide-item"><strong>Quintagrams</strong><p>Solve five clues using every jumbled letter exactly once.</p></div>
-                <div class="guide-item"><strong>Wordle</strong><p>Guess the hidden five-letter word in six tries. Use letter colour feedback to narrow it down.</p></div>
-                <div class="guide-item"><strong>Word Chain</strong><p>Connect vocabulary into chains under time pressure — keep the links valid and keep going.</p></div>
-                <div class="guide-item"><strong>Word Board</strong><p>Scrabble-style classroom board: paste 5+ vocab words to build the letter bag (not a checklist to finish). Each team draws an independent rack. Students may play list words or other words — you decide challenges. Optional turn timer; hide the list from the class if you like.</p></div>
-                <div class="guide-item"><strong>Word Board (classic)</strong><p>The original Canva Word Board for free tile play without a pasted list.</p></div>
+                <div class="guide-item"><strong>Board Game Challenge</strong><p>2–4 graczy na wspólnej planszy: wybierz temat, rzuć kostką, wykonaj zadania, omijaj pułapki i wejdź na metę dokładnym rzutem. Najlepiej na tablicy w klasie.</p></div>
+                <div class="guide-item"><strong>ESL Millionaire</strong><p>Teleturniej: 15 poziomów, 50:50, telefon do przyjaciela i pytanie do publiczności. Zapisz bank pytań albo wklej zestaw na jedną sesję (poziom | pytanie | poprawna | 3 błędne).</p></div>
+                <div class="guide-item"><strong>Sentence Scramble</strong><p>Ułóż poprawne zdania z pomieszanych słów. Dobrze działa na projektorze.</p></div>
+                <div class="guide-item"><strong>Quintagrams</strong><p>Rozwiąż pięć haseł, używając każdej pomieszanej litery dokładnie raz.</p></div>
+                <div class="guide-item"><strong>Wordle</strong><p>Odgadnij ukryte pięcioliterowe słowo w sześciu próbach. Kolory liter zawężają wybór.</p></div>
+                <div class="guide-item"><strong>Word Chain</strong><p>Łącz słownictwo w łańcuchy pod presją czasu — pilnuj poprawnych powiązań.</p></div>
+                <div class="guide-item"><strong>Word Board</strong><p>Plansza w stylu Scrabble: wklej co najmniej 5 słów, by zbudować worek liter (to nie lista do odhaczenia). Każda drużyna dostaje własny stojak. Uczniowie mogą układać słowa z listy albo inne — o sporach decydujesz Ty. Opcjonalny limit czasu tury; listę można schować przed klasą.</p></div>
+                <div class="guide-item"><strong>Word Board (klasyczny)</strong><p>Oryginalna plansza Canva do swobodnej gry kafelkami bez wklejonej listy.</p></div>
 
-                <h3>Writing Suite</h3>
-                <div class="guide-item"><strong>In your own time</strong><p>Personalised 15–20 minute practice: set age, class, level, interests and task preferences. Lessons adapt from your feedback. Lower levels get Polish instructions; older or B1+ students can switch instructions to English.</p></div>
+                <h3>Pisanie i egzaminy</h3>
+                <div class="guide-item"><strong>In your own time</strong><p>Spersonalizowana praktyka na 15–20 minut: wiek, klasa, poziom, zainteresowania i typ zadania. Lekcje dopasowują się do odpowiedzi. Niższe poziomy dostają polskie instrukcje; od B1 można przełączyć na angielski.</p></div>
                 <h4 style="font-family: var(--font-primary); color: var(--royal-blue); margin: 0.8rem 0 0.4rem; font-size: 1.1rem;">Primary English</h4>
-                <div class="guide-item"><strong>Detail Detective</strong><p>Expand a short statement into a clearer, more detailed sentence with evidence.</p></div>
-                <div class="guide-item"><strong>Link Master</strong><p>Join two sentences with <em>because</em> or <em>so</em> — keep the logic correct.</p></div>
-                <div class="guide-item"><strong>Exam Simulator</strong><p>Write an exam-style email within the word limit, or upload a photo/PDF of a real exam task (and optionally your handwritten email), then get AI examiner feedback.</p></div>
-                <div class="guide-item"><strong>Basic Text Gaps</strong><p>Choose A1–A2 (CKE egzamin ósmoklasisty e-mail/blog, 50–120 words, 3 podpunkty) or B1 (Matura podstawowa, 100–150 words). Translate Polish cues in gaps, or restore missing sentences — Cursor AI checks your answers.</p></div>
-                <div class="guide-item"><strong>Dictation</strong><p>Choose Beginner, A1 or A2 level. Listen &amp; repeat aloud, or fill gaps — spelling must match exactly; capital letters do not matter.</p></div>
-                <div class="guide-item"><strong>Colour Blocks</strong><p>Build sentences with colour tiles (one word or phrase each: a / an, have to, don’t + have to). Creator mode also has to be (am / is / are), and / or, question words, and . or ?. Ages 10–12 add play/do/go collocations, daily routines, parts of the day, and telling the time. Fill the gaps: drag tiles into blanks. When you choose singular or plural, the plural form is shown and spoken. Persons: I, You, We, They, He, She. Things are grouped (food, furniture, school…). Line Up: drag pictured tiles onto numbered boxes. Switch EN | PL for help. Signed-in players collect each correct sentence in a Colour Blocks set.</p></div>
-                <div class="guide-item"><strong>Vocab Scenes</strong><p>Interactive classroom scenes — tap objects to see and hear words. Labels, Sound and Quiz toggles in the toolbar. Opens in a new tab — free to play.</p></div>
-                <div class="guide-item"><strong>Topic Challenge</strong><p>Premium practice on class topics with real scene pictures. Picture mode is Spot &amp; Say (circle → question about that thing). Also switch Tiles / Transform when they fit the selected grammar. Optional speaking (Hear model + mic or “I said it”). Near-miss picture answers can be re-checked by AI; Ask why explains after a wrong attempt.</p></div>
-                <div class="guide-item"><strong>Review Chatbot</strong><p>Premium teaching chatbot (text and/or speech). Set class, ease, grammar and vocab. Choose English chat or Polish tutor (coach quizzes in Polish; student answers in English). Optional conversation focus and Topic Challenge picture. End session for a coach note.</p></div>
-                <p style="font-size:0.88rem;color:var(--text-muted);margin:0.5rem 0 0;">AI games use <strong>A2</strong> or <strong>B1</strong> under Primary English. Beginner and A1 listening/spelling is in Dictation.</p>
+                <div class="guide-item"><strong>Detail Detective</strong><p>Rozwiń krótkie zdanie w jaśniejsze, bardziej szczegółowe — z dowodem.</p></div>
+                <div class="guide-item"><strong>Link Master</strong><p>Połącz dwa zdania przez <em>because</em> albo <em>so</em> i zachowaj logikę.</p></div>
+                <div class="guide-item"><strong>Exam Simulator</strong><p>Napisz e-mail egzaminacyjny w limicie słów albo wgraj zdjęcie/PDF zadania (i opcjonalnie swój ręczny e-mail), potem odbierz informację zwrotną egzaminatora AI.</p></div>
+                <div class="guide-item"><strong>Basic Text Gaps</strong><p>Wybierz A1–A2 (e-mail/blog na egzamin ósmoklasisty, 50–120 słów, 3 podpunkty) albo B1 (matura podstawowa, 100–150 słów). Przetłumacz polskie wskazówki w lukach albo przywróć brakujące zdania — AI sprawdza odpowiedzi.</p></div>
+                <div class="guide-item"><strong>Dictation</strong><p>Wybierz Beginner, A1 albo A2. Słuchaj i powtarzaj albo uzupełniaj luki — pisownia musi być dokładna; wielkość liter nie ma znaczenia.</p></div>
+                <div class="guide-item"><strong>Colour Blocks</strong><p>Buduj zdania z kolorowych kafelków. W trybie twórcy dochodzą to be, and / or, pytania oraz . albo ?. Przełącz EN | PL, gdy potrzebujesz pomocy. Po zalogowaniu poprawne zdania trafiają do zestawu Colour Blocks.</p></div>
+                <div class="guide-item"><strong>Vocab Scenes</strong><p>Interaktywne sceny klasowe — stuknij przedmioty, by zobaczyć i usłyszeć słowa. Otwiera się w nowej karcie i jest darmowe.</p></div>
+                <div class="guide-item"><strong>Topic Challenge</strong><p>Premium: tematy klasowe na prawdziwych zdjęciach scen. Tryb obrazkowy to Spot &amp; Say. Można też przełączyć kafelki i przekształcenia. Opcjonalne mówienie. Bliskie odpowiedzi AI może sprawdzić ponownie.</p></div>
+                <div class="guide-item"><strong>Review Chatbot</strong><p>Premium: czat z nauczycielem (tekst i/lub mowa). Ustaw klasę, łatwość, gramatykę i słownictwo. Czat po angielsku albo tutor po polsku. Na koniec sesji dostajesz notatkę coacha.</p></div>
+                <p style="font-size:0.88rem;color:var(--text-muted);margin:0.5rem 0 0;">Gry AI w Primary English działają na poziomie <strong>A2</strong> albo <strong>B1</strong>. Słuchanie i pisownia Beginner oraz A1 są w Dictation.</p>
 
                 <h4 style="font-family: var(--font-primary); color: var(--royal-blue); margin: 1.2rem 0 0.4rem; font-size: 1.1rem;">Advanced English</h4>
-                <div class="guide-item"><strong>Frankenstein Builder</strong><p>Choose a text type (for–against essay, opinion essay, article, or formal letter) and a paragraph type, or leave both on Any. Unscramble the sentences into the original order.</p></div>
-                <div class="guide-item"><strong>Transition Matcher</strong><p>Choose the best discourse marker to join two academic statements smoothly.</p></div>
-                <div class="guide-item"><strong>The Devil’s Advocate</strong><p>Read a thesis, then pick the strongest structural counter-argument from the options.</p></div>
-                <div class="guide-item"><strong>Bloat Slasher</strong><p>Cut redundant words and phrases without losing meaning. Aim for clear, concise writing.</p></div>
-                <div class="guide-item"><strong>Tight Write</strong><p>Rewrite a padded formal sentence using conciseness strategies: cut redundancy, use strong verbs, prefer active voice, drop fillers, shorten phrases, avoid nominalizations, and simplify structure.</p></div>
-                <div class="guide-item"><strong>Vocabulary Upgrade</strong><p>Replace everyday words with more precise academic alternatives. Signed-in players collect each informal → formal pair in a Vocab Upgrade set.</p></div>
-                <div class="guide-item"><strong>Word-Forged Odyssey</strong><p>Paste vocab, pick a language level (A2, B1, B2 or C1) and a genre, then write story actions that use the highlighted target words each turn. The story, questions and feedback are written at your level; the target words always stay in.</p></div>
-                <div class="guide-item"><strong>Mission: Chat</strong><p>Roleplay to achieve a goal. After the chat, get strengths and improvement feedback and export a PDF report.</p></div>
-                <div class="guide-item"><strong>Matura Writing Assessment</strong><p>Upload a photo or PDF of a handwritten/printed essay plus the writing task. AI marks it against Matura rozszerzona writing criteria with detailed comments, and also coaches conciseness (cut redundancy, strong verbs, active voice, fillers, shorter phrases, avoid nominalizations, simplify structure). Premium includes two assessments every 4 hours; unlock 4 more for 5 zł / $1 when you need them sooner.</p></div>
-                <div class="guide-item"><strong>Advanced Text Gaps</strong><p>CKE Matura rozszerzona writing models (200–250 words): rozprawka, artykuł, or list formalny. Translate Polish cues or restore missing sentences — Cursor AI gives feedback.</p></div>
+                <div class="guide-item"><strong>Frankenstein Builder</strong><p>Wybierz typ tekstu (rozprawka za i przeciw, esej, artykuł albo list formalny) i typ akapitu albo zostaw Any. Ułóż zdania w oryginalnej kolejności.</p></div>
+                <div class="guide-item"><strong>Transition Matcher</strong><p>Wybierz najlepszy łącznik, który płynnie połączy dwa zdania akademickie.</p></div>
+                <div class="guide-item"><strong>The Devil’s Advocate</strong><p>Przeczytaj tezę i wybierz najmocniejszy kontrargument.</p></div>
+                <div class="guide-item"><strong>Bloat Slasher</strong><p>Wytnij zbędne słowa i frazy bez utraty sensu.</p></div>
+                <div class="guide-item"><strong>Tight Write</strong><p>Przepisz napuszone zdanie formalne: wytnij powtórzenia, użyj mocnych czasowników, strony czynnej i krótszych konstrukcji.</p></div>
+                <div class="guide-item"><strong>Vocabulary Upgrade</strong><p>Zamień codzienne słowa na precyzyjniejsze odpowiedniki akademickie. Po zalogowaniu pary trafiają do zestawu Vocab Upgrade.</p></div>
+                <div class="guide-item"><strong>Word-Forged Odyssey</strong><p>Wklej słownictwo, wybierz poziom (A2, B1, B2 albo C1) i gatunek, potem pisz działania w historii z podświetlonymi słowami. Historia, pytania i informacja zwrotna są na Twoim poziomie; słowa docelowe zostają.</p></div>
+                <div class="guide-item"><strong>Mission: Chat</strong><p>Odegraj rozmowę, by osiągnąć cel. Po czacie dostajesz mocne strony, wskazówki i raport PDF.</p></div>
+                <div class="guide-item"><strong>Matura Writing Assessment</strong><p>Wgraj zdjęcie albo PDF pracy i polecenie. AI ocenia według kryteriów matury rozszerzonej i podpowiada, jak pisać zwięźlej. Premium obejmuje dwie oceny co 4 godziny; 4 kolejne odblokujesz za 5 zł.</p></div>
+                <div class="guide-item"><strong>Advanced Text Gaps</strong><p>Modele pisania na maturę rozszerzoną (200–250 słów): rozprawka, artykuł albo list formalny. Przetłumacz polskie wskazówki albo przywróć brakujące zdania — AI daje informację zwrotną.</p></div>
             </div>
         </div>
     </div>
@@ -4415,88 +4441,127 @@
         <div id="screen-home" class="screen active">
 
             <div class="home-hub-wrap ls-home">
-            <section class="ls-home-hero" aria-labelledby="ls-home-h1">
-                <p class="ls-home-badge">Egzamin · słownictwo</p>
-                <h1 class="ls-home-h1" id="ls-home-h1">Słownictwo pod E8 i Maturę</h1>
-                <p class="ls-home-sub">Gry z listą z lekcji albo gotowym pakietem — na telefonie, tablicy i na żywo w klasie.</p>
-                <p class="sr-only" id="sd-hero-title">LingoSpark — słownictwo angielskie pod egzamin ósmoklasisty i maturę</p>
-                <p class="ls-home-howto">
-                    <button type="button" class="ls-home-link" onclick="toggleAboutPanel(); showMenuView('howto');">Jak grać?</button>
-                </p>
-            </section>
-
-            <div class="ls-exam-chips" role="list">
-                <a href="#/vocab/games" role="listitem" class="ls-exam-chip ls-exam-chip--e8" onclick="return LsHome.openExam('e8', event)">
-                    <span class="ls-exam-chip__title">E8 · ósmoklasista</span>
-                    <span class="ls-exam-chip__meta">Klasy 7–8 · poziom A2</span>
-                    <span class="ls-exam-chip__go">Fiszki, bomba, aukcja →</span>
-                </a>
-                <a href="#/writing/podst" role="listitem" class="ls-exam-chip ls-exam-chip--mat" onclick="return LsHome.openExam('podst', event)">
-                    <span class="ls-exam-chip__title">Matura podstawowa</span>
-                    <span class="ls-exam-chip__meta">B1 · listy tematyczne</span>
-                    <span class="ls-exam-chip__go">Ćwicz teraz →</span>
-                </a>
-                <a href="#/writing/rozsz" role="listitem" class="ls-exam-chip ls-exam-chip--mat" onclick="return LsHome.openExam('rozsz', event)">
-                    <span class="ls-exam-chip__title">Matura rozszerzona</span>
-                    <span class="ls-exam-chip__meta">B2+ · kolokacje</span>
-                    <span class="ls-exam-chip__go">Ćwicz teraz →</span>
-                </a>
-            </div>
-
-            <section class="ls-live-band" aria-labelledby="ls-live-title">
-                <div class="ls-live-band__copy">
-                    <h2 class="ls-live-band__title" id="ls-live-title">Live Spark — klasa na jednym ekranie</h2>
-                    <p class="ls-live-band__sub">Nauczyciel zakłada pokój, uczniowie dołączają kodem. Wyścig, Stamp Rush, Word Cannon i inne tryby na żywo.</p>
+                <div class="ls-wrap">
+                    <section class="ls-hero" aria-labelledby="sd-hero-title">
+                        <div>
+                            <h1 id="sd-hero-title" data-ls-home="heroTitle">Gry ze słówek pod E8 i Maturę.</h1>
+                            <p data-ls-home="heroLead">Wybierz poziom albo wklej listę z lekcji — grasz od razu, za darmo i bez rejestracji. Na telefonie, w domu i na żywo na tablicy.</p>
+                        </div>
+                        <img class="ls-hero-art" src="assets/hero-british-study.png" alt="" width="285" height="285" onerror="this.remove()">
+                    </section>
+                    <div class="ls-level-bar" id="ls-games">
+                        <div class="ls-pills" role="group" aria-label="Poziom">
+                            <button type="button" class="ls-pill" data-level="e8" data-ls-home="pillE8" aria-pressed="true">E8 · Ósmoklasista (A2)</button>
+                            <button type="button" class="ls-pill" data-level="b1" data-ls-home="pillB1" aria-pressed="false">Matura podstawowa (B1)</button>
+                            <button type="button" class="ls-pill" data-level="b2" data-ls-home="pillB2" aria-pressed="false">Matura rozszerzona (B2+)</button>
+                            <button type="button" class="ls-pill" data-level="primary" data-ls-home="pillPrimary" aria-pressed="false">Klasy 1–6</button>
+                        </div>
+                        <a class="ls-paste" href="#/mysets" data-ls-home="paste">Wklej własną listę EN = PL →</a>
+                    </div>
+                    <div class="ls-games">
+                        <a class="ls-game" data-game-link="bomb" href="#/setup/bomb?level=e8">
+                            <img src="assets/game-bomb.png" alt="" onerror="this.remove()">
+                            <div class="ls-game-body"><h2>Bomb Defusal</h2><p data-ls-home="bomb">Rozbrój bombę słówkami zanim skończy się czas</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div>
+                        </a>
+                        <a class="ls-game" data-game-link="games" href="#/vocab/games?level=e8">
+                            <img src="assets/game-auction.png" alt="" onerror="this.remove()">
+                            <div class="ls-game-body"><h2>Vocab Auction</h2><p data-ls-home="auction">Licytuj poprawne pary i zdania ze słówek</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div>
+                        </a>
+                        <a class="ls-game" data-game-link="games" href="#/vocab/games?level=e8">
+                            <img src="assets/game-speed.png" alt="" onerror="this.remove()">
+                            <div class="ls-game-body"><h2>Speed &amp; Penalty Match</h2><p data-ls-home="speed">Szybki mecz językowy, rzuty karne i Grid Territory</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div>
+                        </a>
+                        <a class="ls-game" data-game-link="learn" href="#/vocab/learn?level=e8">
+                            <img src="assets/game-flashcards.png" alt="" onerror="this.remove()">
+                            <div class="ls-game-body"><h2 data-ls-home="cardsTitle">Fiszki i powtórki</h2><p>Flashcards, Memory Flip, Word Repair i Vocab Scenes</p><span class="ls-go" data-ls-home="practice">Ćwicz →</span></div>
+                        </a>
+                    </div>
+                    <section class="ls-live" aria-labelledby="ls-live-title">
+                        <div>
+                            <h2 id="ls-live-title">Live Spark</h2><span class="ls-ui-tag">English UI</span>
+                            <p>Whole-class vocabulary games on one screen. Open a room, show the code — students play live on their phones. Race, Stamp Rush, Word Cannon &amp; more.</p>
+                        </div>
+                        <div class="ls-live-actions">
+                            <a class="ls-btn-crimson" href="#/live/host" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true">Launch Live Spark →</a>
+                            <form class="ls-join" id="ls-join-form">
+                                <input id="ls-join-code" name="code" maxlength="4" autocomplete="off" spellcheck="false" placeholder="Kod z tablicy" data-ls-placeholder="joinPh" aria-label="Kod z tablicy">
+                                <button type="submit" data-ls-home="join">Dołącz →</button>
+                            </form>
+                        </div>
+                    </section>
                 </div>
-                <div class="ls-live-band__actions">
-                    <a href="#/live/host" class="sd-btn sd-btn--primary ls-btn-flat" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Zacznij Live Spark</a>
-                    <a href="#/live/join" class="sd-btn sd-btn--secondary ls-btn-flat" onclick="return window.LiveGame ? (LiveGame.openJoin(), false) : true">Dołącz kodem</a>
-                </div>
-            </section>
-
-            <div class="ls-practice-row">
-                <a href="#/vocab/learn" class="ls-mini-card" onclick="return LsHome.goHash('#/vocab/learn', event)">
-                    <span class="ls-mini-card__title">Ćwicz sam</span>
-                    <span class="ls-mini-card__sub">Wklej listę EN = PL</span>
-                </a>
-                <a href="#/mysets" class="ls-mini-card" onclick="event.preventDefault(); openWordSets(); return false;">
-                    <span class="ls-mini-card__title">Twoje zestawy</span>
-                    <span class="ls-mini-card__sub">Import · udostępnij link</span>
-                </a>
-            </div>
-
-            <details class="ls-more-tools">
-                <summary>Więcej narzędzi</summary>
-                <div class="ls-more-tools__links">
-                    <a href="#/team" class="ls-more-link">Team Challenge</a>
-                    <a href="#/writing" class="ls-more-link">Testy i egzaminy</a>
-                    <a href="#/vocab/primary" class="ls-more-link">Szkoła podstawowa</a>
-                    <a href="#/worksheets" class="ls-more-link">Worksheet Maker</a>
-                </div>
-            </details>
-
-            <div id="home-hub" class="home-hub" hidden aria-hidden="true"></div>
-            </div>
-
-            <div class="ls-home-sticky" aria-hidden="false">
-                <a href="#/live/host" class="sd-btn sd-btn--primary ls-btn-flat ls-sticky-live" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true">Live Spark</a>
-                <a href="#/vocab/games" class="sd-btn sd-btn--secondary ls-btn-flat ls-sticky-e8" onclick="return LsHome.openExam('e8', event)">E8 · ćwicz</a>
+                <section class="ls-section">
+                    <div class="ls-wrap">
+                        <div class="ls-section-head">
+                            <h2 data-ls-home="teacherTitle">Własne listy, praca w drużynach i karty pracy</h2>
+                            <a href="#/mysets" data-ls-home="teacherLink">Otwórz Twoje zestawy →</a>
+                        </div>
+                        <div class="ls-teacher-grid">
+                            <a class="ls-plain-card" href="#/mysets"><span class="ls-kicker" data-ls-home="free">Za darmo</span><h3 data-ls-home="setsTitle">Twoje zestawy (EN = PL)</h3><p data-ls-home="setsLead">Wklej listę z lekcji i graj od razu.</p></a>
+                            <a class="ls-plain-card" href="#/team"><span class="ls-kicker" data-ls-home="free">Za darmo</span><h3>Team Challenge</h3><p data-ls-home="teamLead">Tryb drużynowy na tablicę.</p></a>
+                            <a class="ls-plain-card" href="#/worksheets"><span class="ls-kicker" data-ls-home="wsPrice">Premium · 5 zł</span><h3>Worksheet Maker</h3><p data-ls-home="wsLead">Karty pracy z listy słówek.</p></a>
+                        </div>
+                    </div>
+                </section>
+                <section class="ls-exam-band" id="ls-pricing">
+                    <div class="ls-wrap ls-exam-grid">
+                        <div>
+                            <h2 data-ls-home="examTitle">Sprawdzanie prac pod E8 i Maturę z AI</h2>
+                            <ul class="ls-exam-points">
+                                <li data-ls-home="exam1">Pisanie CKE: E8 (A2), Matura B1, B2 i dwujęzyczna C1</li>
+                                <li data-ls-home="exam2">Porozmawiaj z AI — trening mówienia i scenek egzaminacyjnych</li>
+                                <li data-ls-home="exam3">Warsztat pisania, sprawdziany szkolne, Worksheet Maker i klasy 1–6</li>
+                            </ul>
+                            <div class="ls-paper" aria-hidden="true">
+                                <span class="ls-paper-score">11 / 12 pkt</span>
+                                <p class="ls-paper-line">If I <span class="err">would have known</span> earlier, I <span class="err">had called</span> you.</p>
+                                <span class="ls-paper-fix">had known</span>
+                                <span class="ls-paper-fix">would have called</span>
+                            </div>
+                            <a class="ls-exam-link" href="#/writing" data-ls-home="examLink">Zobacz moduł Testy i egzaminy →</a>
+                        </div>
+                        <aside class="ls-price">
+                            <h3 data-ls-home="priceTitle">Cennik</h3>
+                            <div class="ls-price-row"><span data-ls-home="priceFree">Gry, Fiszki, Twoje zestawy i Live Spark</span><strong>0 zł</strong></div>
+                            <div>
+                                <div class="ls-price-row"><span data-ls-home="pricePrem">Premium AI (wszystkie moduły egzaminacyjne)</span><strong>12 zł / tydz. · 40 zł / mies. · 280 zł / rok</strong></div>
+                                <p class="ls-price-note" data-ls-home="priceNote">Pojedyncze sprawdzenie maturalne lub karta pracy: 5 zł</p>
+                            </div>
+                            <a class="ls-btn-crimson" href="https://buymeacoffee.com/lingospark/extras" target="_blank" rel="noopener" data-ls-home="priceCta">Aktywuj Premium →</a>
+                            <p class="ls-price-foot" data-ls-home="priceFoot">Płatność przez Buy Me a Coffee · użyj tego samego adresu e-mail co w koncie LingoSpark</p>
+                        </aside>
+                    </div>
+                </section>
+                <section class="ls-shop">
+                    <div class="ls-wrap">
+                        <div class="ls-section-head">
+                            <h2 data-ls-home="shopTitle">Sklep — planery i pakiety PDF (33+)</h2>
+                            <a class="ls-outline" href="shop.html" data-ls-home="shopLink">Zobacz cały sklep →</a>
+                        </div>
+                        <div class="ls-books">
+                            <a class="ls-book" href="shop.html"><img src="shop/previews/matura-pr-study-plan/page-1.png" alt="Planer Maturalny"><span data-ls-home="book1">Planer Maturalny · od 12 zł</span></a>
+                            <a class="ls-book" href="shop.html"><img src="shop/previews/e8-study-plan/page-1.png" alt="Planer E8"><span data-ls-home="book2">Planer E8 · od 40 zł</span></a>
+                            <a class="ls-book ls-book--plain" href="shop.html"><span data-ls-home="book3">Zestaw Nauczyciela · pakiety</span></a>
+                        </div>
+                    </div>
+                </section>
             </div>
 
         <div id="section-mysets" class="home-section">
-            <div class="section-back-row">
-                <button type="button" class="btn btn-grey" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <div class="ls-page-bar">
+                <button type="button" class="ls-back" onclick="goBack()" data-ls-page="back">← Wróć</button>
+                <div class="ls-section-head">
+                    <h2 data-ls-page="setsTitle">Twoje zestawy</h2>
+                    <a href="#/vocab" data-ls-page="toVocab">Gry i słownictwo →</a>
+                </div>
             </div>
-            <div class="category-header">
-                <i class="fa-solid fa-book cat-icon"></i><h2>Word Sets</h2>
-            </div>
-            <p style="text-align: center; margin-bottom: 1.5rem; color: var(--text-muted);">Demo sets are free for everyone. Sign in to save your own lists — tag them with a <strong>category</strong> and <strong>class</strong>, then use the filters below to show only the lists you need. Click a set name or <strong>View</strong> to open it as a glossary list. Use <strong>Share</strong> to copy a student link (no login needed). Open <strong>Edit</strong> to rename a list or change words.</p>
+            <p class="ls-page-lead" data-ls-page="setsLead">Zestawy demo są za darmo. Zaloguj się, żeby zapisać własne listy — oznacz je <strong>kategorią</strong> i <strong>klasą</strong>. Nazwa zestawu albo <strong>View</strong> otwiera listę. <strong>Share</strong> kopiuje link dla uczniów.</p>
             <div id="ws-editor" class="ws-editor" hidden></div>
             <div id="ws-import" class="ws-editor ws-import" hidden></div>
             <div id="mysets-browse">
             <div style="text-align:center; margin-bottom: 1rem;">
-                <button type="button" class="btn btn-blue" onclick="createWordSetFromVocab()"><i class="fa-solid fa-plus"></i> Create word set</button>
-                <button type="button" class="btn btn-outline" id="ws-import-open" onclick="WordSetImport.open()" title="Writing Suite plan"><i class="fa-solid fa-camera"></i> Import from photo or list <i class="fa-solid fa-lock ws-import-lock" aria-label="Writing Suite plan required"></i></button>
+                <button type="button" class="btn btn-blue" onclick="createWordSetFromVocab()" data-ls-page="createSet">Utwórz zestaw</button>
+                <button type="button" class="btn btn-outline" id="ws-import-open" onclick="WordSetImport.open()" title="Writing Suite plan" data-ls-page="importSet">Import ze zdjęcia lub listy</button>
                 <p class="ws-import-upsell" id="ws-import-upsell"><i class="fa-solid fa-lock"></i> Photo &amp; list import with automatic definitions is part of the <a href="#" onclick="WordSetImport.open(); return false;">Writing Suite plan</a>.</p>
             </div>
             <div class="ws-filters" id="ws-filters" hidden>
@@ -4552,13 +4617,14 @@
         </div>
 
         <div id="section-progress" class="home-section">
-            <div class="section-back-row">
-                <button type="button" class="btn btn-grey" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <div class="ls-page-bar">
+                <button type="button" class="ls-back" onclick="goBack()" data-ls-page="back">← Wróć</button>
+                <div class="ls-section-head">
+                    <h2 data-ls-page="progressTitle">Postępy</h2>
+                    <a href="#/vocab" data-ls-page="toVocab">Gry i słownictwo →</a>
+                </div>
             </div>
-            <div class="category-header">
-                <i class="fa-solid fa-chart-line cat-icon"></i><h2>My Progress</h2>
-            </div>
-            <p style="text-align: center; margin-bottom: 1.5rem; color: var(--text-muted);">Track your learning across all games. Your account and progress are free — no premium required.</p>
+            <p class="ls-page-lead" data-ls-page="progressLead">Śledź naukę we wszystkich grach. Konto i postępy są za darmo.</p>
             <div id="progress-content">
                 <p style="color: var(--text-muted); text-align: center; padding: 2rem;">Loading...</p>
             </div>
@@ -4590,62 +4656,69 @@
             </div>
 
             <div id="section-live" class="home-section">
-                <div class="section-back-row">
-                    <button type="button" class="btn btn-grey" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-                </div>
-                <div class="category-header">
-                    <i class="fa-solid fa-bolt cat-icon"></i><h2>Live Spark</h2>
-                </div>
-                <p style="text-align: center; margin-bottom: 2rem; color: var(--text-muted);">Race to complete 12 definitions in a row. Type the matching term — not case-sensitive. One mistake sends you back to the start. Minimum 2 players.</p>
-                <div class="grid">
-                    <div class="card">
-                        <div class="icon-container"><i class="fa-solid fa-chalkboard-user"></i></div>
-                        <h2>Host Live Spark</h2>
-                        <p>Sign in, pick a word list, and share the room code with your class. Control rounds from your screen.</p>
-                        <a href="#/live/host" class="btn btn-blue" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true">Host Live Spark</a>
-                    </div>
-                    <div class="card">
-                        <div class="icon-container"><i class="fa-solid fa-mobile-screen"></i></div>
-                        <h2>Join Live Spark</h2>
-                        <p>Enter the room code from your teacher and pick a nickname. No account needed.</p>
-                        <a href="#/live/join" class="btn btn-outline">Join with Code</a>
+                <div class="ls-page-bar">
+                    <button type="button" class="ls-back" onclick="goBack()" data-ls-page="back">← Wróć</button>
+                    <div class="ls-section-head">
+                        <h2>Live Spark</h2>
+                        <a href="#/home" data-ls-page="toHome">Strona główna →</a>
                     </div>
                 </div>
+                <p class="ls-page-lead">Whole-class vocabulary games on one screen. Open a room, show the code — students play live on their phones.</p>
+                <section class="ls-live" aria-labelledby="ls-live-section-title">
+                    <div>
+                        <h2 id="ls-live-section-title">Live Spark</h2><span class="ls-ui-tag">English UI</span>
+                        <p>Sign in, pick a word list, and share the room code with your class. Students join with the code — no account needed.</p>
+                    </div>
+                    <div class="ls-live-actions">
+                        <a class="ls-btn-crimson" href="#/live/host" onclick="return window.LiveGame ? (LiveGame.openHost({ fresh: true }), false) : true">Launch Live Spark →</a>
+                        <a class="ls-outline" href="#/live/join">Join with code →</a>
+                    </div>
+                </section>
             </div>
 
             <div id="section-team" class="home-section">
-                <div class="section-back-row">
-                    <button type="button" class="btn btn-grey" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                <div class="ls-page-bar">
+                    <button type="button" class="ls-back" onclick="goBack()" data-ls-page="back">← Wróć</button>
+                    <div class="ls-section-head">
+                        <h2>Team Challenge</h2>
+                        <a href="#/mysets" data-ls-page="toSets">Twoje zestawy →</a>
+                    </div>
                 </div>
-                <div class="category-header">
-                    <i class="fa-solid fa-users cat-icon"></i><h2>Team Challenge</h2>
+                <p class="ls-page-lead" data-ls-page="teamLead">Gry drużynowe na tablicę — wbudowane oraz gotowe wyzwania zewnętrzne.</p>
+                <div class="ls-section-head">
+                    <h2 data-ls-page="teamBoard">Na tablicę</h2>
                 </div>
-                <p style="text-align: center; margin-bottom: 2rem; color: var(--text-muted);">Classroom board games for the big screen — built-in and ready-to-play external challenges.</p>
-                <div class="grid">
-                    <div class="card"><div class="icon-container"><i class="fa-solid fa-dice"></i></div><h2>Board Game Challenge</h2><p>2–4 players race around a thematic board: roll the dice, answer curriculum tasks, dodge traps, and land exactly on Finish.</p><a href="board-game-challenge.html" target="_blank" class="btn btn-blue">Play Now</a></div>
-                    <div class="card"><div class="icon-container"><i class="fa-solid fa-trophy"></i></div><h2>ESL Millionaire</h2><p>Climb 15 quiz levels with lifelines — save a bank or paste questions for one session only.</p><a href="esl-millionaire.html" target="_blank" class="btn btn-blue">Play Now</a></div>
-                    <div class="card"><div class="icon-container"><i class="fa-solid fa-shuffle"></i></div><h2>Sentence Scramble</h2><p>Players race to build correct sentences from scrambled words.</p><a href="https://lo006.my.canva.site/c8q5sny0w8bbwt9w" target="_blank" class="btn btn-blue">Play Now</a></div>
-                    <div class="card"><div class="icon-container"><i class="fa-solid fa-list-ol"></i></div><h2>Quintagrams</h2><p>Solve 5 clues using all jumbled letters—once each.</p><a href="https://lo006.my.canva.site/five-a-side" target="_blank" class="btn btn-blue">Play Now</a></div>
-                    <div class="card"><div class="icon-container"><i class="fa-solid fa-table-cells"></i></div><h2>Wordle</h2><p>Identify a hidden five‑letter word in six attempts.</p><a href="https://lo006.my.canva.site/daxjbue14qa" target="_blank" class="btn btn-blue">Play Now</a></div>
-                    <div class="card"><div class="icon-container"><i class="fa-solid fa-link"></i></div><h2>Word Chain</h2><p>Build word chains by connecting vocabulary items under time pressure.</p><a href="https://lo006.my.canva.site/word-chain" target="_blank" class="btn btn-blue">Play Now</a></div>
-                    <div class="card"><div class="icon-container"><i class="fa-solid fa-font"></i></div><h2>Word Board</h2><p>Scrabble-style team play on a shared board — paste a vocab list to build the letter bag; teams draw independently and may play other words too.</p><a href="word-board.html" target="_blank" class="btn btn-blue">Play Now</a></div>
-                    <div class="card"><div class="icon-container"><i class="fa-solid fa-table-cells-large"></i></div><h2>Word Board (classic)</h2><p>The original Canva Word Board — open tiles, free play, no custom list.</p><a href="https://lo006.my.canva.site/daxjbsma8ui" target="_blank" class="btn btn-blue">Play Now</a></div>
+                <div class="ls-games">
+                    <a class="ls-game" href="board-game-challenge.html" target="_blank"><div class="ls-game-body"><h2>Board Game Challenge</h2><p data-ls-page="teamBoardGame">2–4 graczy, rzut kostką, zadania i pułapki — dojście dokładnie na metę.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
+                    <a class="ls-game" href="esl-millionaire.html" target="_blank"><div class="ls-game-body"><h2>ESL Millionaire</h2><p data-ls-page="teamMillionaire">15 poziomów quizu z kołami ratunkowymi — bank pytań albo wklejka na jedną sesję.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
+                    <a class="ls-game" href="word-board.html" target="_blank"><div class="ls-game-body"><h2>Word Board</h2><p data-ls-page="teamWordBoard">Plansza w stylu Scrabble: wklej listę, drużyny dobierają litery osobno.</p><span class="ls-go" data-ls-page="play">Zagraj →</span></div></a>
+                </div>
+                <div class="ls-section-head" style="margin-top:1.6rem">
+                    <h2 data-ls-page="teamQuick">Szybkie wyzwania</h2>
+                </div>
+                <div class="ls-teacher-grid">
+                    <a class="ls-plain-card" href="https://lo006.my.canva.site/c8q5sny0w8bbwt9w" target="_blank"><span class="ls-kicker">Canva</span><h3>Sentence Scramble</h3><p data-ls-page="teamScramble">Ułóż poprawne zdanie z pomieszanych słów.</p></a>
+                    <a class="ls-plain-card" href="https://lo006.my.canva.site/five-a-side" target="_blank"><span class="ls-kicker">Canva</span><h3>Quintagrams</h3><p data-ls-page="teamQuint">5 haseł z pomieszanych liter — każda litera raz.</p></a>
+                    <a class="ls-plain-card" href="https://lo006.my.canva.site/daxjbue14qa" target="_blank"><span class="ls-kicker">Canva</span><h3>Wordle</h3><p data-ls-page="teamWordle">Ukryte pięcioliterowe słowo w sześciu próbach.</p></a>
+                    <a class="ls-plain-card" href="https://lo006.my.canva.site/word-chain" target="_blank"><span class="ls-kicker">Canva</span><h3>Word Chain</h3><p data-ls-page="teamChain">Łańcuch słówek pod presją czasu.</p></a>
+                    <a class="ls-plain-card" href="https://lo006.my.canva.site/daxjbsma8ui" target="_blank"><span class="ls-kicker">Canva</span><h3>Word Board (classic)</h3><p data-ls-page="teamClassic">Oryginalna plansza Canva — bez własnej listy.</p></a>
                 </div>
             </div>
 
             <div id="section-worksheets" class="home-section">
-                <div class="section-back-row">
-                    <button type="button" class="btn btn-grey" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                <div class="ls-page-bar">
+                    <button type="button" class="ls-back" onclick="goBack()" data-ls-page="back">← Wróć</button>
+                    <div class="ls-section-head">
+                        <h2>Worksheet Maker</h2>
+                        <a href="#/writing" data-ls-page="toExams">Testy i egzaminy →</a>
+                    </div>
                 </div>
-                <div class="category-header">
-                    <i class="fa-solid fa-file-lines cat-icon"></i><h2>Worksheet Maker</h2>
-                </div>
-                <p style="text-align: center; margin-bottom: 1rem; color: var(--text-muted);">Create pedagogically sound worksheets and answer keys from a link, PDF, or topic — then build slides from the sheet.</p>
+                <p class="ls-page-lead" data-ls-page="wsPageLead">Karty pracy i klucze z linku, PDF-a albo tematu — potem slajdy z tej samej karty.</p>
                 <div id="wm-access-gate" class="wm-gate" hidden>
-                    <h3>Separate access — one use per purchase</h3>
+                    <h3>Osobny dostęp — jedno użycie za zakup</h3>
                     <p class="wm-price">5 zł</p>
-                    <p class="wm-price-usd">$2 on checkout · one worksheet create</p>
-                    <p id="wm-gate-body">Sign in, then buy one use with the Worksheet Maker link (same email as this account). Writing Suite plans do not include this tool.</p>
+                    <p class="wm-price-usd">$2 przy płatności · jedno utworzenie karty</p>
+                    <p id="wm-gate-body">Zaloguj się, potem kup jedno użycie linkiem Worksheet Maker (ten sam e-mail co konto). Plany Writing Suite nie obejmują tego narzędzia.</p>
                     <div class="wm-gate-actions" id="wm-gate-actions"></div>
                 </div>
                 <div id="wm-access-app" hidden>
@@ -4788,8 +4861,8 @@
         <div id="screen-setup" class="screen engine-container">
             <div class="game-setup-bar open" id="launch-setup-bar">
             <div class="game-setup-bar-row">
-                <button type="button" class="btn btn-grey" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-                <div class="game-setup-bar-title"><span id="setup-title">Game Setup</span></div>
+                <button type="button" class="ls-back" onclick="goBack()" data-ls-page="back">← Wróć</button>
+                <div class="game-setup-bar-title"><span id="setup-title">Ustawienia gry</span></div>
                 <div class="game-setup-bar-right"><button type="button" class="game-setup-bar-toggle" aria-expanded="true" onclick="toggleGameSetupBar(this)">Setup <i class="fa-solid fa-chevron-down chevron" aria-hidden="true"></i></button></div>
             </div>
             <div class="game-setup-panel">
@@ -5297,7 +5370,7 @@
             </div>
 
             <div class="setup-actions">
-                <button class="btn btn-blue" onclick="launchSelectedGame()">Launch Game <i class="fa-solid fa-rocket"></i></button>
+                <button class="btn btn-blue" onclick="launchSelectedGame()">Uruchom grę <i class="fa-solid fa-rocket"></i></button>
                 <button type="button" class="btn btn-outline live-vocab-live-btn" id="vocab-setup-live-btn" onclick="hostLiveQuizFromVocab()" hidden><i class="fa-solid fa-bolt"></i> Host Live Spark with this list</button>
             </div>
         </div>
@@ -7063,41 +7136,41 @@
     <!-- EMAIL / PASSWORD + GOOGLE AUTH -->
     <div class="paywall-overlay" id="auth-overlay" onclick="if(event.target===this)closeAuthModal()">
         <div class="paywall-modal" role="dialog" aria-labelledby="auth-title">
-            <h3 id="auth-title">Sign in</h3>
+            <h3 id="auth-title">Zaloguj się</h3>
             <div class="auth-tabs">
-                <button type="button" id="auth-tab-login" class="active" onclick="setAuthTab('login')">Sign in</button>
-                <button type="button" id="auth-tab-register" onclick="setAuthTab('register')">Create account</button>
+                <button type="button" id="auth-tab-login" class="active" onclick="setAuthTab('login')">Zaloguj się</button>
+                <button type="button" id="auth-tab-register" onclick="setAuthTab('register')">Załóż konto</button>
             </div>
             <form class="auth-form" id="auth-form" onsubmit="submitAuthForm(event)">
                 <div id="auth-name-wrap" style="display:none;">
-                    <label for="auth-name">Name (optional)</label>
+                    <label for="auth-name">Imię (opcjonalnie)</label>
                     <input type="text" id="auth-name" name="name" autocomplete="name" maxlength="80">
                 </div>
-                <label for="auth-email">Email</label>
+                <label for="auth-email">E-mail</label>
                 <input type="email" id="auth-email" name="email" required autocomplete="email">
-                <label for="auth-password">Password</label>
+                <label for="auth-password">Hasło</label>
                 <input type="password" id="auth-password" name="password" required autocomplete="current-password" minlength="8">
-                <p class="auth-forgot" id="auth-forgot-wrap"><a href="#" id="auth-forgot-link" onclick="return openForgotPassword(event)">Forgot password?</a></p>
+                <p class="auth-forgot" id="auth-forgot-wrap"><a href="#" id="auth-forgot-link" onclick="return openForgotPassword(event)">Nie pamiętasz hasła?</a></p>
                 <p class="auth-error" id="auth-error"></p>
-                <button type="submit" class="btn btn-blue" id="auth-submit-btn" style="width:100%;">Sign in</button>
+                <button type="submit" class="btn btn-blue" id="auth-submit-btn" style="width:100%;">Zaloguj się</button>
             </form>
             <form class="auth-form" id="auth-forgot-form" novalidate hidden onsubmit="return submitForgotPassword(event)">
-                <p class="auth-forgot-intro">Type the email you sign in with. We'll email you a link to choose a new password.</p>
-                <label for="auth-forgot-email">Email</label>
+                <p class="auth-forgot-intro">Wpisz e-mail z konta. Wyślemy link do ustawienia nowego hasła.</p>
+                <label for="auth-forgot-email">E-mail</label>
                 <input type="email" id="auth-forgot-email" name="email" autocomplete="email">
                 <p class="auth-ok" id="auth-forgot-ok" role="status" hidden></p>
                 <p class="auth-error" id="auth-forgot-error"></p>
-                <button type="submit" class="btn btn-blue" id="auth-forgot-btn" style="width:100%;">Send reset link</button>
-                <p class="auth-forgot"><a href="#" onclick="setAuthTab('login'); return false;">&larr; Back to sign in</a></p>
+                <button type="submit" class="btn btn-blue" id="auth-forgot-btn" style="width:100%;">Wyślij link</button>
+                <p class="auth-forgot"><a href="#" onclick="setAuthTab('login'); return false;">&larr; Wróć do logowania</a></p>
             </form>
             <div id="auth-google-wrap" style="display:none;">
-                <div class="auth-divider">or</div>
+                <div class="auth-divider">albo</div>
                 <a class="btn btn-outline" id="auth-google-btn" href="/auth/google" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;">
-                    <i class="fa-brands fa-google"></i> Continue with Google
+                    <i class="fa-brands fa-google"></i> Kontynuuj z Google
                 </a>
             </div>
-            <p class="paywall-note">After you sign in, buy access with the same email as this account.</p>
-            <button type="button" class="btn btn-grey" style="margin-top:0.75rem;width:100%;" onclick="closeAuthModal()">Cancel</button>
+            <p class="paywall-note">Po zalogowaniu kup dostęp tym samym adresem e-mail co konto.</p>
+            <button type="button" class="btn btn-grey" style="margin-top:0.75rem;width:100%;" onclick="closeAuthModal()">Anuluj</button>
         </div>
     </div>
 
@@ -7208,6 +7281,75 @@
             const raw = decodeURIComponent(String(hash || '').replace(/^#\/?/, '') || 'home');
             return raw.split('?')[0];
         }
+
+        function routeQuery(hash) {
+            const raw = String(hash || '');
+            const q = raw.indexOf('?');
+            return new URLSearchParams(q >= 0 ? raw.slice(q + 1) : '');
+        }
+
+        const HOME_LEVELS = {
+            e8: { demo: 'e8-osmoklasista-czlowiek', auction: 'easy', penalty: 'level:easy' },
+            b1: { demo: 'matura-czlowiek', auction: 'intermediate', penalty: 'level:intermediate' },
+            b2: { demo: 'matura-rozszerzona-czlowiek', auction: 'advanced', penalty: 'level:advanced' },
+            primary: { demo: '', auction: 'beginner', penalty: 'level:beginner' },
+        };
+        let homeLevel = 'e8';
+
+        function glossaryIsEmpty() {
+            return !(document.getElementById('glossary-input')?.value || '').trim();
+        }
+
+        function glossaryIsDemoList() {
+            const raw = (document.getElementById('glossary-input')?.value || '').trim();
+            if (!raw) return false;
+            return getDemoSets().some((set) => glossaryTextFromItems(set.items).trim() === raw);
+        }
+
+        function syncHomeLevelUi(level) {
+            homeLevel = HOME_LEVELS[level] ? level : 'e8';
+            document.querySelectorAll('.ls-pill').forEach((btn) => {
+                btn.setAttribute('aria-pressed', btn.dataset.level === homeLevel ? 'true' : 'false');
+            });
+            const suffix = homeLevel === 'primary' ? '' : ('?level=' + homeLevel);
+            document.querySelectorAll('[data-game-link]').forEach((link) => {
+                const kind = link.getAttribute('data-game-link');
+                if (homeLevel === 'primary') link.setAttribute('href', '#/vocab/primary');
+                else if (kind === 'bomb') link.setAttribute('href', '#/setup/bomb' + suffix);
+                else if (kind === 'learn') link.setAttribute('href', '#/vocab/learn' + suffix);
+                else link.setAttribute('href', '#/vocab/games' + suffix);
+            });
+        }
+
+        function applyHomeLevel(level, opts = {}) {
+            const spec = HOME_LEVELS[level];
+            if (!spec) return;
+            syncHomeLevelUi(level);
+            try {
+                sessionStorage.setItem('ls_home_level', homeLevel);
+                sessionStorage.setItem('ls_auction_prefill_level', spec.auction);
+                sessionStorage.setItem('ls_penalty_prefill_level', spec.penalty);
+            } catch (_) { /* ignore */ }
+            if (spec.demo && (opts.force || glossaryIsEmpty() || glossaryIsDemoList())) applyDemoWordSet(spec.demo);
+        }
+
+        function applyLevelFromHash(hash) {
+            const level = routeQuery(hash).get('level');
+            if (level && HOME_LEVELS[level]) applyHomeLevel(level);
+        }
+
+        function homeLevelHash(level) {
+            return level === 'primary' ? '#/vocab/primary' : ('#/vocab/games?level=' + level);
+        }
+
+        function openHomeLevel(level) {
+            if (!HOME_LEVELS[level]) return;
+            applyHomeLevel(level, { force: glossaryIsEmpty() || glossaryIsDemoList() });
+            const next = homeLevelHash(level);
+            if (location.hash !== next) location.hash = next;
+            else if (typeof applyRoute === 'function') applyRoute(next);
+        }
+        window.openHomeLevel = openHomeLevel;
 
         function setAppHash(path) {
             const next = '#/' + String(path).replace(/^#?\/?/, '');
@@ -7399,6 +7541,7 @@
                     try { window.LiveGame?.leaveHostSession?.(); } catch (e) { /* ignore */ }
                     showScreen('home');
                     closeHomeSection();
+                    applyLevelFromHash(hash);
                 } else if (root === 'reset-password') {
                     if (window.PasswordReset) window.PasswordReset.openResetPage(hash);
                     else showScreen('reset-password');
@@ -7433,6 +7576,7 @@
                         } else {
                             window.__teSub = (root === 'writing' || root === 'vocab') ? arg : '';
                             openHomeSection(root);
+                            if (root === 'vocab') applyLevelFromHash(hash);
                         }
                     }
                 } else if (root === 'auction') {
@@ -7452,7 +7596,10 @@
                     }
                     if (PE_GAMES.has(arg)) await goToPeGame(arg);
                     else if (WRITING_GAMES.has(arg)) await goToWritingSetup(arg);
-                    else goToSetup(arg);
+                    else {
+                        goToSetup(arg);
+                        if (arg === 'bomb') applyLevelFromHash(hash);
+                    }
                 } else if (root === 'game' && arg && WRITING_GAMES.has(arg) && !FREE_PE_GAMES.has(arg) && !(await refreshAuth().then(() => authState.hasAccess, () => false))) {
                     // Direct #/game/<writing game> links go through the same paywall as #/setup.
                     await goToWritingSetup(arg);
@@ -8728,6 +8875,7 @@
             if (sectionId === 'worksheets') {
                 refreshAuth().then(syncWorksheetMakerAccess);
             }
+            document.body.classList.remove('ls-home-landing');
             syncAuthBarNavActive();
             const trackKey = sectionId === 'writing' ? 'writing' : sectionId === 'worksheets' ? 'worksheets' : sectionId === 'team' ? 'team' : sectionId === 'live' ? 'live' : sectionId === 'mysets' ? 'mysets' : sectionId === 'progress' ? 'progress' : 'vocab';
             trackSectionOpen('section:cat-' + trackKey);
@@ -8739,6 +8887,7 @@
             document.querySelectorAll('.home-section').forEach((el) => el.classList.remove('active'));
             const hubWrap = document.querySelector('.home-hub-wrap');
             if (hubWrap) hubWrap.style.display = '';
+            document.body.classList.add('ls-home-landing');
             syncAuthBarNavActive();
             window.scrollTo({ top: 0, behavior: 'smooth' });
             if (!applyingRoute) setAppHash('home');
@@ -8972,6 +9121,8 @@
             document.body.classList.toggle('reset-mode', screenId === 'reset-password');
             if (screenId !== 'live-play') document.body.classList.remove('live-game-active');
             if (screenId === 'home' && !applyingRoute) closeHomeSection();
+            else if (screenId !== 'home') document.body.classList.remove('ls-home-landing');
+            else document.body.classList.toggle('ls-home-landing', !document.querySelector('.home-section.active'));
             // No guest sign-in toast during Penalty Match: it is a timed reflex game and the toast would cover the MATCH button.
             const playScreens = ['flashcard', 'bomb', 'grid', 'odyssey', 'auction', 'memory-flip', 'word-repair', 'speed-match'];
             if (playScreens.includes(screenId) && !isLoggedIn()) startGuestLoginReminders();
@@ -9176,11 +9327,13 @@
 
             if (!authState?.user) {
                 if (body) {
-                    body.textContent = 'Sign in, then buy one use with the Worksheet Maker purchase link (same email as this account). Writing Suite plans do not include this tool.';
+                    body.textContent = (window.lsLang && lsLang() === 'en')
+                        ? 'Sign in, then buy one use with the Worksheet Maker purchase link (same email as this account). Writing Suite plans do not include this tool.'
+                        : 'Zaloguj się, potem kup jedno użycie linkiem Worksheet Maker (ten sam e-mail co konto). Plany Writing Suite nie obejmują tego narzędzia.';
                 }
                 actions.innerHTML = `
                     <button type="button" class="btn btn-blue" onclick="openAuthModal('login')">
-                        <i class="fa-solid fa-right-to-bracket"></i> Sign in / Create account
+                        <i class="fa-solid fa-right-to-bracket"></i> ${(window.lsLang && lsLang() === 'en') ? 'Sign in / Create account' : 'Zaloguj / Załóż konto'}
                     </button>
                 `;
                 return;
@@ -9248,33 +9401,32 @@
             }
         }
 
+        function uiLang() {
+            return (window.lsLang && window.lsLang() === 'en') ? 'en' : 'pl';
+        }
+
         function renderAuthBar() {
-            const right = document.getElementById('auth-bar-right');
-            if (!right) return;
-            const menuBtn = `
-                <button type="button" class="menu-btn" id="about-menu-btn" aria-label="About menu" aria-expanded="false" onclick="toggleAboutPanel()">
-                    <span></span><span></span><span></span>
-                </button>
-            `;
-            if (authState.user) {
-                right.innerHTML = `
-                    <div class="auth-user">
-                        ${authState.user.picture ? `<img src="${authState.user.picture}" alt="">` : '<i class="fa-solid fa-user"></i>'}
-                        <span>${authState.user.name || authState.user.email}</span>
-                        ${authState.hasAccess ? '<span class="auth-user-premium">Premium</span>' : ''}
-                    </div>
-                    ${authState.isAdmin ? '<a class="btn btn-outline auth-bar-btn auth-admin-btn" href="/admin.html"><i class="fa-solid fa-shield-halved"></i> Admin</a>' : ''}
-                    <button class="btn btn-grey auth-bar-btn auth-logout-btn" onclick="logoutAuth()"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
-                    ${menuBtn}
-                `;
-            } else {
-                right.innerHTML = `
-                    <button class="btn btn-red auth-bar-btn auth-signin-btn" onclick="openAuthModal('login')">
-                        <i class="fa-solid fa-right-to-bracket"></i> Sign in
-                    </button>
-                    ${menuBtn}
-                `;
+            const login = document.getElementById('ls-login-btn');
+            const en = uiLang() === 'en';
+            if (login) {
+                if (authState.user) {
+                    login.dataset.mode = 'logout';
+                    login.textContent = en ? 'Log out' : 'Wyloguj';
+                    login.onclick = () => logoutAuth();
+                } else {
+                    login.dataset.mode = 'login';
+                    login.textContent = en ? 'Sign in' : 'Zaloguj';
+                    login.onclick = () => openAuthModal('login');
+                }
             }
+            document.querySelectorAll('#ls-drawer [data-ls-i18n="login"]').forEach((el) => {
+                el.textContent = authState.user ? (en ? 'Log out' : 'Wyloguj') : (en ? 'Sign in' : 'Zaloguj');
+                el.onclick = () => { if (authState.user) logoutAuth(); else openAuthModal('login'); };
+            });
+            const admin = !!authState.isAdmin;
+            document.querySelectorAll('#ls-admin-link, #ls-admin-drawer').forEach((el) => {
+                el.hidden = !admin;
+            });
             updateAuthBarNav();
             syncAboutMenuBtn();
         }
@@ -9289,12 +9441,15 @@
             document.getElementById('auth-google-wrap').style.display = !forgot && authState.googleConfigured ? 'block' : 'none';
             document.getElementById('auth-tab-login').classList.toggle('active', authTab === 'login');
             document.getElementById('auth-tab-register').classList.toggle('active', authTab === 'register');
-            document.getElementById('auth-title').textContent = authTab === 'register' ? 'Create account' : 'Sign in';
+            const en = uiLang() === 'en';
+            document.getElementById('auth-title').textContent = authTab === 'register' ? (en ? 'Create account' : 'Załóż konto') : (en ? 'Sign in' : 'Zaloguj się');
             document.getElementById('auth-name-wrap').style.display = authTab === 'register' ? 'block' : 'none';
-            document.getElementById('auth-submit-btn').textContent = authTab === 'register' ? 'Create account' : 'Sign in';
+            document.getElementById('auth-submit-btn').textContent = authTab === 'register' ? (en ? 'Create account' : 'Załóż konto') : (en ? 'Sign in' : 'Zaloguj się');
+            document.getElementById('auth-tab-login').textContent = en ? 'Sign in' : 'Zaloguj się';
+            document.getElementById('auth-tab-register').textContent = en ? 'Create account' : 'Załóż konto';
             document.getElementById('auth-password').autocomplete = authTab === 'register' ? 'new-password' : 'current-password';
             document.getElementById('auth-error').textContent = '';
-            if (forgot) document.getElementById('auth-title').textContent = 'Reset password';
+            if (forgot) document.getElementById('auth-title').textContent = en ? 'Reset password' : 'Reset hasła';
         }
 
         function openAuthModal(tab) {
@@ -9524,7 +9679,7 @@
                 gameType = 'pe-colour';
             }
             activeGame = gameType;
-            document.getElementById('setup-title').innerText = 'Game Setup';
+            document.getElementById('setup-title').innerText = (window.lsLang && lsLang() === 'en') ? 'Game Setup' : 'Ustawienia gry';
             
             const vocabGames = ['flashcard', 'memory-flip', 'word-repair', 'speed-match', 'bomb', 'grid'];
             const writingGames = ['frank', 'trans', 'devil', 'bloat', 'tight', 'vocab', 'odyssey', 'mission', 'matura', 'adv-gaps', 'own-time', 'pe-boring', 'pe-detail', 'pe-link', 'pe-exam', 'pe-e8-gaps', 'pe-dictation', 'pe-colour', 'pe-topic', 'pe-review'];
@@ -9618,7 +9773,7 @@
             }
             const launchBtn = document.querySelector('#screen-setup button.btn.btn-blue[onclick*="launchSelectedGame"]');
             if (launchBtn) {
-                launchBtn.innerHTML = 'Launch Game <i class="fa-solid fa-rocket"></i>';
+                launchBtn.innerHTML = ((window.lsLang && lsLang() === 'en') ? 'Launch Game' : 'Uruchom grę') + ' <i class="fa-solid fa-rocket"></i>';
             }
             if (vocabGames.includes(gameType) || hybridGames.includes(gameType)) {
                 renderDemoSetButtons();
@@ -9647,7 +9802,14 @@
                 || sessionStorage.getItem('ls_auction_prefill_glossary')
                 || ''
             ).trim();
-            if (!glossary) return;
+            if (!glossary) {
+                try {
+                    const level = sessionStorage.getItem('ls_auction_prefill_level');
+                    const radio = level && doc.querySelector('input[name="level"][value="' + level + '"]');
+                    if (radio) radio.checked = true;
+                } catch (_) { /* ignore */ }
+                return;
+            }
             const customRadio = doc.querySelector('input[name="level"][value="custom"]');
             const ta = doc.getElementById('custom-words');
             const wrap = doc.getElementById('custom-words-wrap');
@@ -9746,6 +9908,24 @@
             showScreen('home');
             openHomeSection('vocab');
         }
+
+        function bindEditorialHome() {
+            document.querySelectorAll('.ls-pill').forEach((btn) => {
+                btn.addEventListener('click', () => openHomeLevel(btn.dataset.level));
+            });
+            document.getElementById('ls-join-form')?.addEventListener('submit', (ev) => {
+                ev.preventDefault();
+                const code = String(document.getElementById('ls-join-code')?.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+                if (code.length !== 4) return;
+                try { sessionStorage.setItem('ls_live_join_code_prefill', code); } catch (_) { /* ignore */ }
+                location.hash = '#/live/join?code=' + encodeURIComponent(code);
+            });
+            let saved = 'e8';
+            try { saved = sessionStorage.getItem('ls_home_level') || 'e8'; } catch (_) { /* ignore */ }
+            syncHomeLevelUi(HOME_LEVELS[saved] ? saved : 'e8');
+            window.addEventListener('ls-lang', () => renderAuthBar());
+        }
+        bindEditorialHome();
 
         refreshAuth().then(() => {
             trackVisit();
@@ -16632,7 +16812,6 @@ Return ONLY JSON: {"title":"Exam task","recipientName":"FirstName","taskEn":"Ful
             });
         });
     </script>
-    <a id="ls-premium-float" class="ls-premium-float" href="https://buymeacoffee.com/lingospark/extras" target="_blank" rel="noopener" aria-label="Go Premium — open shop" title="Writing Suite access"><i class="fa-solid fa-crown"></i> Premium</a>
-    <div class="site-copyright">Copyright Karol Sęk 2026</div>
+    <footer class="ls-footer site-copyright">© 2026 Karol Sęk · LingoSpark <a href="mailto:karolsenk@gmail.com">karolsenk@gmail.com</a></footer>
 </body>
 </html>
