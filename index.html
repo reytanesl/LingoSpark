@@ -4479,6 +4479,7 @@
                         <a class="ls-game" data-game-link="repair" href="#/setup/word-repair?level=e8"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-screwdriver-wrench"></i></span><div class="ls-game-body"><h2>Word Repair</h2><p data-ls-home="repair">Napraw pomieszane litery.</p><span class="ls-go" data-ls-home="practice">Ćwicz →</span></div></a>
                         <a class="ls-game" href="vocab-scenes.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-image"></i></span><div class="ls-game-body"><h2 data-ls-home="scenesTitle">Sceny słówek</h2><p data-ls-home="scenes">Znajdź słówka na obrazku.</p><span class="ls-go" data-ls-home="practice">Ćwicz →</span></div></a>
                         <a class="ls-game" href="leximaze.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-dungeon"></i></span><div class="ls-game-body"><h2>LexiMaze</h2><p data-ls-home="leximaze">Przejdź labirynt i otwórz bramy słówkami.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
+                        <a class="ls-game" href="#/wordpost"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-envelope"></i></span><div class="ls-game-body"><h2>Wordpost Ollie</h2><p data-ls-home="wordpost">Biegaj po Londynie i łap słowo z podpowiedzi.</p><span class="ls-go" data-ls-home="play">Zagraj →</span></div></a>
                     </div>
                 </div>
                 <section class="ls-section" id="ls-team">
@@ -9892,7 +9893,7 @@
         function exitWordpost() {
             stopWordpostFrame();
             showScreen('home');
-            openHomeSection('vocab');
+            closeHomeSection();
         }
 
         function bindEditorialHome() {
