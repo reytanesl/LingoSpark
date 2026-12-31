@@ -10,7 +10,7 @@ import { drawMap, makeMapState, type MapState } from "./screens/map";
 import { Menu } from "./screens/menu";
 import { drawPlay } from "./screens/playView";
 import { Summary } from "./screens/summary";
-import { bestStars, loadSave, writeSave } from "./storage";
+import { bestStars, loadSave, makePair, writeSave } from "./storage";
 import type { LevelId, SaveData, ScreenId, SummaryData, WordPair } from "./types";
 import { Gui } from "./ui/gui";
 import { setupTouch } from "./ui/touch";
@@ -55,23 +55,76 @@ function importLingoSparkGlossary(): void {
 }
 importLingoSparkGlossary();
 
+type SavedListItem = { term?: string; definition?: string; def?: string };
+
+function listLang(): "pl" | "en" {
+  try {
+    return localStorage.getItem("ls_lang") === "en" ? "en" : "pl";
+  } catch {
+    return "pl";
+  }
+}
+
+function wordsFromSavedList(glossary: string, items?: SavedListItem[]): WordPair[] {
+  const fromItems = (items ?? []).flatMap((item) => {
+    const en = String(item.term ?? "").trim();
+    const pl = String(item.definition ?? item.def ?? "").trim();
+    return en && pl ? [makePair(en, pl)] : [];
+  });
+  return fromItems.length >= 3 ? fromItems : parseWordList(glossary);
+}
+
+function showListStatus(message: string): void {
+  const host = document.querySelector<HTMLElement>("#wp-lists");
+  if (!host) return;
+  let note = host.querySelector<HTMLElement>(".wp-list-status");
+  if (!note) {
+    note = document.createElement("p");
+    note.className = "wp-list-status";
+    host.appendChild(note);
+  }
+  note.textContent = message;
+}
+
+function syncListPicker(): void {
+  const host = document.querySelector<HTMLElement>("#wp-lists");
+  if (host) host.hidden = screen !== "menu";
+}
+
 function mountWordpostLists(): void {
   const host = document.querySelector<HTMLElement>("#wp-lists");
   const api = (window as unknown as {
     LsWordLists?: {
-      mount: (host: HTMLElement, options: { onPick: (glossary: string) => void }) => Promise<void>;
+      mount: (
+        host: HTMLElement,
+        options: {
+          label?: string;
+          onPick: (glossary: string, set: { id?: number; name?: string }, items: SavedListItem[]) => void;
+        },
+      ) => Promise<void>;
     };
   }).LsWordLists;
   if (!host || !api) return;
+  const en = listLang() === "en";
   void api.mount(host, {
-    onPick: (glossary: string) => {
-      const words = parseWordList(glossary);
-      if (words.length < 3) return;
-      try { sessionStorage.setItem("ls_shared_glossary", glossary); } catch { /* ignore */ }
+    label: en ? "Choose a saved list" : "Wybierz zapisaną listę",
+    onPick: (glossary, set, items) => {
+      const words = wordsFromSavedList(glossary, items);
+      if (words.length < 3) {
+        showListStatus(en ? "That list needs at least 3 word pairs." : "Ta lista potrzebuje co najmniej 3 par słówek.");
+        return;
+      }
+      const lines = words.map((word) => `${word.en} = ${word.pl}`).join("\n");
+      try { sessionStorage.setItem("ls_shared_glossary", lines); } catch { /* ignore */ }
       save.words = words;
       save.settings.activeSetId = "custom";
       save.reviewIds = [];
       persist();
+      const name = String(set?.name || "").trim();
+      const pairWord = words.length === 1 ? "para" : words.length < 5 ? "pary" : "par";
+      showListStatus(en
+        ? `Loaded ${words.length} pairs${name ? ` from ${name}` : ""}.`
+        : `Wczytano ${words.length} ${pairWord}${name ? ` z listy ${name}` : ""}.`);
     },
   });
 }
@@ -98,6 +151,7 @@ function go(next: ScreenId): void {
   screen = next;
   menu.setVisible(next === "menu");
   showTouch(next === "play");
+  syncListPicker();
   if (next !== "play") play = null;
 }
 
@@ -210,6 +264,7 @@ declare global {
       save: () => SaveData;
       map: () => MapState;
       start: (level: LevelId) => void;
+      reloadLists: () => void;
     };
   }
 }
@@ -220,4 +275,5 @@ window.__kurier = {
   save: () => save,
   map: () => map,
   start: (level) => beginLevel(level),
+  reloadLists: () => mountWordpostLists(),
 };

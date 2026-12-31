@@ -61,7 +61,7 @@
         const wrap = document.createElement('div');
         wrap.className = 'ls-saved-picker';
         const label = document.createElement('label');
-        label.textContent = t('Listy zapisane w profilu', 'Lists saved to your profile');
+        label.textContent = opts.label || t('Listy zapisane w profilu', 'Lists saved to your profile');
         const note = document.createElement('p');
         note.className = 'ls-saved-note';
         note.textContent = t('Wczytywanie list…', 'Loading lists…');

@@ -324,7 +324,7 @@ body.ls-editorial.wp-active .container {
     text-decoration: none;
     min-width: 0;
     min-height: 100%;
-    padding: 1.1rem 1.15rem 1.15rem;
+    padding: 1.15rem 1.25rem 1.2rem;
     box-shadow: var(--ls-shade);
 }
 .ls-game-icon {
@@ -334,7 +334,7 @@ body.ls-editorial.wp-active .container {
     align-items: center;
     justify-content: center;
     color: #fff;
-    font-size: 1.9rem;
+    font-size: 2.7rem;
     line-height: 1;
 }
 .ls-game-body { display: contents; }
@@ -344,22 +344,47 @@ body.ls-editorial.wp-active .container {
     margin: 0;
     align-self: center;
     min-width: 0;
-    font-size: 1.12rem;
-    line-height: 1.2;
+    max-width: 100%;
+    font-size: 1.48rem;
+    line-height: 1.15;
     color: #fff;
     font-weight: 700;
-    overflow-wrap: anywhere;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+.ls-game h2:has(.ls-game-title) {
+    display: flex;
+    align-items: center;
+    min-height: 2.7rem;
+}
+.ls-game-title {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 2.2rem;
+    object-fit: contain;
+    object-position: left center;
+}
+.ls-game-title--stack {
+    max-height: 3.35rem;
+}
+.ls-game-title--pixel {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
 .ls-game p {
     grid-column: 1 / -1;
     min-width: 0;
+    max-width: 100%;
     margin: 0.55rem 0 0;
     color: #fff;
-    font-size: 0.92rem;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: break-word;
 }
-.ls-game .ls-go { grid-column: 1 / -1; margin-top: 0.65rem; color: #fff; font-weight: 700; font-size: 0.92rem; }
+.ls-game .ls-go { grid-column: 1 / -1; margin-top: 0.5rem; color: #fff; font-weight: 700; font-size: 0.8rem; max-width: 100%; }
 .ls-game:hover { box-shadow: var(--ls-shade-hover); }
 .ls-games .ls-game:nth-child(6n+1),
 .ls-games .ls-game:nth-child(6n+5) {
@@ -966,9 +991,11 @@ body.ls-editorial.sd-page-shop .hero .btn-outline {
 body.ls-editorial.sd-page-shop .note { border-left: 1px solid var(--ls-line); }
 body.ls-editorial.sd-page-shop .preview-scroll { border-color: var(--ls-line); background: var(--ls-ivory); }
 
-@media (max-width: 980px) {
+@media (max-width: 1120px) {
     .ls-games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ls-games--team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 980px) {
     .ls-hero, .ls-live, .ls-exam-grid, .ls-teacher-grid, .ls-books { grid-template-columns: 1fr; }
     .ls-hero-art { justify-self: start; }
 }
