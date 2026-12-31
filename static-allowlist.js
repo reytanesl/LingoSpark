@@ -85,6 +85,8 @@ const PUBLIC_DIRS = [
     { dir: 'shop/', ext: IMAGE_EXT, files: new Set(['shop/catalog.js']) },
     // Built Wordpost Ollie (Vite). Source under games/wordpost/ stays private.
     { dir: 'wordpost/', ext: new Set(['.html', '.js', '.css']) },
+    // Built Hallway Hustle (Vite). Illustrated art ships with the page.
+    { dir: 'hallway/', ext: new Set(['.html', '.js', '.css', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.mp3']) },
 ];
 
 /**
