@@ -27,7 +27,7 @@ test('Vocab practice home + moved routes', () => {
     for (const id of ['learn', 'games', 'primary']) assert.equal(R.vpHomeGated(id), false, id);
     // every vocab-section activity is reachable from the new home
     const hashes = new Set(Object.values(JSON.parse(JSON.stringify(R.VP_PICKERS))).flatMap((p) => p.groups.flatMap((g) => g[1].map((x) => x[4].hash || x[4].url || x[4].game))));
-    for (const h of ['#/setup/flashcard', '#/setup/memory-flip', '#/setup/word-repair', '#/setup/speed-match', '#/setup/bomb', '#/setup/grid', '#/auction', '#/penalty-match', '#/wordpost', 'vocab-scenes.html', 'pe-dictation', 'pe-colour', 'pe-topic', 'pe-review', 'pe-detail', 'pe-link']) assert.ok(hashes.has(h), h);
+    for (const h of ['#/setup/flashcard', '#/setup/memory-flip', '#/setup/word-repair', '#/setup/speed-match', '#/setup/bomb', '#/setup/grid', '#/auction', '#/penalty-match', '#/wordpost', '#/hallway', 'vocab-scenes.html', 'pe-dictation', 'pe-colour', 'pe-topic', 'pe-review', 'pe-detail', 'pe-link']) assert.ok(hashes.has(h), h);
 });
 
 test('exam level presets', () => {
@@ -91,7 +91,7 @@ test('gating: every exam skill that opens an activity is gated, except soon/resu
 
 test('gating: free status kept for free PE games, Vocab Scenes and word games', () => {
     const byName = Object.fromEntries([...Object.values(TE.PICKERS), ...Object.values(JSON.parse(JSON.stringify(R.VP_PICKERS)))].flatMap((p) => p.groups.flatMap((g) => g[1].map((x) => [x[2][1], R.isGated(x[4])]))));
-    for (const free of ['Dictation', 'Colour Blocks', 'Vocab Scenes', 'Penalty Match', 'Wordpost Ollie', 'Flashcards', 'Memory Flip', 'Word Repair', 'Speed Match', 'Bomb Defusal', 'Grid Territory', 'Vocab Auction']) assert.equal(byName[free], false, free);
+    for (const free of ['Dictation', 'Colour Blocks', 'Vocab Scenes', 'Penalty Match', 'Wordpost Ollie', 'Hallway Hustle', 'Flashcards', 'Memory Flip', 'Word Repair', 'Speed Match', 'Bomb Defusal', 'Grid Territory', 'Vocab Auction']) assert.equal(byName[free], false, free);
     for (const paid of ['Topic Challenge', 'Review Chatbot', 'Detail Detective', 'Link Master', 'Vocab Upgrade', 'Bloat Slasher', 'Tight Write', 'Transitions', "Devil's Advocate", 'Frankenstein', 'Mission: Chat', 'Odyssey']) assert.equal(byName[paid], true, paid);
     assert.equal(R.isGated({ kind: 'own', testPrep: true }), true);
     for (const id of ['e8', 'podst', 'rozsz', 'dwuj', 'school-test', 'own', 'workshop', 'ai']) assert.equal(R.homeGated(id), true, id);

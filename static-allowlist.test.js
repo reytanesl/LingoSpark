@@ -35,6 +35,7 @@ export const ALLOWED = [
     '/audio/live-lobby.mp3', '/shop/catalog.js', '/shop/bmc-shop-cover.png',
     '/socket.io/socket.io.js',
     '/wordpost/index.html',
+    '/hallway/index.html',
 ];
 
 const listDir = (dir, re) => fs.readdirSync(new URL(dir, import.meta.url)).filter((f) => re.test(f));

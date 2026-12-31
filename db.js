@@ -963,6 +963,7 @@ export const ANALYTICS_PAGE_KEYS = new Set([
     'mission',
     'penalty-match',
     'wordpost',
+    'hallway',
     'pe-boring',
     'pe-detail',
     'pe-link',

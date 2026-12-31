@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Hallway Hustle: Vocab Rush</title>
+    <meta property="og:title" content="Hallway Hustle: Vocab Rush">
+    <meta property="og:image" content="./og.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-D5IJeT7P.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CB3yVRr5.css">
+  </head>
+  <body data-screen="title">
+    <canvas id="game"></canvas>
+    <div id="boot" class="boot">Painting the hallway…</div>
+    <div id="ui">
+      <section id="screen-title" class="screen">
+        <div class="hero-card">
+          <p class="eyebrow">Endless runner · School hallway</p>
+          <h1>Hallway<br />Hustle</h1>
+          <p class="subtitle">Vocab Rush</p>
+          <p class="lede">Dash three glowing lanes, jump the wet-floor signs, slide the banners, climb the lockers, and hit the neon vocab gates before Mr. Grizzle catches up.</p>
+          <div class="row">
+            <button class="btn btn-play" data-action="play">Play</button>
+            <button class="btn" data-action="scores">Best Scores</button>
+            <button class="btn" data-action="challenges">Challenges</button>
+          </div>
+          <p class="hint">A/D or ←/→ lanes · W/↑/Space jump · S/↓ slide · swipe on mobile</p>
+        </div>
+      </section>
+
+      <section id="screen-select" class="screen hidden">
+        <div class="select-wrap">
+          <h2>Pick your runner</h2>
+          <div class="select-stage">
+            <button class="arrow" data-action="prev" aria-label="Previous runner">‹</button>
+            <div class="select-meta">
+              <div class="portrait-pair">
+                <img id="select-portrait" alt="" />
+                <img id="select-action" alt="" />
+              </div>
+              <h3 id="select-name">Maya</h3>
+              <p id="select-role">Varsity Athlete</p>
+              <p id="select-blurb"></p>
+            </div>
+            <button class="arrow" data-action="next" aria-label="Next runner">›</button>
+          </div>
+          <div id="roster" class="roster"></div>
+          <div class="row">
+            <button class="btn btn-play" data-action="start">Start Run</button>
+            <button class="btn" data-action="title">Back</button>
+          </div>
+          <p class="hint">Maya, Leo, Zara, and Kai — same hallway, four illustrated runners.</p>
+        </div>
+      </section>
+
+      <section id="screen-scores" class="screen hidden">
+        <div class="panel">
+          <h2>Best Scores</h2>
+          <p id="rank-line" class="rank-line"></p>
+          <ol id="score-list" class="score-list"></ol>
+          <button class="btn" data-action="title">Back</button>
+        </div>
+      </section>
+
+      <section id="screen-challenges" class="screen hidden">
+        <div class="panel">
+          <h2>Today's Challenges</h2>
+          <div id="challenge-list" class="challenge-list"></div>
+          <button class="btn" data-action="title">Back</button>
+        </div>
+      </section>
+
+      <section id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="high-score"><span>High Score</span><strong id="hud-best">0</strong></div>
+          <div class="chip"><span>Score</span><strong id="hud-score">0</strong></div>
+          <div class="chip"><span>Combo</span><strong id="hud-combo">x1</strong></div>
+          <div class="chip"><span>Speed</span><strong id="hud-speed">12</strong></div>
+          <button class="btn btn-small" data-action="pause">Pause</button>
+        </div>
+        <div id="hud-zone" class="zone-banner">Main Locker Hallway</div>
+        <div id="hud-toast" class="toast hidden"></div>
+        <div id="hud-vocab" class="vocab-banner hidden"></div>
+        <div id="gate-answers" class="gate-answers hidden" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div id="hud-turbo" class="turbo hidden">TURBO SURGE</div>
+        <div class="touch-pad">
+          <button data-hold="left">◀</button>
+          <button data-hold="jump">▲</button>
+          <button data-hold="slide">▼</button>
+          <button data-hold="right">▶</button>
+        </div>
+      </section>
+
+      <section id="screen-pause" class="screen hidden">
+        <div class="panel">
+          <h2>Paused</h2>
+          <div class="row">
+            <button class="btn btn-play" data-action="resume">Resume</button>
+            <button class="btn" data-action="quit">Quit Run</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-over" class="screen hidden">
+        <div class="panel wide">
+          <p class="eyebrow" id="over-reason">Caught by Mr. Grizzle</p>
+          <h2>Run Over</h2>
+          <p class="big-score" id="over-score">0</p>
+          <p id="over-best" class="rank-line"></p>
+          <p id="over-rank" class="rank-line"></p>
+          <div class="over-grid">
+            <div>
+              <h3>Top 5</h3>
+              <ol id="over-list" class="score-list"></ol>
+            </div>
+            <div>
+              <h3>Vocab Recap</h3>
+              <ul id="over-recap" class="recap-list"></ul>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn btn-play" data-action="again">Run Again</button>
+            <button class="btn" data-action="select">Change Runner</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

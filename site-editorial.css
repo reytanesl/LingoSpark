@@ -227,7 +227,8 @@ body.ls-editorial:not(.ls-home-landing) .container {
 }
 body.ls-editorial.auction-active .container,
 body.ls-editorial.pm-active .container,
-body.ls-editorial.wp-active .container {
+body.ls-editorial.wp-active .container,
+body.ls-editorial.hh-active .container {
     max-width: none;
     margin: 0;
     padding: 0;
@@ -397,6 +398,10 @@ body.ls-editorial.wp-active .container {
 .ls-games .ls-game:nth-child(6n+3),
 .ls-games .ls-game:nth-child(6n+4) {
     background: #1C8544;
+}
+/* Hallway Hustle's board title uses magenta for VOCAB RUSH, which disappears on the pink fill. */
+.ls-games .ls-game[href="#/hallway"] {
+    background: #1F6FBF;
 }
 .ls-games .ls-game:hover .ls-game-icon,
 .ls-games .ls-game:hover h2,
@@ -710,13 +715,22 @@ body.ls-editorial.wp-active .ls-header,
 body.ls-editorial.wp-active .ls-drawer,
 body.ls-editorial.wp-active .ls-footer,
 body.ls-editorial.wp-active .ls-footer.site-copyright,
-body.ls-editorial.wp-active #ls-premium-float {
+body.ls-editorial.wp-active #ls-premium-float,
+body.ls-editorial.hh-active .ls-header,
+body.ls-editorial.hh-active .ls-drawer,
+body.ls-editorial.hh-active .ls-footer,
+body.ls-editorial.hh-active .ls-footer.site-copyright,
+body.ls-editorial.hh-active #ls-premium-float {
     display: none !important;
 }
 body.ls-editorial.wp-active,
 body.ls-editorial.wp-active .container,
 body.ls-editorial.wp-active #screen-wordpost,
-body.ls-editorial.wp-active #wp-frame {
+body.ls-editorial.wp-active #wp-frame,
+body.ls-editorial.hh-active,
+body.ls-editorial.hh-active .container,
+body.ls-editorial.hh-active #screen-hallway,
+body.ls-editorial.hh-active #hh-frame {
     width: 100%;
     height: 100vh;
     height: 100dvh;
@@ -724,7 +738,8 @@ body.ls-editorial.wp-active #wp-frame {
     margin: 0;
     padding: 0;
 }
-body.ls-editorial.wp-active #screen-wordpost {
+body.ls-editorial.wp-active #screen-wordpost,
+body.ls-editorial.hh-active #screen-hallway {
     position: fixed;
     inset: 0;
     z-index: 90;

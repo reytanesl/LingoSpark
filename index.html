@@ -2024,19 +2024,24 @@
         body.pm-active .about-panel,
         body.wp-active > header,
         body.wp-active .auth-bar,
-        body.wp-active .about-panel {
+        body.wp-active .about-panel,
+        body.hh-active > header,
+        body.hh-active .auth-bar,
+        body.hh-active .about-panel {
             display: none !important;
         }
         body.auction-active .container,
         body.pm-active .container,
-        body.wp-active .container {
+        body.wp-active .container,
+        body.hh-active .container {
             max-width: none;
             padding: 0;
             margin: 0;
         }
         body.auction-active,
         body.pm-active,
-        body.wp-active {
+        body.wp-active,
+        body.hh-active {
             overflow: hidden;
             height: 100vh;
             height: 100dvh;
@@ -2047,7 +2052,9 @@
         body.pm-active .site-copyright,
         body.pm-active #ls-premium-float,
         body.wp-active .site-copyright,
-        body.wp-active #ls-premium-float {
+        body.wp-active #ls-premium-float,
+        body.hh-active .site-copyright,
+        body.hh-active #ls-premium-float {
             display: none !important;
         }
         .auction-screen {
@@ -2108,6 +2115,9 @@
         .wp-screen .top-bar .btn { background: #fff; color: #012169; border: 2px solid #E3E1EA; }
         .wp-screen .top-bar .btn:hover { border-color: #012169; }
         .wp-screen .auction-frame { background: #1a1218; }
+        /* Hallway Hustle embed — same full-viewport frame as Wordpost Ollie */
+        .auction-screen.hh-screen { background: #1a0d2e; }
+        .hh-screen .auction-frame { background: #1a0d2e; }
         .wp-exit {
             position: fixed;
             top: 0.65rem;
@@ -2120,6 +2130,11 @@
             padding: 0.35rem 0.75rem;
             font: 700 0.85rem Inter, system-ui, sans-serif;
             cursor: pointer;
+        }
+        /* Sit under the High Score chip instead of covering it. */
+        .wp-exit.hh-exit { top: 4.85rem; }
+        @media (max-width: 800px) {
+            .wp-exit.hh-exit { top: 3.85rem; }
         }
         .fc-counter { font-family: var(--font-secondary); text-align: center; color: var(--text-muted); font-weight: 600; margin-bottom: 1rem; font-size: 1.2rem; }
 
@@ -4379,7 +4394,7 @@
             <p>LingoSpark is a growing collection of interactive ESL tools designed to make learning English fun, fast, and engaging. I build small, practical apps for teachers and learners—vocab games, writing challenges, team activities, and creative practice tools that turn everyday lessons into something students actually enjoy.</p>
             <p>What I am really proud of is the Writing Suite, the feature that allows students to practice their writing skills and expand their glossaries individually and at their own pace. It can also be used by teachers as support for their writing classes.</p>
             <p>More new activities coming soon!</p>
-            <p><strong>Vocab games stay free forever.</strong> Flashcards, Bomb Defusal, Grid Territory, Vocab Auction, Penalty Match, Wordpost Ollie, Team Challenge, and Live Spark never need a plan.</p>
+            <p><strong>Vocab games stay free forever.</strong> Flashcards, Bomb Defusal, Grid Territory, Vocab Auction, Penalty Match, Wordpost Ollie, Hallway Hustle, Team Challenge, and Live Spark never need a plan.</p>
             <p>Writing Suite and Primary English need paid access so the AI tools can stay online. <strong>Buying access is the best way to support LingoSpark</strong> — you unlock premium games for yourself or your students, and help cover running costs.</p>
             <div class="about-pricing">
                 <p style="margin-bottom:0.4rem;"><strong>Writing Suite — 40 zł / month</strong> <span style="font-weight:600;color:var(--text-muted);">($10)</span></p>
@@ -4406,6 +4421,7 @@
                 <div class="guide-item"><strong>Vocab Auction</strong><p>Licytuj żetonami słowo lub frazę pasującą do definicji. Wyższa pewność może dać więcej — zła licytacja kosztuje żetony. Wybierz wbudowany poziom albo własną listę. Graj solo albo we dwoje. Po zalogowaniu każde zagrane hasło trafia do zestawu „Vocab Auction”.</p></div>
                 <div class="guide-item"><strong>Penalty Match</strong><p>Słowo i znaczenie pojawiają się razem. Stuknij <strong>MATCH</strong> (albo spację), gdy to prawdziwa para: +10. Zła para kosztuje 5, przepuszczona prawdziwa para 2, a przepuszczenie złej pary jest poprawne. Wygrywa pierwszy do 100. Wybierz poziom, zestaw demo, swój zestaw albo listę z LingoSpark oraz tempo Wolno, Średnio lub Szybko.</p></div>
                 <div class="guide-item"><strong>Wordpost Ollie</strong><p>Platformówka po Londynie. Ollie albo Maya biegnie, skacze i dostarcza listy, łapiąc angielskie albo polskie słowo pasujące do podpowiedzi. Otwartych jest sześć dzielnic. Jeśli w LingoSpark wczytasz słownik (<code>Termin = Definicja</code>), gra użyje tej listy.</p></div>
+                <div class="guide-item"><strong>Hallway Hustle</strong><p>Bieg po szkolnym korytarzu. Wybierz biegacza, zmieniaj pas, skacz i ślizgaj się, a w neonowej bramce wybierz synonim, zanim dogoni Cię Mr. Grizzle.</p></div>
                 <div class="guide-item"><strong>Udostępnianie i eksport listy</strong><p>W Twoich zestawach użyj <strong>Udostępnij</strong>, by skopiować link dla ucznia, albo <strong>Eksportuj</strong>, by pobrać słownik (<code>Termin = Definicja</code>, jedno w wierszu). Uczeń otwiera link bez logowania. Przycisk odłączenia wyłącza udostępnianie.</p></div>
 
                 <h3>Live Spark</h3>
@@ -4494,6 +4510,7 @@
                         <a class="ls-game" href="vocab-scenes.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-image"></i></span><div class="ls-game-body"><h2><img class="ls-game-title" src="assets/titles/scenes.png" alt="Vocab Scenes"></h2><p data-ls-home="scenes">Znajdź słówka na obrazku.</p><span class="ls-go" data-ls-home="practice">Ćwicz</span></div></a>
                         <a class="ls-game" href="leximaze.html"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-dungeon"></i></span><div class="ls-game-body"><h2><img class="ls-game-title ls-game-title--pixel" src="assets/titles/leximaze.png" alt="LEXIMAZE"></h2><p data-ls-home="leximaze">Przejdź labirynt i otwórz bramy słówkami.</p><span class="ls-go" data-ls-home="play">Zagraj</span></div></a>
                         <a class="ls-game" href="#/wordpost"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-envelope"></i></span><div class="ls-game-body"><h2><img class="ls-game-title ls-game-title--stack ls-game-title--pixel" src="assets/titles/wordpost.png" alt="Wordpost Ollie"></h2><p data-ls-home="wordpost">Biegaj po Londynie i łap słowo z podpowiedzi.</p><span class="ls-go" data-ls-home="play">Zagraj</span></div></a>
+                        <a class="ls-game" href="#/hallway"><span class="ls-game-icon" aria-hidden="true"><i class="fa-solid fa-person-running"></i></span><div class="ls-game-body"><h2><img class="ls-game-title ls-game-title--stack" src="assets/titles/hallway.png" alt="Hallway Hustle"></h2><p data-ls-home="hallway">Biegnij korytarzem i wybierz synonim w bramce.</p><span class="ls-go" data-ls-home="play">Zagraj</span></div></a>
                     </div>
                 </div>
                 <section class="ls-section" id="ls-team">
@@ -4628,6 +4645,7 @@
                     <div class="card"><div class="icon-container"><i class="fa-solid fa-gavel"></i></div><h2>Vocab Auction</h2><p>Bet chips on the word or phrase that matches the definition. Confidence pays — mistakes cost. Solo or 2 players. Built-in levels or your own list.</p><div class="sd-tags"><span>Free</span><span>Solo / 2 players</span><span>Built-in levels</span></div><a href="#/auction" class="btn btn-outline">Play Now</a></div>
                     <div class="card"><div class="icon-container"><i class="fa-solid fa-hand-pointer"></i></div><h2>Penalty Match</h2><p>Two words flash up — tap MATCH when they really belong together. Wrong taps and missed pairs cost points. Race to 100 with a built-in level, a demo set or your own list.</p><div class="sd-tags"><span>Free</span><span>Race to 100</span><span>Built-in levels</span></div><a href="#/penalty-match" class="btn btn-outline">Play Now</a></div>
                     <div class="card"><div class="icon-container"><i class="fa-solid fa-envelope"></i></div><h2>Wordpost Ollie</h2><p>Run and jump across six London districts. Catch the word that matches the clue and deliver the letters. Uses the glossary you loaded, or the built-in London lists.</p><div class="sd-tags"><span>Free</span><span>Platformer</span><span>6 levels</span></div><a href="#/wordpost" class="btn btn-outline">Play Now</a></div>
+                    <div class="card"><div class="icon-container"><i class="fa-solid fa-person-running"></i></div><h2>Hallway Hustle</h2><p>Dash three lanes down a school hallway, jump and slide, and pick the synonym in the neon vocab gate before Mr. Grizzle catches up.</p><div class="sd-tags"><span>Free</span><span>Endless runner</span><span>Vocab gates</span></div><a href="#/hallway" class="btn btn-outline">Play Now</a></div>
                 </div>
             </div>
 
@@ -6542,6 +6560,12 @@
             <iframe id="wp-frame" class="auction-frame" title="Wordpost Ollie" src="about:blank" scrolling="no" allow="fullscreen" allowfullscreen></iframe>
         </div>
 
+        <!-- CORE VOCAB: HALLWAY HUSTLE (built game in hallway/, iframe like Wordpost Ollie) -->
+        <div id="screen-hallway" class="screen engine-container auction-screen hh-screen">
+            <button type="button" class="wp-exit hh-exit" onclick="exitHallway()"><i class="fa-solid fa-arrow-left"></i> Exit</button>
+            <iframe id="hh-frame" class="auction-frame" title="Hallway Hustle" src="about:blank" scrolling="no" allow="fullscreen" allowfullscreen></iframe>
+        </div>
+
         <!-- PASSWORD RESET (link from the "Forgot password?" email: #/reset-password?token=…) -->
         <div id="screen-reset-password" class="screen live-entry">
             <div class="lse-app">
@@ -7354,6 +7378,7 @@
             }
             if (document.body.classList.contains('pm-active')) stopPenaltyMatchFrame();
             if (document.body.classList.contains('wp-active')) stopWordpostFrame();
+            if (document.body.classList.contains('hh-active')) stopHallwayFrame();
             try { window.LiveGame?.leaveHostSession?.(); } catch (e) { /* ignore */ }
             showScreen('home');
             closeHomeSection();
@@ -7373,7 +7398,7 @@
 
             const openSectionForGame = (gameId) => {
                 showScreen('home');
-                if (VOCAB_GAMES.has(gameId) || gameId === 'odyssey' || gameId === 'auction' || gameId === 'penalty-match' || gameId === 'wordpost') openHomeSection('vocab');
+                if (VOCAB_GAMES.has(gameId) || gameId === 'odyssey' || gameId === 'auction' || gameId === 'penalty-match' || gameId === 'wordpost' || gameId === 'hallway') openHomeSection('vocab');
                 else if (WRITING_GAMES.has(gameId) || PE_GAMES.has(gameId)) openHomeSection('writing');
                 else closeHomeSection();
             };
@@ -7401,6 +7426,10 @@
                     exitWordpost();
                     return;
                 }
+                if (arg === 'hallway') {
+                    exitHallway();
+                    return;
+                }
                 backToSetup(arg);
                 return;
             }
@@ -7420,6 +7449,10 @@
             }
             if (root === 'wordpost') {
                 exitWordpost();
+                return;
+            }
+            if (root === 'hallway') {
+                exitHallway();
                 return;
             }
 
@@ -7457,6 +7490,10 @@
                 exitWordpost();
                 return;
             }
+            if (screenId === 'hallway') {
+                exitHallway();
+                return;
+            }
             if (screenId === 'live-host' && window.LiveGame) {
                 LiveGame.openHost({ fresh: true });
                 return;
@@ -7483,6 +7520,7 @@
             else if (screenId === 'auction') setAppHash('auction');
             else if (screenId === 'penalty-match') setAppHash('penalty-match');
             else if (screenId === 'wordpost') setAppHash('wordpost');
+            else if (screenId === 'hallway') setAppHash('hallway');
             else if (screenId === 'live-host') setAppHash('live/host');
             else if (screenId === 'live-join' && window.LiveEntry?.getRole?.() === 'teacher') setAppHash('live/host');
             else if (screenId === 'live-join') {
@@ -7533,6 +7571,7 @@
                 if (root !== 'auction') document.body.classList.remove('auction-active');
                 if (root !== 'penalty-match' && !(root === 'game' && arg === 'penalty-match') && document.body.classList.contains('pm-active')) stopPenaltyMatchFrame();
                 if (root !== 'wordpost' && !(root === 'game' && arg === 'wordpost') && document.body.classList.contains('wp-active')) stopWordpostFrame();
+                if (root !== 'hallway' && !(root === 'game' && arg === 'hallway') && document.body.classList.contains('hh-active')) stopHallwayFrame();
 
                 if (root === 'home') {
                     try { window.LiveGame?.leaveHostSession?.(); } catch (e) { /* ignore */ }
@@ -7582,6 +7621,8 @@
                     goToPenaltyMatch();
                 } else if (root === 'wordpost') {
                     goToWordpost();
+                } else if (root === 'hallway') {
+                    goToHallway();
                 } else if (root === 'set' && arg) {
                     await openSharedWordSet(arg);
                 } else if (root === 'setup' && arg) {
@@ -7604,6 +7645,7 @@
                     if (arg === 'auction') goToAuction();
                     else if (arg === 'penalty-match') goToPenaltyMatch();
                     else if (arg === 'wordpost') goToWordpost();
+                    else if (arg === 'hallway') goToHallway();
                     else if (VOCAB_GAMES.has(arg) || arg === 'odyssey') {
                         activeGame = arg;
                         if (!parseGlossary()) {
@@ -9905,6 +9947,7 @@
             }
             const frame = document.getElementById('wp-frame');
             frame.src = 'wordpost/index.html?embed=1&t=' + Date.now();
+            window.scrollTo(0, 0);
             showScreen('wordpost');
         }
 
@@ -9916,6 +9959,28 @@
 
         function exitWordpost() {
             stopWordpostFrame();
+            showScreen('home');
+            closeHomeSection();
+        }
+
+        /** Hallway Hustle: built runner in hallway/, iframe like Wordpost Ollie. */
+        function goToHallway() {
+            activeGame = 'hallway';
+            document.body.classList.add('hh-active');
+            const frame = document.getElementById('hh-frame');
+            frame.src = 'hallway/index.html?embed=1&t=' + Date.now();
+            window.scrollTo(0, 0);
+            showScreen('hallway');
+        }
+
+        function stopHallwayFrame() {
+            document.body.classList.remove('hh-active');
+            const frame = document.getElementById('hh-frame');
+            if (frame) frame.src = 'about:blank';
+        }
+
+        function exitHallway() {
+            stopHallwayFrame();
             showScreen('home');
             closeHomeSection();
         }
