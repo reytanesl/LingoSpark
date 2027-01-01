@@ -8,12 +8,16 @@ You host one server with:
 - Postgres (users / sessions)
 - Buy Me a Coffee (paid access)
 
+**Free always-on (recommended):** Docker Compose on Oracle Cloud Always Free — see [`deploy/FREE-MIGRATION.md`](deploy/FREE-MIGRATION.md) (leaves Render).
+
+**Paid / existing:** Render Web + Postgres below.
+
 ---
 
 ## Before you deploy
 
 1. **Cursor API key** — [cursor.com/dashboard/api](https://cursor.com/dashboard/api)
-2. **Postgres** — Render Postgres or [Neon](https://neon.tech)
+2. **Postgres** — Docker Compose (free VM), [Neon](https://neon.tech), or Render Postgres
 3. **Google Cloud OAuth** — [console.cloud.google.com](https://console.cloud.google.com/)
 4. **Buy Me a Coffee** — shop Extras: **$3 = 7 days**, **$10 = 30 days**, **$70 = 365 days** (BMC is USD-only; site shows PLN)
 5. **GitHub** + Git (optional but recommended)

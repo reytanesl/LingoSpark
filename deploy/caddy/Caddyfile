@@ -1,0 +1,5 @@
+# Replace hostnames if you use a different domain.
+www.lingospark.study, lingospark.study {
+	encode gzip
+	reverse_proxy app:3000
+}
