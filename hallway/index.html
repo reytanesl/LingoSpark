@@ -14,8 +14,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-D5IJeT7P.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CB3yVRr5.css">
+    <script type="module" crossorigin src="./assets/index-DoUSO21d.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CfDTsu6k.css">
   </head>
   <body data-screen="title">
     <canvas id="game"></canvas>
@@ -53,11 +53,35 @@
             <button class="arrow" data-action="next" aria-label="Next runner">›</button>
           </div>
           <div id="roster" class="roster"></div>
+          <p id="vocab-active" class="vocab-active">Słówka: Wbudowane słówka</p>
           <div class="row">
             <button class="btn btn-play" data-action="start">Start Run</button>
+            <button class="btn" data-action="import">Własne słówka / Import vocabulary</button>
             <button class="btn" data-action="title">Back</button>
           </div>
           <p class="hint">Maya, Leo, Zara, and Kai — same hallway, four illustrated runners.</p>
+        </div>
+      </section>
+
+      <section id="screen-import" class="screen hidden">
+        <div class="panel wide import-panel">
+          <p class="eyebrow">Własne słówka</p>
+          <h2>Import vocabulary</h2>
+          <p class="lede">Jedna para w linii: słówko i odpowiedź, rozdzielone tabulatorem, <code> - </code>, średnikiem albo przecinkiem.</p>
+          <p class="hint">Przykład: szybki - fast · odważny; brave · cichy, quiet</p>
+          <label class="import-label" for="vocab-name">Nazwa listy</label>
+          <input id="vocab-name" type="text" maxlength="40" placeholder="np. Unit 4" />
+          <label class="import-label" for="vocab-paste">Wklej listę</label>
+          <textarea id="vocab-paste" rows="5" placeholder="szybki - fast&#10;odważny - brave&#10;cichy - quiet"></textarea>
+          <label class="import-label" for="vocab-file">Albo wczytaj plik .txt lub .csv</label>
+          <input id="vocab-file" type="file" accept=".txt,.csv,text/plain,text/csv" />
+          <p id="vocab-preview" class="vocab-preview">Potrzeba co najmniej 3 par. Teraz: 0.</p>
+          <div id="vocab-saved" class="vocab-saved"></div>
+          <div class="row">
+            <button class="btn btn-play" data-action="save-vocab">Zapisz i użyj</button>
+            <button class="btn" data-action="builtin">Wbudowane słówka</button>
+            <button class="btn" data-action="select">Wróć</button>
+          </div>
         </div>
       </section>
 
