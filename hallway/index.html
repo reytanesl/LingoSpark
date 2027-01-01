@@ -14,8 +14,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-BUu7KtbF.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-5RKlSD5z.css">
+    <script type="module" crossorigin src="./assets/index-CNc4xaJw.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BIxclg40.css">
   </head>
   <body data-screen="title">
     <canvas id="game"></canvas>
@@ -56,6 +56,11 @@
           </div>
           <div id="roster" class="roster"></div>
           <p id="vocab-active" class="vocab-active">Słówka: Wbudowane słówka</p>
+          <label class="import-label" for="ls-set-select">Zestaw LingoSpark</label>
+          <select id="ls-set-select" aria-label="Zestaw LingoSpark">
+            <option value="">Wbudowane słówka</option>
+          </select>
+          <p id="ls-set-status" class="hint">Ładowanie zestawów LingoSpark…</p>
           <div class="row">
             <button class="btn btn-play" data-action="start">Start Run</button>
             <button class="btn" data-action="import">Własne słówka / Import vocabulary</button>
@@ -69,8 +74,13 @@
         <div class="panel wide import-panel">
           <p class="eyebrow">Własne słówka</p>
           <h2>Import vocabulary</h2>
-          <p class="lede">Jedna para w linii: słówko i odpowiedź, rozdzielone tabulatorem, <code> - </code>, średnikiem albo przecinkiem.</p>
-          <p class="hint">Przykład: szybki - fast · odważny; brave · cichy, quiet</p>
+          <p class="lede">Wybierz zestaw LingoSpark albo wklej własną listę. Jedna para w linii: słówko i odpowiedź, rozdzielone tabulatorem, <code> - </code>, <code>=</code>, średnikiem albo przecinkiem.</p>
+          <p class="hint">Przykład: szybki - fast · fair-haired = jasnowłosy · odważny; brave</p>
+          <label class="import-label" for="ls-set-select-import">Zestaw LingoSpark</label>
+          <select id="ls-set-select-import" aria-label="Zestaw LingoSpark na ekranie importu">
+            <option value="">Wbudowane słówka</option>
+          </select>
+          <p id="ls-set-status-import" class="hint">Ładowanie zestawów LingoSpark…</p>
           <label class="import-label" for="vocab-name">Nazwa listy</label>
           <input id="vocab-name" type="text" maxlength="40" placeholder="np. Unit 4" />
           <label class="import-label" for="vocab-paste">Wklej listę</label>
@@ -111,6 +121,8 @@
           <div class="chip"><span>Combo</span><strong id="hud-combo">x1</strong></div>
           <div class="chip"><span>Speed</span><strong id="hud-speed">12</strong></div>
           <div class="chip lives-chip"><span>Lives</span><strong id="hud-hearts" aria-label="3 of 5 lives">♥♥♥♡♡</strong></div>
+          <div class="chip pickup-chip" id="hud-books-chip"><span>Books</span><strong id="hud-books" aria-label="0 of 20 books">0/20</strong></div>
+          <div class="chip pickup-chip" id="hud-stars-chip"><span>Stars</span><strong id="hud-stars" aria-label="0 of 50 stars">0/50</strong></div>
           <button class="btn btn-small" data-action="mute" type="button">Mute</button>
           <button class="btn btn-small" data-action="pause">Pause</button>
         </div>

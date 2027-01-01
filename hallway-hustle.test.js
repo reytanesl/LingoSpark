@@ -31,6 +31,7 @@ test('site wiring: Hallway Hustle is on the vocab tile list with its own board t
     assert.match(vocabSection, /Hallway Hustle/);
     assert.match(index, /id="screen-hallway"/);
     assert.match(index, /hallway\/index\.html\?embed=1/);
+    assert.match(index, /function goToHallway\(\) \{[\s\S]*ls_shared_glossary/);
     assert.match(index, /window\.scrollTo\(0, 0\);\s*showScreen\('hallway'\)/);
     const editorial = readFileSync(new URL('./site-editorial.css', import.meta.url), 'utf8');
     assert.match(editorial, /hh-active #screen-hallway/);
@@ -63,6 +64,11 @@ test('built Hallway Hustle files are public and use paths that work under /hallw
     assert.doesNotMatch(js, /["'`]\/art\//);
     assert.match(js, /audio\/bravery-cheer\.mp3/);
     assert.match(js, /audio\/carefree\.mp3/);
+    assert.match(js, /demo-sets\.js/);
+    assert.match(js, /ls_shared_glossary/);
+    assert.match(page, /ls-set-select/);
+    assert.match(page, /hud-books/);
+    assert.match(page, /hud-stars/);
     assert.doesNotMatch(js, /across-the-stars/);
     assert.doesNotMatch(js, /["'`]\/audio\//);
     assert.equal(isPublicStaticPath('/hallway/'), false);
