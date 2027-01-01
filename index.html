@@ -9963,10 +9963,14 @@
             closeHomeSection();
         }
 
-        /** Hallway Hustle: built runner in hallway/, iframe like Wordpost Ollie. */
+        /** Hallway Hustle: built runner in hallway/, iframe like Wordpost Ollie. Reads ls_shared_glossary itself. */
         function goToHallway() {
             activeGame = 'hallway';
             document.body.classList.add('hh-active');
+            const shared = (document.getElementById('glossary-input')?.value || '').trim();
+            if (shared) {
+                try { sessionStorage.setItem('ls_shared_glossary', shared); } catch (_) { /* ignore */ }
+            }
             const frame = document.getElementById('hh-frame');
             frame.src = 'hallway/index.html?embed=1&t=' + Date.now();
             window.scrollTo(0, 0);
