@@ -61,10 +61,13 @@ test('built Hallway Hustle files are public and use paths that work under /hallw
     assert.doesNotMatch(css, /url\(\/art\//);
     assert.match(js, /art\//);
     assert.doesNotMatch(js, /["'`]\/art\//);
-    assert.match(js, /audio\/across-the-stars\.mp3/);
+    assert.match(js, /audio\/bravery-cheer\.mp3/);
+    assert.match(js, /audio\/carefree\.mp3/);
+    assert.doesNotMatch(js, /across-the-stars/);
     assert.doesNotMatch(js, /["'`]\/audio\//);
     assert.equal(isPublicStaticPath('/hallway/'), false);
     assert.equal(isPublicStaticPath('/hallway/index.html'), true);
     assert.equal(isPublicStaticPath('/hallway/art/menu.jpg'), true);
-    assert.equal(isPublicStaticPath('/hallway/audio/across-the-stars.mp3'), true);
+    assert.equal(isPublicStaticPath('/hallway/audio/bravery-cheer.mp3'), true);
+    assert.equal(isPublicStaticPath('/hallway/audio/carefree.mp3'), true);
 });

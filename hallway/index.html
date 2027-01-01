@@ -14,8 +14,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-DoUSO21d.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CfDTsu6k.css">
+    <script type="module" crossorigin src="./assets/index-BUu7KtbF.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-5RKlSD5z.css">
   </head>
   <body data-screen="title">
     <canvas id="game"></canvas>
@@ -33,6 +33,8 @@
             <button class="btn" data-action="challenges">Challenges</button>
           </div>
           <p class="hint">A/D or ←/→ lanes · W/↑/Space jump · S/↓ slide · swipe on mobile</p>
+          <p class="hint credits">Gameplay: Bravery Cheer, MintoDog, CC0. Menus: Carefree, Kevin MacLeod, CC BY 4.0.</p>
+          <button class="btn btn-small" data-action="mute" type="button">Mute</button>
         </div>
       </section>
 
@@ -108,6 +110,8 @@
           <div class="chip"><span>Score</span><strong id="hud-score">0</strong></div>
           <div class="chip"><span>Combo</span><strong id="hud-combo">x1</strong></div>
           <div class="chip"><span>Speed</span><strong id="hud-speed">12</strong></div>
+          <div class="chip lives-chip"><span>Lives</span><strong id="hud-hearts" aria-label="3 of 5 lives">♥♥♥♡♡</strong></div>
+          <button class="btn btn-small" data-action="mute" type="button">Mute</button>
           <button class="btn btn-small" data-action="pause">Pause</button>
         </div>
         <div id="hud-zone" class="zone-banner">Main Locker Hallway</div>
